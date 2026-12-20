@@ -11,6 +11,7 @@
 ![Go](https://img.shields.io/badge/Go-24292f?style=flat-square&logo=go&logoColor=00ADD8)
 [![sing-box](https://img.shields.io/badge/sing--box-24292f?style=flat-square)](https://github.com/SagerNet/sing-box)
 [![Xray](https://img.shields.io/badge/Xray-24292f?style=flat-square)](https://github.com/XTLS/Xray-core)
+[![Telegram](https://img.shields.io/badge/Telegram-24292f?style=flat-square&logo=telegram&logoColor=26A5E4)](https://t.me/raw_comm)
 
 </div>
 
