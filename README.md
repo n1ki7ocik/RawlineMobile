@@ -7,12 +7,12 @@
 **Android-клиент на ядрах sing-box и Xray**
 
 <p>
-<a href="https://www.android.com"><img src="docs/badges/android.svg?v=3" alt="Android"></a>
-<a href="https://kotlinlang.org"><img src="docs/badges/kotlin.svg?v=3" alt="Kotlin"></a>
-<a href="https://go.dev"><img src="docs/badges/go.svg?v=3" alt="Go"></a>
-<a href="https://github.com/SagerNet/sing-box"><img src="docs/badges/sing-box.svg?v=3" alt="sing-box"></a>
-<a href="https://github.com/XTLS/Xray-core"><img src="docs/badges/xray.svg?v=3" alt="Xray"></a>
-<a href="https://t.me/raw_comm"><img src="docs/badges/telegram.svg?v=3" alt="Telegram"></a>
+<a href="https://www.android.com"><img src="docs/badges/android.svg?v=4" alt="Android"></a>
+<a href="https://kotlinlang.org"><img src="docs/badges/kotlin.svg?v=4" alt="Kotlin"></a>
+<a href="https://go.dev"><img src="docs/badges/go.svg?v=4" alt="Go"></a>
+<a href="https://github.com/SagerNet/sing-box"><img src="docs/badges/sing-box.svg?v=4" alt="sing-box"></a>
+<a href="https://github.com/XTLS/Xray-core"><img src="docs/badges/xray.svg?v=4" alt="Xray"></a>
+<a href="https://t.me/raw_comm"><img src="docs/badges/telegram.svg?v=4" alt="Telegram"></a>
 </p>
 
 </div>
