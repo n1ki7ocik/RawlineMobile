@@ -1389,6 +1389,7 @@
 "Контрольная сумма файлов сервера не совпала": "The server files' checksum does not match",
 "Архитектура VPS {} пока не поддерживается. Поддерживаются: x86_64, aarch64, armv7l": "The VPS architecture {} is not supported yet. Supported: x86_64, aarch64, armv7l",
 "Установщик не подтвердил запуск MRTT": "The installer did not confirm the MRTT start",
+"Удаление MRTT завершилось с ошибкой. Проверьте журнал и пароль sudo, затем повторите удаление": "MRTT removal failed. Check the log and the sudo password, then remove it again",
 "{}. Частичную установку убрать не удалось: проверьте службы mrtt и mdtt на VPS": "{}. The partial installation could not be removed: check the mrtt and mdtt services on the VPS",
 "Команда MRTT на VPS завершилась с ошибкой. Обновите сервер.": "The MRTT command on the VPS failed. Update the server.",
 "Проверьте адрес проверки и идентификатор выхода": "Check the test address and the exit identifier",

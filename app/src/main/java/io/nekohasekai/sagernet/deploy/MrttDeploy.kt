@@ -199,7 +199,9 @@ object MrttDeploy {
             val environment = environment(server,dir)
             if(uninstall) {
                 step(run.id,30,"Удаление через deploy.sh")
-                exec(run,ssh,server,"$environment bash ${DeployProtocol.quote("$dir/deploy.sh")} uninstall",10*60_000L)
+                // deploy.sh and sudo report a failure by the exit code only: the server is not marked removed then.
+                val removal = exec(run,ssh,server,"$environment bash ${DeployProtocol.quote("$dir/deploy.sh")} uninstall",10*60_000L)
+                require(removal.first==0) { "Удаление MRTT завершилось с ошибкой. Проверьте журнал и пароль sudo, затем повторите удаление" }
                 server.recordUninstall(); DeployStore.save(server)
                 change(run.id) { it.copy(config="",configCleared=true) }
                 step(run.id,100,"Удаление завершено")

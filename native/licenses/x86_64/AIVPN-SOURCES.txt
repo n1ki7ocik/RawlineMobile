@@ -1,4 +1,4 @@
-RawlineMobile d535e0cd9ea2dbb6d39cfeeb5baca2fa9410a6ea
-aivpn 80deb78b42edc96684f703dbe1fa0c196181134f
+RawlineMobile 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e
+aivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8
 Xray-core-fedarisha a04f4c09972b2aa7d6255197732c1c20e3fdc8a1
 Android ABI x86_64
