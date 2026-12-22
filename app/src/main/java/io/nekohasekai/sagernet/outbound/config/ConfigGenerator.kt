@@ -1436,6 +1436,9 @@ class ConfigGenerator @JvmOverloads constructor(
             echRules.add(0, jsonObjectOf("domain" to JsonArray.of(name), "query_type" to JsonArray.of("HTTPS"), "action" to "route", "server" to tag))
         }
 
+        // A router that routes by domain (Keenetic) must resolve the name itself, so a public resolver on the same
+        // DNS line may not outrun it.
+        val ordered = if (state.wireGuardDns.isNotEmpty() && state.sstpDnsTag.isEmpty()) setOf(Tags.DNS_REMOTE) else emptySet()
         val allRules = JsonArray()
         // A Tun without IPv6 cannot carry it: empty AAAA answers send browsers straight to IPv4.
         if (!state.forTest && settings.vpnMode && !settings.ipv6Enabled)
@@ -1443,7 +1446,7 @@ class ConfigGenerator @JvmOverloads constructor(
         for (rule in echRules) allRules.add(rule)
         for (rule in headRules) allRules.add(rule)
         for (rule in rules) allRules.add(rule)
-        val dns = jsonObjectOf("servers" to servers, "rules" to expandDnsRaces(allRules, dnsMembers), "cache_capacity" to settings.dnsCacheCapacity)
+        val dns = jsonObjectOf("servers" to servers, "rules" to expandDnsRaces(allRules, dnsMembers, ordered), "cache_capacity" to settings.dnsCacheCapacity)
         if (settings.dnsDisableCache) dns["disable_cache"] = true
         if (settings.dnsDisableExpire) dns["disable_expire"] = true
         if (settings.dnsReverseMapping) dns["reverse_mapping"] = true
@@ -1529,7 +1532,8 @@ class ConfigGenerator @JvmOverloads constructor(
     }
 
     // The pinned core starts evaluated queries before waiting on the following response race.
-    internal fun expandDnsRaces(rules: JsonArray, members: Map<String, List<String>>): JsonArray {
+    // The servers of a role in [ordered] are a preference, not equals: the next one answers only when the one before it is silent.
+    internal fun expandDnsRaces(rules: JsonArray, members: Map<String, List<String>>, ordered: Set<String> = emptySet()): JsonArray {
         val result = JsonArray()
         var groups = 0
         for (item in rules) {
@@ -1540,14 +1544,21 @@ class ConfigGenerator @JvmOverloads constructor(
                 continue
             }
             val prefix = "race${groups++}-"
+            val inOrder = rule.string("server") in ordered
             for ((index, server) in servers.withIndex()) {
                 val evaluate = rule.copy()
                 evaluate["action"] = "evaluate"
                 evaluate["server"] = server
                 evaluate["tag"] = "$prefix$index"
+                if (inOrder && index < servers.lastIndex) evaluate["timeout"] = "2s"
                 result.add(evaluate)
             }
-            for (rcode in listOf("NOERROR", "NXDOMAIN")) for (index in servers.indices) {
+            // Without `race` a rule waits for its own response, so the order of the servers holds.
+            if (inOrder) {
+                for (index in servers.indices) for (rcode in listOf("NOERROR", "NXDOMAIN")) {
+                    result.add(jsonObjectOf("match_response" to "$prefix$index", "response_rcode" to rcode, "action" to "respond"))
+                }
+            } else for (rcode in listOf("NOERROR", "NXDOMAIN")) for (index in servers.indices) {
                 result.add(jsonObjectOf("match_response" to "$prefix$index", "response_rcode" to rcode,
                     "action" to "respond", "race" to true))
             }
