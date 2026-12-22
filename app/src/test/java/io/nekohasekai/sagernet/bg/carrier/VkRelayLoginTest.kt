@@ -28,4 +28,16 @@ class VkRelayLoginTest {
         assertTrue(uri.query.contains("display=mobile") && uri.query.contains("client_id=6287487") && uri.query.contains("scope=messages"))
         assertFalse(uri.query.contains("revoke"))
     }
+    @Test fun theNewAddressStandsInWhenTheOldOneIsGone() {
+        val old = VkRelayAccount.authorizeUrl("s")
+        assertEquals(VkRelayAccount.authorizeUrl("s", "oauth.vk.ru"), VkRelayOAuth.nextHost(old))
+        assertEquals(null, VkRelayOAuth.nextHost(VkRelayAccount.authorizeUrl("s", "oauth.vk.ru")))
+        assertEquals(null, VkRelayOAuth.nextHost("https://vk.com/"))
+        val asked = mutableListOf<String>()
+        assertEquals("token", VkRelayOAuth.firstHost { asked += it; if (it == "oauth.vk.com") throw java.io.IOException("gone") else "token" })
+        assertEquals(listOf("oauth.vk.com", "oauth.vk.ru"), asked)
+        asked.clear()
+        assertEquals("first", VkRelayOAuth.firstHost { asked += it; "first" })
+        assertEquals(listOf("oauth.vk.com"), asked)
+    }
 }

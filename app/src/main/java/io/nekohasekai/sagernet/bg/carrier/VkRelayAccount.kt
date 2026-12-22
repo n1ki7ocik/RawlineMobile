@@ -181,8 +181,9 @@ open class VkAccountStore(val slot: String) {
             for(group in groups) GroupRepo.postReload(group)
         }
     }
-    // oauth.vk.ru shows VK ID's «Продолжить как …», which ends with HTTP 405: the oauth.vk.com window, as proxy-turn-vk-android.
-    fun authorizeUrl(state: String): String = "https://oauth.vk.com/authorize?client_id=6287487&display=mobile&redirect_uri=https%3A%2F%2Foauth.vk.com%2Fblank.html&response_type=token&scope=messages&state=$state&v=5.199"
+    // oauth.vk.ru shows VK ID's «Продолжить как …», which ends with HTTP 405: oauth.vk.com first, as proxy-turn-vk-android,
+    // and the new address only when the old one is gone. The token is read from the address, whatever the status.
+    fun authorizeUrl(state: String,host: String=VkRelayOAuth.HOSTS.first()): String = "https://$host/authorize?client_id=6287487&display=mobile&redirect_uri=https%3A%2F%2F$host%2Fblank.html&response_type=token&scope=messages&state=$state&v=5.199"
     /** MRTT's VkOwnerDialog: the session of the sign-in and the OAuth token taken right after it in the same window. */
     @Synchronized fun bind(cookies: Map<String,String>,userAgent: String,token: String,user: String,expiresIn: Long) {
         require(token.isNotBlank() && token.length<=4096 && token.none { it.isWhitespace() })
@@ -199,11 +200,13 @@ open class VkAccountStore(val slot: String) {
     private val client = OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS)
         .readTimeout(20,TimeUnit.SECONDS).callTimeout(30,TimeUnit.SECONDS).build()
     // The background process reads an encrypted snapshot, never the UI process's CookieManager.
-    private fun refreshToken(session: JSONObject, persist: Boolean = true): String? {
+    private fun refreshToken(session: JSONObject, persist: Boolean = true): String? =
+        VkRelayOAuth.firstHost { host -> refreshToken(session, persist, host) }
+    private fun refreshToken(session: JSONObject, persist: Boolean, host: String): String? {
         val cookies = session.optJSONObject("cookies") ?: return null
         val state = java.util.UUID.randomUUID().toString()
         val http = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
-        var url = authorizeUrl(state)
+        var url = authorizeUrl(state,host)
         val fresh = LinkedHashMap<String,String>()
         // qWDTT avoids non-local returns from inline loops here because of ART verifier failures.
         for(step in 0 until 12) {

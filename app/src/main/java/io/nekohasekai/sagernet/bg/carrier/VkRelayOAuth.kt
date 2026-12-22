@@ -5,6 +5,24 @@ import java.net.URLDecoder
 
 /** Redirects stay on VK; tokens and cookies never reach an external redirect target. */
 internal object VkRelayOAuth {
+    val HOSTS = listOf("oauth.vk.com","oauth.vk.ru")
+    /** The answer of the first host that gives one; a host that is gone does not stop the next. */
+    fun firstHost(ask: (String) -> String?): String? {
+        var failure: java.io.IOException? = null
+        for(host in HOSTS) {
+            val answer = try { ask(host) } catch(error: java.io.IOException) { failure=error; null }
+            if(answer != null) return answer
+        }
+        if(failure != null) throw failure
+        return null
+    }
+    /** The same access page on the next host when [url]'s host did not answer; null when there is none. */
+    fun nextHost(url: String): String? {
+        val host = runCatching { URI(url).host }.getOrNull() ?: return null
+        val index = HOSTS.indexOf(host)
+        val next = if(index < 0) null else HOSTS.getOrNull(index+1)
+        return next?.let { url.replace(host,it) }
+    }
     /**
      * proxy-turn-vk-android 1.4.6: the cached token, then login.vk.*'s web_token (no window), then the OAuth chain over
      * HTTP, and only last the oauth.vk.com window.
@@ -33,7 +51,7 @@ internal object VkRelayOAuth {
     }
     fun tokenFields(url: String,state: String): Pair<String,Long>? = runCatching {
         val uri = URI(url)
-        if(!trustedHttps(uri) || uri.host !in listOf("oauth.vk.com","oauth.vk.ru") || uri.path != "/blank.html") return null
+        if(!trustedHttps(uri) || uri.host !in HOSTS || uri.path != "/blank.html") return null
         val parts = listOfNotNull(uri.rawQuery,uri.rawFragment).flatMap { it.split('&') }.filter(String::isNotEmpty).map { field ->
             URLDecoder.decode(field.substringBefore('='),"UTF-8") to URLDecoder.decode(field.substringAfter('=',""),"UTF-8")
         }

@@ -161,7 +161,13 @@ class MobileCaptchaController(private val host: FragmentActivity): AutoCloseable
                     }
                     return true
                 }
+                override fun onReceivedError(view: WebView,request: WebResourceRequest,error: android.webkit.WebResourceError) {
+                    if(oauthState==null || !request.isForMainFrame || currentId!=id || request.url.path!="/authorize") return
+                    app.rawline.mobile.bg.carrier.VkRelayOAuth.nextHost(url)?.takeIf { request.url.host==android.net.Uri.parse(url).host }?.let { view.loadUrl(it) }
+                }
                 override fun onPageStarted(view: WebView,address: String,favicon: android.graphics.Bitmap?) {
+                    // The answer to a POST never passes shouldOverrideUrlLoading.
+                    if(oauthState!=null && deliverToken(address)) return
                     if(allowed(address)) {
                         if(turn) view.evaluateJavascript(VkTurnScripts.AUTO_JOIN_RESET,null)
                         view.evaluateJavascript(hook,null)
