@@ -1,5 +1,6 @@
 package app.rawline.mobile.group
 
+import app.rawline.mobile.ui.warp.WarpProfiles
 import android.os.SystemClock
 import app.rawline.mobile.bg.carrier.NativeHashPolicy
 import app.rawline.mobile.R
@@ -415,9 +416,9 @@ internal object SubscriptionRefresh {
     ): Snapshot? {
         // Auto selectors and WARP profiles made here are local state, not servers the remote sent: keep them out of the diff.
         var members = ProfileManager.members(gid)
-        val keptWarp = app.rawline.mobile.ui.warp.WarpProfiles.keptIds()
+        val keptWarp = WarpProfiles.keptIds()
         val sticky = members.withIndex()
-            .filter { it.value.type == AUTOSELECTOR || app.rawline.mobile.ui.warp.WarpProfiles.isKept(it.value, keptWarp) }
+            .filter { it.value.type == AUTOSELECTOR || WarpProfiles.isKept(it.value, keptWarp) }
             .map { it.index to it.value.id }
         val stickyIds = sticky.mapTo(HashSet()) { it.second }
         val membersBefore = members.map { it.id }
