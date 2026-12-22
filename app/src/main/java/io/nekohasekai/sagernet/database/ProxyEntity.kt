@@ -373,6 +373,9 @@ data class ProxyEntity(
         @Query("SELECT * FROM `profiles` WHERE `gid` = :groupId ORDER BY `user_order`, `id`")
         fun getByGroup(groupId: Long): List<ProxyEntity>
 
+        @Query("SELECT * FROM `profiles` WHERE `type` IN (:types) ORDER BY `id`")
+        fun getByTypes(types: List<String>): List<ProxyEntity>
+
         @Query("SELECT * FROM `profiles` WHERE `id` IN (:proxyIds)")
         fun getEntities(proxyIds: List<Long>): List<ProxyEntity>
 

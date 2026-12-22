@@ -81,6 +81,13 @@
             app:title="@string/warp_http_version" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:key="warpProfiles">
+        <Preference
+            app:icon="@drawable/ic_file_cloud_queue"
+            app:key="warpProfileCreate"
+            app:persistent="false" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/warp_registration">
         <Preference
             app:icon="@drawable/ic_baseline_refresh_24"

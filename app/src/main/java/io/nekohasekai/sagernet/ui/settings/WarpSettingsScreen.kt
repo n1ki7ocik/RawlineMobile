@@ -1,7 +1,16 @@
 package app.rawline.mobile.ui.settings
 
 import android.content.Context
+import android.content.Intent
 import android.util.AttributeSet
+import android.view.View
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
 import androidx.preference.Preference
@@ -17,11 +26,19 @@ import app.rawline.mobile.database.preference.OnPreferenceDataStoreChangeListene
 import app.rawline.mobile.ktx.needReload
 import app.rawline.mobile.ktx.readableMessage
 import app.rawline.mobile.ktx.runOnMainDispatcher
+import app.rawline.mobile.database.ProfileManager
+import app.rawline.mobile.ui.MobileAlertDialogBuilder
+import app.rawline.mobile.ui.ProfileSelectActivity
 import app.rawline.mobile.ui.profile.ProfileSettingsActivity
+import app.rawline.mobile.ui.profile.profileSettingsIntent
+import app.rawline.mobile.utils.ru
 import app.rawline.mobile.ui.warp.WarpClient
 import app.rawline.mobile.ui.warp.WarpGenerate
+import app.rawline.mobile.ui.warp.WarpProfiles
 import app.rawline.mobile.validation.Validation
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import moe.matsuri.nb4a.ui.SimpleMenuPreference
 
 /**
@@ -124,6 +141,15 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             false
         }
 
+        pref<PreferenceCategory>(KEY_PROFILES).title = ru("Отдельные WARP")
+        val create = pref<Preference>(KEY_PROFILE_CREATE)
+        create.title = ru("Создать WARP")
+        create.summary = ru("Своя регистрация в Cloudflare. Появится в группе WARP как обычный профиль для цепочек и правил маршрутизации")
+        create.setOnPreferenceClickListener {
+            askWarpProfile()
+            true
+        }
+
         val fragment = pref<SwitchPreference>(SettingsRegistry.WARP_API_TLS_FRAGMENT.key)
         val fallbackDelay = pref<EditTextPreference>(SettingsRegistry.WARP_API_TLS_FRAGMENT_FALLBACK_DELAY.key)
         fallbackDelay.isEnabled = fragment.isChecked
@@ -137,6 +163,123 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             invalid = R.string.invalid_duration, valid = SettingValidators::isDurationOrEmpty,
         )
         fallbackDelay.summaryProvider = DefaultSummaryProvider("500ms")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // An editor opened from the list may have renamed or deleted a profile.
+        reloadWarpProfiles()
+    }
+
+    private fun reloadWarpProfiles() {
+        lifecycleScope.launch {
+            val rows = withContext(Dispatchers.IO) {
+                WarpProfiles.all().map { Triple(it, it.displayName(), WarpProfiles.modeName(it.outbound) + " · " + it.outbound.displayAddress()) }
+            }
+            if (!isAdded) return@launch
+            profileNames = rows.map { it.second }
+            val category = pref<PreferenceCategory>(KEY_PROFILES)
+            for (index in category.preferenceCount - 1 downTo 0) {
+                val row = category.getPreference(index)
+                if (row.key != KEY_PROFILE_CREATE) category.removePreference(row)
+            }
+            for ((profile, name, details) in rows) category.addPreference(Preference(requireContext()).apply {
+                key = "warpProfile" + profile.id
+                isPersistent = false
+                title = name
+                summary = details
+                setIcon(R.drawable.ic_baseline_vpn_key_24)
+                setOnPreferenceClickListener {
+                    startActivity(profile.profileSettingsIntent(requireContext(), false))
+                    true
+                }
+            })
+        }
+    }
+
+    private class WarpRequest(val name: String, val mode: String)
+
+    private var profileNames = emptyList<String>()
+    private var chainRequest: WarpRequest? = null
+
+    private val pickServer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val request = chainRequest ?: return@registerForActivityResult
+        chainRequest = null
+        val id = result.data?.getLongExtra(ProfileSelectActivity.EXTRA_PROFILE_ID, 0L) ?: 0L
+        if (result.resultCode == android.app.Activity.RESULT_OK && id > 0) createWarpProfile(request, id)
+    }
+
+    private fun askWarpProfile() {
+        val context = requireContext()
+        val density = resources.displayMetrics.density
+        val name = EditText(context).apply {
+            setSingleLine()
+            setText(WarpProfiles.nextName(profileNames))
+        }
+        val modes = listOf(WarpClient.TUNNEL_WIREGUARD, WarpClient.MODE_AMNEZIA, WarpClient.TUNNEL_MASQUE)
+        val group = RadioGroup(context)
+        for (mode in modes) group.addView(RadioButton(context).apply {
+            id = View.generateViewId()
+            text = WarpClient.modeName(mode)
+            minHeight = (48 * density).toInt()
+            tag = mode
+        })
+        val current = modes.indexOf(DataStore.warpMode).coerceAtLeast(0)
+        group.check(group.getChildAt(current).id)
+        val chain = CheckBox(context).apply {
+            text = ru("Сразу собрать цепочку через сервер")
+            minHeight = (48 * density).toInt()
+        }
+        val box = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val side = (24 * density).toInt()
+            setPadding(side, (8 * density).toInt(), side, 0)
+            addView(name)
+            addView(group)
+            addView(chain)
+        }
+        MobileAlertDialogBuilder(context)
+            .setTitle(ru("Создать WARP"))
+            .setView(ScrollView(context).apply { addView(box) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val mode = group.findViewById<View>(group.checkedRadioButtonId)?.tag as? String ?: WarpClient.TUNNEL_WIREGUARD
+                val request = WarpRequest(name.text.toString().trim().ifEmpty { WarpProfiles.nextName(profileNames) }, mode)
+                if (chain.isChecked) {
+                    chainRequest = request
+                    pickServer.launch(Intent(requireContext(), ProfileSelectActivity::class.java))
+                } else {
+                    createWarpProfile(request, 0L)
+                }
+            }
+            .show()
+    }
+
+    private fun createWarpProfile(request: WarpRequest, serverId: Long) {
+        // The packets come before the identity, and a failure of theirs is shown by generate itself.
+        var packets: Result<List<String>>? = null
+        val masque = request.mode == WarpClient.TUNNEL_MASQUE
+        WarpGenerate.generate(
+            this, requireContext(), pref(KEY_PROFILE_CREATE),
+            if (masque) WarpClient.TUNNEL_MASQUE else WarpClient.TUNNEL_WIREGUARD, R.string.warp_generate_failed,
+            if (request.mode == WarpClient.MODE_AMNEZIA) { result -> packets = result } else null,
+        ) { identity ->
+            if (packets?.isFailure == true) return@generate
+            val outbound = WarpProfiles.outbound(request.mode, request.name, identity, packets?.getOrNull().orEmpty())
+            lifecycleScope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    val server = if (serverId > 0) ProfileManager.getProfile(serverId) else null
+                    val usable = server == null || (server.type != "chain" && server.type != "autoselector")
+                    WarpProfiles.save(outbound, server.takeIf { usable })
+                    usable
+                }
+                if (!saved && isAdded) MobileAlertDialogBuilder(requireContext())
+                    .setTitle(ru("Создать WARP"))
+                    .setMessage(ru("WARP создан, но цепочка не собрана: для неё нужен обычный сервер, а не цепочка или автовыбор."))
+                    .setPositiveButton(android.R.string.ok, null).show()
+                reloadWarpProfiles()
+            }
+        }
     }
 
     /** The fields of the generated mode (dialog_manage_routes.cpp:480-495), saved at once. */
@@ -217,6 +360,8 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
         const val KEY_WIREGUARD = "warpWireGuard"
         const val KEY_MASQUE = "warpMasque"
         const val KEY_GENERATE = "warpGenerate"
+        const val KEY_PROFILES = "warpProfiles"
+        const val KEY_PROFILE_CREATE = "warpProfileCreate"
     }
 }
 
