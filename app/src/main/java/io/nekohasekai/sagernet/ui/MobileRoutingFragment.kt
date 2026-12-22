@@ -59,6 +59,7 @@ class MobileRoutingFragment : ToolbarFragment() {
             fun target(id: Long): String = when (id) {
                 OutboundIds.PROXY -> getString(R.string.qmobile_route_main)
                 OutboundIds.DIRECT -> getString(R.string.qmobile_route_direct)
+                OutboundIds.WARP_BYPASS -> app.rawline.mobile.utils.ru("В обход WARP")
                 else -> profiles.firstOrNull { it.id == id }?.displayName() ?: "#$id"
             }
             val root = column ?: return@launch
@@ -103,8 +104,8 @@ class MobileRoutingFragment : ToolbarFragment() {
     private fun chooseTarget(selected: Long, chosen: (Long) -> Unit) {
         viewLifecycleOwner.lifecycleScope.launch {
             val profiles = withContext(Dispatchers.IO) { SagerDatabase.proxyDao.getAll() }
-            val ids = listOf(OutboundIds.PROXY,OutboundIds.DIRECT) + profiles.map { it.id }
-            val labels = listOf(getString(R.string.qmobile_route_main),getString(R.string.qmobile_route_direct)) + profiles.map { it.displayName() }
+            val ids = listOf(OutboundIds.PROXY,OutboundIds.DIRECT,OutboundIds.WARP_BYPASS) + profiles.map { it.id }
+            val labels = listOf(getString(R.string.qmobile_route_main),getString(R.string.qmobile_route_direct),app.rawline.mobile.utils.ru("В обход WARP")) + profiles.map { it.displayName() }
             MobileAlertDialogBuilder(requireContext()).setTitle(R.string.qmobile_route_target)
                 .setSingleChoiceItems(labels.toTypedArray(),ids.indexOf(selected)) { dialog,index -> dialog.dismiss(); chosen(ids[index]) }
                 .setNegativeButton(android.R.string.cancel,null).show()

@@ -373,7 +373,7 @@ class MobileHomeFragment : ToolbarFragment() {
     /** Every tile, or only the corner ones. */
     private fun extendedTiles()=MobileHomeLayout.extendedTiles
     private data class ProfileContent(val id: Long, val type: String, val name: String?, val json: String)
-    private data class GroupContent(val group: ProxyGroup, val profiles: List<ProfileContent>, val collapsed: Boolean, val page: Int, val colors: List<Int>, val route: String = "")
+    private data class GroupContent(val group: ProxyGroup, val profiles: List<ProfileContent>, val collapsed: Boolean, val page: Int, val colors: List<Int>, val route: String = "", val warp: Set<Long> = emptySet(), val warpRoute: Boolean = false)
     private val groupViews = mutableMapOf<Long, Pair<GroupContent, View>>()
     private val profilePages = mutableMapOf<Long, Int>()
     private val refreshButtons = mutableMapOf<Long, ImageButton>()
@@ -803,7 +803,9 @@ class MobileHomeFragment : ToolbarFragment() {
                 val windows=groups.associate { (group,profiles) -> group.id to MobileProfilePaging.window(profiles.map { it.id },pageSnapshot[group.id],selected) }
                 val keys=groups.map { (group,profiles) -> GroupContent(group.copy(subOptions=group.subOptions.copy()),profiles.map { ProfileContent(it.id,it.type,it.name,it.outboundJson) },false,windows.getValue(group.id).page,colors,
                     // Only the cards on the screen carry the line: grouped, that is the focused subscription alone.
-                    if(group.id==focusedGroup) routeLabel(group,profiles.firstOrNull { it.id==selected } ?: profiles.firstOrNull()) else "") }
+                    if(group.id==focusedGroup) routeLabel(group,profiles.firstOrNull { it.id==selected } ?: profiles.firstOrNull()) else "",
+                    if(group.id==focusedGroup) windows.getValue(group.id).let { profiles.subList(it.start,it.end) }.filter { app.rawline.mobile.ui.warp.WarpMark.shown(it,group) }.mapTo(HashSet()) { it.id } else emptySet(),
+                    group.id==focusedGroup && app.rawline.mobile.ui.warp.WarpProfiles.connectionUsesWarp(group)) }
                 // Parse only displayed profiles off the UI thread. A collapsed subscription creates no rows.
                 if(previousStructure != keys) groups.forEach { (group,profiles) ->
                     if(group.id==focusedGroup) {
@@ -1367,7 +1369,7 @@ class MobileHomeFragment : ToolbarFragment() {
                     // Wraps rather than cutting the Xray part of the label off.
                     maxLines=3
                     setPaddingRelative(0,dp(4),dp(10),dp(4));compoundDrawablePadding=dp(6);gravity=Gravity.CENTER_VERTICAL
-                    val icon=androidx.core.content.ContextCompat.getDrawable(requireContext(),R.drawable.ic_mobile_route)?.mutate()?.apply { setTint(muted);setBounds(0,0,dp(14),dp(14)) }
+                    val icon=androidx.core.content.ContextCompat.getDrawable(requireContext(),if(signature.warpRoute) R.drawable.ic_warp_cloud else R.drawable.ic_mobile_route)?.mutate()?.apply { if(!signature.warpRoute) setTint(muted);setBounds(0,0,dp(14),dp(14)) }
                     setCompoundDrawablesRelative(icon,null,null,null)
                     contentDescription=signature.route
                     isFocusable=true;setOnClickListener { routePicker() };MobileFeedback.apply(this,radius=12f)
@@ -1455,6 +1457,7 @@ class MobileHomeFragment : ToolbarFragment() {
                     row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
                     val pinnedServer=profile.id in pinnedProfileIds
                     if(pinnedServer) row.addView(ImageView(requireContext()).apply { setImageResource(R.drawable.ic_mobile_pin); imageTintList=android.content.res.ColorStateList.valueOf(muted); contentDescription=getString(R.string.qmobile_pinned) },LinearLayout.LayoutParams(dp(16),dp(16)))
+                    if(profile.id in signature.warp) row.addView(ImageView(requireContext()).apply { setImageResource(R.drawable.ic_warp_cloud); contentDescription=ru("Трафик идёт через Cloudflare WARP") },LinearLayout.LayoutParams(dp(18),dp(18)).apply { marginStart=dp(6) })
                     val latency=FrameLayout(requireContext()).apply { tag=profile.latency }
                     nextLatencyViews[profile.id]=latency
                     row.addView(latency,LinearLayout.LayoutParams(dp(62),dp(32)))
@@ -2042,7 +2045,7 @@ class MobileHomeFragment : ToolbarFragment() {
             androidx.core.view.MenuCompat.setGroupDividerEnabled(popup.menu,true)
             popup.menu.add(2, android.view.Menu.NONE, android.view.Menu.NONE, R.string.warp_enable).apply {
                 isCheckable=true;isChecked=DataStore.enableWarp
-                setOnMenuItemClickListener { app.rawline.mobile.ui.route.RouteQuickSwitch.setWarpEnabled(this@MobileHomeFragment,!isChecked);true }
+                setOnMenuItemClickListener { app.rawline.mobile.ui.route.RouteQuickSwitch.setWarpEnabled(this@MobileHomeFragment,!isChecked);refresh();true }
             }
             popup.menu.add(2, android.view.Menu.NONE, android.view.Menu.NONE, R.string.qmobile_enable_adblock).apply {
                 isCheckable=true;isChecked=DataStore.adblockEnable

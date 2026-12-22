@@ -88,6 +88,8 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var testDefaults262Migrated by configurationStore.boolean("test_defaults_262_migrated")
     var mobilePinnedGroups by configurationStore.string("mobile_pinned_groups") { "" }
     var mobilePinnedProfiles by configurationStore.string(Key.MOBILE_PINNED_PROFILES) { "" }
+    /** The desktop's warp_kept_profiles: WARP profiles of our own that a subscription's update leaves alone. */
+    var warpKeptProfiles by configurationStore.string("warp_kept_profiles") { "" }
 
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 

@@ -101,8 +101,9 @@ internal object SubscriptionFilters {
         if (options.removeUnavailable) {
             val doomed = ArrayList<Long>()
             val names = ArrayList<String>()
+            val keptWarp = app.rawline.mobile.ui.warp.WarpProfiles.keptIds()
             for (profile in ProfileManager.members(group.id)) {
-                if (profile.type == SubscriptionRefresh.AUTOSELECTOR || !profile.isUnavailable()) continue
+                if (profile.type == SubscriptionRefresh.AUTOSELECTOR || app.rawline.mobile.ui.warp.WarpProfiles.isKept(profile, keptWarp) || !profile.isUnavailable()) continue
                 doomed.add(profile.id)
                 names.add(profile.outbound.displayTypeAndName())
             }

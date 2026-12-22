@@ -1,7 +1,12 @@
 {
 "Отдельные WARP": "Separate WARP identities",
+"Группа": "Group",
+"Новая группа WARP": "New WARP group",
+"Можно выбрать и подписку: при её обновлении WARP останется в группе.": "A subscription works too: WARP stays in the group when it updates.",
+"Трафик идёт через Cloudflare WARP": "Traffic goes through Cloudflare WARP",
+"В обход WARP": "Bypass WARP",
+"Своя регистрация в Cloudflare. Появится в выбранной группе как обычный профиль для цепочек и правил маршрутизации": "A Cloudflare registration of its own. It appears in the chosen group as an ordinary profile for chains and routing rules",
 "Создать WARP": "Create WARP",
-"Своя регистрация в Cloudflare. Появится в группе WARP как обычный профиль для цепочек и правил маршрутизации": "Its own Cloudflare registration. Appears in the WARP group as an ordinary profile for chains and routing rules",
 "Сразу собрать цепочку через сервер": "Also build a chain through a server",
 "WARP создан, но цепочка не собрана: для неё нужен обычный сервер, а не цепочка или автовыбор.": "The WARP was created without a chain: it needs an ordinary server, not a chain or an auto selector.",
 "Автоматически, с окном браузера при неудаче": "Automatically, with a browser window on failure",

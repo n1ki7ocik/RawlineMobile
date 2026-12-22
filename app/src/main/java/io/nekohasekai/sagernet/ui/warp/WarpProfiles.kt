@@ -1,9 +1,11 @@
 package app.rawline.mobile.ui.warp
 
+import app.rawline.mobile.database.DataStore
 import app.rawline.mobile.database.GroupRepo
 import app.rawline.mobile.database.ProfileManager
 import app.rawline.mobile.database.ProxyEntity
 import app.rawline.mobile.database.ProxyGroup
+import app.rawline.mobile.database.RouteManager
 import app.rawline.mobile.database.SagerDatabase
 import app.rawline.mobile.outbound.Outbound
 import app.rawline.mobile.outbound.config.WarpHop
@@ -73,16 +75,53 @@ object WarpProfiles {
 
     fun nextName(taken: Collection<String>): String = generateSequence(1) { it + 1 }.map { "WARP $it" }.first { it !in taken }
 
-    /** Saves [outbound] to the WARP group; with [server] also a chain that dials the server first and leaves through WARP. */
-    suspend fun save(outbound: Outbound, server: ProxyEntity?): ProxyEntity {
-        // A subscription's update would remove the profile.
-        val group = GroupRepo.all().firstOrNull { !it.isSubscription && !it.archive && it.name == GROUP }
+    private val WARP_TYPES = setOf("wireguard", "masque", "chain")
+
+    /** The profiles a subscription's update must not delete: made here, not sent by the provider. */
+    fun isKept(profile: ProxyEntity, kept: Set<Long> = keptIds()): Boolean = profile.id in kept && profile.type in WARP_TYPES
+
+    fun keptIds(): Set<Long> = DataStore.warpKeptProfiles.split(',').mapNotNullTo(LinkedHashSet()) { it.toLongOrNull() }
+
+    @Synchronized
+    private fun keep(ids: List<Long>) {
+        // Ids of deleted profiles leave the list here, so it never outgrows the profiles themselves.
+        val alive = SagerDatabase.proxyDao.getEntities(keptIds().toList()).mapTo(LinkedHashSet()) { it.id }
+        DataStore.warpKeptProfiles = (alive + ids).joinToString(",")
+    }
+
+    /** The profile's own traffic leaves through WARP: it is one, or its chain or its group's proxies hold one. Reads the database. */
+    fun usesWarp(profile: ProxyEntity, group: ProxyGroup? = null): Boolean {
+        val hops = when (profile.type) {
+            "wireguard", "masque" -> if (isWarp(profile.outbound)) return true else emptyList()
+            "chain" -> (profile.outbound as? Chain)?.list.orEmpty()
+            else -> emptyList()
+        } + listOfNotNull(group?.frontProxyId, group?.landingProxyId)
+        val ids = hops.filter { it > 0 }
+        return ids.isNotEmpty() && SagerDatabase.proxyDao.getEntities(ids).any { isWarp(it.outbound) }
+    }
+
+    /** WARP is on for every server, or a rule of [group]'s routing sends traffic to a WARP profile. Reads the database. */
+    fun connectionUsesWarp(group: ProxyGroup?): Boolean {
+        if (DataStore.enableWarp) return true
+        val route = runCatching { if (group == null) RouteManager.current() else RouteManager.routeFor(group.id) }.getOrNull() ?: return false
+        val targets = (route.usedOutboundIds() + route.default_outbound_id).filter { it > 0 }
+        return targets.isNotEmpty() && SagerDatabase.proxyDao.getEntities(targets).any { usesWarp(it) }
+    }
+
+    /** Where a new WARP can go: any group in use, subscriptions included; the WARP group first. */
+    fun targets(): List<ProxyGroup> = GroupRepo.all().filter { !it.archive }.sortedBy { if (it.name == GROUP && !it.isSubscription) 0 else 1 }
+
+    /** Saves [outbound] to [groupId] (0: the WARP group); with [server] also a chain that dials the server first and leaves through WARP. */
+    suspend fun save(outbound: Outbound, server: ProxyEntity?, groupId: Long = 0L): ProxyEntity {
+        val group = GroupRepo.get(groupId)?.takeIf { !it.archive }
+            ?: GroupRepo.all().firstOrNull { !it.isSubscription && !it.archive && it.name == GROUP }
             ?: GroupRepo.add(ProxyGroup(name = GROUP))
         val saved = ProfileManager.createProfile(group.id, outbound)
-        if (server != null) ProfileManager.createProfile(group.id, Chain().apply {
+        val chain = if (server == null) null else ProfileManager.createProfile(group.id, Chain().apply {
             name = server.displayName() + " + " + outbound.name
             list = arrayListOf(server.id, saved.id)
         })
+        keep(listOfNotNull(saved.id, chain?.id))
         return saved
     }
 }

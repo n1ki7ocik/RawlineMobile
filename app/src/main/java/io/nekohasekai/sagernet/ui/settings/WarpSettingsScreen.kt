@@ -144,7 +144,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
         pref<PreferenceCategory>(KEY_PROFILES).title = ru("Отдельные WARP")
         val create = pref<Preference>(KEY_PROFILE_CREATE)
         create.title = ru("Создать WARP")
-        create.summary = ru("Своя регистрация в Cloudflare. Появится в группе WARP как обычный профиль для цепочек и правил маршрутизации")
+        create.summary = ru("Своя регистрация в Cloudflare. Появится в выбранной группе как обычный профиль для цепочек и правил маршрутизации")
         create.setOnPreferenceClickListener {
             askWarpProfile()
             true
@@ -188,7 +188,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
                 isPersistent = false
                 title = name
                 summary = details
-                setIcon(R.drawable.ic_baseline_vpn_key_24)
+                setIcon(R.drawable.ic_warp_cloud)
                 setOnPreferenceClickListener {
                     startActivity(profile.profileSettingsIntent(requireContext(), false))
                     true
@@ -197,7 +197,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
         }
     }
 
-    private class WarpRequest(val name: String, val mode: String)
+    private class WarpRequest(val name: String, val mode: String, val groupId: Long)
 
     private var profileNames = emptyList<String>()
     private var chainRequest: WarpRequest? = null
@@ -210,7 +210,16 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
     }
 
     private fun askWarpProfile() {
+        lifecycleScope.launch {
+            val targets = withContext(Dispatchers.IO) { WarpProfiles.targets().map { it.id to it.displayName() } }
+            if (isAdded) showWarpDialog(targets)
+        }
+    }
+
+    private fun showWarpDialog(existing: List<Pair<Long, String>>) {
         val context = requireContext()
+        val targets = if (existing.any { it.second == WarpProfiles.GROUP }) existing else listOf(0L to ru("Новая группа WARP")) + existing
+        var target = targets.first().first
         val density = resources.displayMetrics.density
         val name = EditText(context).apply {
             setSingleLine()
@@ -230,12 +239,38 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             text = ru("Сразу собрать цепочку через сервер")
             minHeight = (48 * density).toInt()
         }
+        val density48 = (48 * density).toInt()
+        fun targetText(): String = ru("Группа") + ": " + targets.first { it.first == target }.second
+        val place = android.widget.TextView(context).apply {
+            text = targetText()
+            minHeight = density48
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setTextColor(app.rawline.mobile.ui.MobilePalette.accent(context))
+            textSize = 15f
+            app.rawline.mobile.ui.MobileFeedback.apply(this, radius = 12f)
+            setOnClickListener {
+                MobileAlertDialogBuilder(context).setTitle(ru("Группа"))
+                    .setSingleChoiceItems(targets.map { it.second }.toTypedArray(), targets.indexOfFirst { it.first == target }) { dialog, index ->
+                        target = targets[index].first
+                        text = targetText()
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }
+        val placeNote = android.widget.TextView(context).apply {
+            text = ru("Можно выбрать и подписку: при её обновлении WARP останется в группе.")
+            textSize = 12f
+            setTextColor(app.rawline.mobile.ui.MobilePalette.muted)
+        }
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val side = (24 * density).toInt()
             setPadding(side, (8 * density).toInt(), side, 0)
             addView(name)
             addView(group)
+            addView(place)
+            addView(placeNote)
             addView(chain)
         }
         MobileAlertDialogBuilder(context)
@@ -244,7 +279,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val mode = group.findViewById<View>(group.checkedRadioButtonId)?.tag as? String ?: WarpClient.TUNNEL_WIREGUARD
-                val request = WarpRequest(name.text.toString().trim().ifEmpty { WarpProfiles.nextName(profileNames) }, mode)
+                val request = WarpRequest(name.text.toString().trim().ifEmpty { WarpProfiles.nextName(profileNames) }, mode, target)
                 if (chain.isChecked) {
                     chainRequest = request
                     pickServer.launch(Intent(requireContext(), ProfileSelectActivity::class.java))
@@ -270,7 +305,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
                 val saved = withContext(Dispatchers.IO) {
                     val server = if (serverId > 0) ProfileManager.getProfile(serverId) else null
                     val usable = server == null || (server.type != "chain" && server.type != "autoselector")
-                    WarpProfiles.save(outbound, server.takeIf { usable })
+                    WarpProfiles.save(outbound, server.takeIf { usable }, request.groupId)
                     usable
                 }
                 if (!saved && isAdded) MobileAlertDialogBuilder(requireContext())

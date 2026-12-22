@@ -413,10 +413,11 @@ internal object SubscriptionRefresh {
         disturbed: MutableList<Long>,
         removed: MutableList<Long>,
     ): Snapshot? {
-        // Auto selectors are local state, not servers the remote sent: keep them out of the diff.
+        // Auto selectors and WARP profiles made here are local state, not servers the remote sent: keep them out of the diff.
         var members = ProfileManager.members(gid)
+        val keptWarp = app.rawline.mobile.ui.warp.WarpProfiles.keptIds()
         val sticky = members.withIndex()
-            .filter { it.value.type == AUTOSELECTOR }
+            .filter { it.value.type == AUTOSELECTOR || app.rawline.mobile.ui.warp.WarpProfiles.isKept(it.value, keptWarp) }
             .map { it.index to it.value.id }
         val stickyIds = sticky.mapTo(HashSet()) { it.second }
         val membersBefore = members.map { it.id }
