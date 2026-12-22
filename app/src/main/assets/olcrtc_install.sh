@@ -36,7 +36,7 @@ if [[ $provider == jitsi ]]; then
     [[ $room =~ ^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?/[a-zA-Z0-9._/-]+$ ]] || exit 2
 else
     [[ -z $room || $room =~ ^https://calls\.myteam\.mail\.ru/join/[a-zA-Z0-9_-]+$ ]] || exit 2
-    [[ -n $teams_auth && -n $teams_engine ]] || exit 2
+    [[ -n $teams_create ]] || exit 2
 fi
 case "$(uname -m)" in
     x86_64) arch=amd64; go_sha=ecbadb99091a3f46e31f5f934b068b1864eafa7995211b39eaddf76996045fe5 ;;
