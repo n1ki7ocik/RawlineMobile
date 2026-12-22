@@ -48,7 +48,7 @@ cp "$ROOT/carriers/openflux/"*.go "$SOURCE/openflux/mobile/cmd/rawline-openflux/
 (cd "$SOURCE/openflux/mobile"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenflux.so" ./cmd/rawline-openflux)
 cp "$SOURCE/openflux/LICENSE" "$OUT/OpenFlux-LICENSE"
 # The fork's exit nodes frame traffic their own way: its profiles run through the fork's own bridge.
-FLUXKEY=fc5647767c9daba6571ec3157f9be9b6ffe6e551
+FLUXKEY=be7482d04eb7f80d87530226243cf86030225a0e
 fetch_source "$SOURCE/openfluxkey" https://github.com/wlruscfd/openflux-server.git "$FLUXKEY"
 mkdir -p "$SOURCE/openfluxkey/cmd/rawline-openfluxkey"
 cp "$ROOT/carriers/openfluxkey/"*.go "$SOURCE/openfluxkey/cmd/rawline-openfluxkey/"

@@ -21,7 +21,7 @@ fetch_source() {
   git -C "$folder" checkout -q --detach FETCH_HEAD
   test "$(git -C "$folder" rev-parse HEAD)" = "$revision"
 }
-AIVPN=80deb78b42edc96684f703dbe1fa0c196181134f
+AIVPN=075f7d32d584ec96fac82c5721bd2574dcfd56e8
 fetch_source "$SOURCE/aivpn" https://github.com/infosave2007/aivpn.git "$AIVPN"
 python3 carriers/aivpn/patch_aivpn.py "$SOURCE/aivpn"
 rustup toolchain install 1.97.1 --profile minimal
