@@ -2496,7 +2496,7 @@
     <string name="validation_route_process_name_path">Schrijf alleen de bestandsnaam van het programma, zoals chrome.exe; een naam met pad matcht nooit. Match een volledig pad met een procespadconditie.</string>
     <string name="validation_route_process_path_absolute">Schrijf het volledige pad, zoals C:\\Program Files\\App\\app.exe of /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Onbekende regelset. Gebruik een ingebouwde naam zoals geosite-google, of een http(s)-URL van een binair .srs-bestand.</string>
-    <string name="validation_route_fragment_exclusive">Een route-optieregel kan niet zowel tls_fragment als tls_record_fragment inschakelen; houd er één, of gebruik een routeregel, die beide accepteert.</string>
+    <string name="validation_route_fragment_exclusive">Een route-optieregel kan niet zowel tls_fragment als tls_record_fragment inschakelen; houd er één.</string>
     <string name="validation_route_options_empty">Een route-optieregel moet minimaal één optie instellen: override_address, override_port, tls_fragment, tls_record_fragment of tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">Heeft geen effect tenzij tls_fragment aan staat.</string>
     <string name="validation_route_no_drop_unused">Heeft geen effect met de drop-methode.</string>

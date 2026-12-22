@@ -32,7 +32,7 @@ export PATH="$RUNNER_TEMP/rawline-cargo-tools/bin:$PATH"
 (cd "$SOURCE/aivpn"; cargo +1.97.1 ndk -t "$ABI" -P 24 build --release --locked -p aivpn-client --bin aivpn-client)
 cp "$SOURCE/aivpn/target/$RUST/release/aivpn-client" "$OUT/libaivpn.so"
 cp "$SOURCE/aivpn/LICENSE" "$OUT/AIVPN-LICENSE"
-FEDARISHA=a04f4c09972b2aa7d6255197732c1c20e3fdc8a1
+FEDARISHA=5a3184e175b4126f585060f6a991d749844bdd56
 fetch_source "$SOURCE/fedarisha" https://github.com/Fedarisha/Xray-core-fedarisha.git "$FEDARISHA"
 mkdir -p "$SOURCE/fedarisha/main/rawline-s3bypass"
 cp carriers/s3bypass/*.go "$SOURCE/fedarisha/main/rawline-s3bypass/"

@@ -2500,7 +2500,7 @@
     <string name="validation_route_process_name_path">Skriv bare programmets filnavn, som chrome.exe; et navn med sti matcher aldri. Match en full sti med en prosessstibetingelse i stedet.</string>
     <string name="validation_route_process_path_absolute">Skriv hele stien, som C:\\Program Files\\App\\app.exe eller /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Ukjent regelsett. Bruk et innebygd navn som geosite-google, eller en http(s)-URL til en binær .srs-fil.</string>
-    <string name="validation_route_fragment_exclusive">En route-options-regel kan ikke slå på både tls_fragment og tls_record_fragment; behold én, eller bruk en rutingsregel, som godtar begge.</string>
+    <string name="validation_route_fragment_exclusive">En route-options-regel kan ikke slå på både tls_fragment og tls_record_fragment; behold én.</string>
     <string name="validation_route_options_empty">En route-options-regel må sette minst ett alternativ: override_address, override_port, tls_fragment, tls_record_fragment eller tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">Har ingen effekt med mindre tls_fragment er på.</string>
     <string name="validation_route_no_drop_unused">Har ingen effekt med drop-metoden.</string>

@@ -2639,7 +2639,7 @@
     <string name="validation_route_process_name_path">اكتب اسم ملف البرنامج فقط، مثل chrome.exe؛ الاسم الذي يحتوي على مسار لا يطابق أبدًا. طابق المسار الكامل بشرط مسار العملية بدلًا من ذلك.</string>
     <string name="validation_route_process_path_absolute">اكتب المسار الكامل، مثل C:\\Program Files\\App\\app.exe أو /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">مجموعة قواعد غير معروفة. استخدم اسمًا مدمجًا مثل geosite-google، أو رابط http(s) لملف .srs ثنائي.</string>
-    <string name="validation_route_fragment_exclusive">لا يمكن لقاعدة route-options تفعيل tls_fragment وtls_record_fragment معًا؛ أبقِ واحدًا، أو استخدم قاعدة route التي تقبل الاثنين.</string>
+    <string name="validation_route_fragment_exclusive">لا يمكن لقاعدة route-options تفعيل tls_fragment وtls_record_fragment معًا؛ أبقِ واحدًا.</string>
     <string name="validation_route_options_empty">يجب أن تضبط قاعدة route-options خيارًا واحدًا على الأقل: override_address أو override_port أو tls_fragment أو tls_record_fragment أو tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">لا أثر له ما لم يكن tls_fragment مفعّلًا.</string>
     <string name="validation_route_no_drop_unused">لا أثر له مع طريقة drop.</string>

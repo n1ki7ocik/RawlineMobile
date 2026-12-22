@@ -2555,7 +2555,7 @@
     <string name="validation_route_process_name_path">فقط نام فایل برنامه را بنویسید، مانند chrome.exe؛ نامی که مسیر دارد هرگز مطابقت نمی‌یابد. برای تطبیق مسیر کامل از شرط مسیر فرآیند استفاده کنید.</string>
     <string name="validation_route_process_path_absolute">مسیر کامل را بنویسید، مانند C:\\Program Files\\App\\app.exe یا /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">مجموعه قوانین ناشناخته. از یک نام داخلی مانند geosite-google، یا یک URL از نوع http(s) برای یک فایل باینری .srs استفاده کنید.</string>
-    <string name="validation_route_fragment_exclusive">قانون route-options نمی‌تواند هم tls_fragment و هم tls_record_fragment را روشن کند؛ یکی را نگه دارید، یا از قانون route استفاده کنید که هر دو را می‌پذیرد.</string>
+    <string name="validation_route_fragment_exclusive">قانون route-options نمی‌تواند هم tls_fragment و هم tls_record_fragment را روشن کند؛ یکی را نگه دارید.</string>
     <string name="validation_route_options_empty">قانون route-options باید حداقل یک گزینه را تنظیم کند: override_address، override_port، tls_fragment، tls_record_fragment یا tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">تا وقتی tls_fragment روشن نباشد اثری ندارد.</string>
     <string name="validation_route_no_drop_unused">با روش drop اثری ندارد.</string>

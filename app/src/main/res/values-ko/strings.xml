@@ -2465,7 +2465,7 @@
     <string name="validation_route_process_name_path">chrome.exe 같은 프로그램의 파일 이름만 쓰세요. 경로가 있는 이름은 일치하지 않습니다. 전체 경로는 프로세스 경로 조건으로 일치시키세요.</string>
     <string name="validation_route_process_path_absolute">C:\\Program Files\\App\\app.exe 또는 /usr/bin/app 같은 전체 경로를 쓰세요.</string>
     <string name="validation_route_rule_set_unknown">알 수 없는 규칙 세트입니다. geosite-google 같은 기본 제공 이름이나 바이너리 .srs 파일의 http(s) URL을 사용하세요.</string>
-    <string name="validation_route_fragment_exclusive">route-options 규칙은 tls_fragment와 tls_record_fragment를 모두 켤 수 없습니다. 하나만 유지하거나, 둘 다 허용하는 route 규칙을 사용하세요.</string>
+    <string name="validation_route_fragment_exclusive">route-options 규칙은 tls_fragment와 tls_record_fragment를 모두 켤 수 없습니다. 하나만 유지하세요.</string>
     <string name="validation_route_options_empty">route-options 규칙은 override_address, override_port, tls_fragment, tls_record_fragment, tls_spoof 중 하나 이상을 설정해야 합니다.</string>
     <string name="validation_route_fallback_delay_unused">tls_fragment가 켜져 있지 않으면 효과가 없습니다.</string>
     <string name="validation_route_no_drop_unused">drop 방식에서는 효과가 없습니다.</string>

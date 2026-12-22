@@ -1229,7 +1229,6 @@ class ConfigGenerator @JvmOverloads constructor(
             state.coreConfig["dns"] = dns
             return
         }
-        var independentCache = false
         val servers = JsonArray()
         val rules = JsonArray()
         // Merged in front of `rules` at the end.
@@ -1356,7 +1355,6 @@ class ConfigGenerator @JvmOverloads constructor(
             if (!settings.fakeIpDisableIpv6) fakeServer["inet6_range"] = "2001:db8::/32"
             servers.add(fakeServer)
             rules.add(jsonObjectOf("query_type" to JsonArray.of("A", "AAAA"), "action" to "route", "server" to Tags.DNS_FAKE))
-            independentCache = true
         }
 
         // Below the fakeip rule, which keeps answering A / AAAA for these sites as on the desktop (R6 В§3.5).
@@ -1449,7 +1447,6 @@ class ConfigGenerator @JvmOverloads constructor(
         if (settings.dnsDisableCache) dns["disable_cache"] = true
         if (settings.dnsDisableExpire) dns["disable_expire"] = true
         if (settings.dnsReverseMapping) dns["reverse_mapping"] = true
-        if (independentCache) dns["independent_cache"] = true
         val queryTimeout = validDuration(settings.dnsQueryTimeout)
         if (queryTimeout.isNotEmpty()) dns["timeout"] = queryTimeout
         // The core refuses the config outright when optimistic meets either cache switch.
@@ -1684,8 +1681,8 @@ class ConfigGenerator @JvmOverloads constructor(
      * get_route_rules(false, outboundMap) (RouteProfile.cpp:593-628) with get_rule_json (RouteRule.cpp:82-190): simple
      * rules without a condition are skipped and the adblock reject goes in front of the first `route` rule, else last.
      * Endpoint rules are skipped (no auxiliary endpoints on Android), rule-level TLS spoof is dropped (D8), so is a
-     * TLS fragment fallback delay the core would refuse (an imported value; the editor checks its own), so is
-     * tls_record_fragment next to tls_fragment on route-options, and a rule
+     * TLS fragment fallback delay the core would refuse (an imported value; the editor checks its own), the two
+     * fragment switches become the one method the core takes, and a rule
      * whose apps include unidentified ones, or that has both apps and package regexes, becomes a logical rule
      * ([RouteRule.toConfigJson]).
      */
@@ -1715,11 +1712,11 @@ class ConfigGenerator @JvmOverloads constructor(
                 json.remove("tls_fragment_fallback_delay")
                 stripped = true
             }
-            // Mutually exclusive for route-options only (rule_action.go; a route action embeds the raw options unchecked);
-            // an imported rule can carry both, the editor cannot.
-            if (json.string("action") == "route-options" && json.contains("tls_fragment") && json.contains("tls_record_fragment")) {
-                json.remove("tls_record_fragment")
-            }
+            // Since sing-box 1.15 a rule names one method and the core refuses both old switches together, which a stored
+            // or imported rule can carry: segment wins.
+            val segment = json.contains("tls_fragment")
+            val record = json.remove("tls_record_fragment") != null
+            if (segment) json["tls_fragment"] = "segment" else if (record) json["tls_fragment"] = "record"
             // The core refuses a route-options rule left without options ("empty route option action").
             if (stripped && json.string("action") == "route-options" && ROUTE_OPTION_KEYS.none { json.contains(it) }) continue
             if (!addedAdblock && settings.adblockEnable && json.string("action") == "route") {

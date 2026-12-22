@@ -2466,7 +2466,7 @@
     <string name="validation_route_process_name_path">chrome.exe のように、プログラムのファイル名のみ書いてください。パス付きの名前は一致しません。完全なパスで一致させるには、代わりにプロセスパスの条件を使用してください。</string>
     <string name="validation_route_process_path_absolute">C:\\Program Files\\App\\app.exe や /usr/bin/app のように、完全なパスを書いてください。</string>
     <string name="validation_route_rule_set_unknown">不明なルールセットです。geosite-google のような組み込みの名前、またはバイナリ .srs ファイルの http(s) URL を使用してください。</string>
-    <string name="validation_route_fragment_exclusive">route-options ルールで tls_fragment と tls_record_fragment を両方オンにすることはできません。どちらか一方にするか、両方を受け付けるルートルールを使用してください。</string>
+    <string name="validation_route_fragment_exclusive">route-options ルールで tls_fragment と tls_record_fragment を両方オンにすることはできません。どちらか一方だけにしてください。</string>
     <string name="validation_route_options_empty">route-options ルールには、override_address、override_port、tls_fragment、tls_record_fragment、tls_spoof のうち少なくとも 1 つを設定してください。</string>
     <string name="validation_route_fallback_delay_unused">tls_fragment がオンでないと効果がありません。</string>
     <string name="validation_route_no_drop_unused">drop メソッドでは効果がありません。</string>

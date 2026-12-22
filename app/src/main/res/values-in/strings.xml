@@ -2491,7 +2491,7 @@
     <string name="validation_route_process_name_path">Tulis hanya nama berkas program, seperti chrome.exe; nama dengan path tidak pernah cocok. Cocokkan path lengkap dengan kondisi path proses.</string>
     <string name="validation_route_process_path_absolute">Tulis path lengkap, seperti C:\\Program Files\\App\\app.exe atau /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Rule-set tidak dikenal. Gunakan nama bawaan seperti geosite-google, atau URL http(s) berkas .srs biner.</string>
-    <string name="validation_route_fragment_exclusive">Aturan route-options tidak dapat mengaktifkan tls_fragment dan tls_record_fragment sekaligus; pertahankan satu, atau gunakan aturan route, yang menerima keduanya.</string>
+    <string name="validation_route_fragment_exclusive">Aturan route-options tidak dapat mengaktifkan tls_fragment dan tls_record_fragment sekaligus; pertahankan satu.</string>
     <string name="validation_route_options_empty">Aturan route-options harus menyetel setidaknya satu opsi: override_address, override_port, tls_fragment, tls_record_fragment atau tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">Tidak berpengaruh kecuali tls_fragment aktif.</string>
     <string name="validation_route_no_drop_unused">Tidak berpengaruh dengan metode drop.</string>

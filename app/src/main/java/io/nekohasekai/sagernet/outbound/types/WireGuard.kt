@@ -450,11 +450,12 @@ class WireGuard : Outbound("wireguard") {
         strKey("h2") { h2 = it.trim() }
         strKey("h3") { h3 = it.trim() }
         strKey("h4") { h4 = it.trim() }
-        strKey("i1") { i1 = it }
-        strKey("i2") { i2 = it }
-        strKey("i3") { i3 = it }
-        strKey("i4") { i4 = it }
-        strKey("i5") { i5 = it }
+        // Form encoders write the space inside <b 0x...> as '+', which no tag uses itself.
+        strKey("i1") { i1 = it.replace('+', ' ') }
+        strKey("i2") { i2 = it.replace('+', ' ') }
+        strKey("i3") { i3 = it.replace('+', ' ') }
+        strKey("i4") { i4 = it.replace('+', ' ') }
+        strKey("i5") { i5 = it.replace('+', ' ') }
         if (!strKey("header_protection_key") { header_protection_key = it }) strKey("headerprotectionkey") { header_protection_key = it }
         if (!strKey("content_padding_addition") { content_padding_addition = it }) strKey("contentpaddingaddition") { content_padding_addition = it }
         strKey("rekey_after_time") { rekey_after_time = it }

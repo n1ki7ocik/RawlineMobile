@@ -2505,7 +2505,7 @@
     <string name="validation_route_process_name_path">Écrivez uniquement le nom de fichier du programme, comme chrome.exe ; un nom avec un chemin ne correspond jamais. Faites plutôt correspondre un chemin complet avec une condition de chemin de processus.</string>
     <string name="validation_route_process_path_absolute">Écrivez le chemin complet, comme C:\\Program Files\\App\\app.exe ou /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Jeu de règles inconnu. Utilisez un nom intégré comme geosite-google, ou une URL http(s) d\'un fichier .srs binaire.</string>
-    <string name="validation_route_fragment_exclusive">Une règle route-options ne peut pas activer à la fois tls_fragment et tls_record_fragment ; gardez-en un, ou utilisez une règle de routage, qui accepte les deux.</string>
+    <string name="validation_route_fragment_exclusive">Une règle route-options ne peut pas activer à la fois tls_fragment et tls_record_fragment ; gardez-en un.</string>
     <string name="validation_route_options_empty">Une règle route-options doit définir au moins une option : override_address, override_port, tls_fragment, tls_record_fragment ou tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">Sans effet si tls_fragment n\'est pas activé.</string>
     <string name="validation_route_no_drop_unused">Sans effet avec la méthode drop.</string>

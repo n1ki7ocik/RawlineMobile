@@ -2502,7 +2502,7 @@
     <string name="validation_route_process_name_path">Yalnızca programın dosya adını yazın, örneğin chrome.exe; yol içeren bir ad asla eşleşmez. Tam yolu eşleştirmek için bunun yerine bir işlem yolu koşulu kullanın.</string>
     <string name="validation_route_process_path_absolute">Tam yolu yazın, örneğin C:\\Program Files\\App\\app.exe veya /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Bilinmeyen kural seti. geosite-google gibi yerleşik bir ad veya ikili bir .srs dosyasının http(s) URL\'sini kullanın.</string>
-    <string name="validation_route_fragment_exclusive">Bir route-options kuralı hem tls_fragment hem tls_record_fragment açamaz; birini tutun veya ikisini de kabul eden bir route kuralı kullanın.</string>
+    <string name="validation_route_fragment_exclusive">Bir route-options kuralı hem tls_fragment hem tls_record_fragment açamaz; birini tutun.</string>
     <string name="validation_route_options_empty">Bir route-options kuralı en az bir seçenek ayarlamalıdır: override_address, override_port, tls_fragment, tls_record_fragment veya tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">tls_fragment açık olmadıkça etkisi yoktur.</string>
     <string name="validation_route_no_drop_unused">drop yöntemiyle etkisi yoktur.</string>

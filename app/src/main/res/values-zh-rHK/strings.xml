@@ -2466,7 +2466,7 @@
     <string name="validation_route_process_name_path">只寫程式的檔案名稱，例如 chrome.exe；帶路徑的名稱永遠不會匹配。要匹配完整路徑，請改用進程路徑條件。</string>
     <string name="validation_route_process_path_absolute">請寫完整路徑，例如 C:\\Program Files\\App\\app.exe 或 /usr/bin/app。</string>
     <string name="validation_route_rule_set_unknown">未知規則集。請使用內建名稱（如 geosite-google），或二進位 .srs 檔案的 http(s) URL。</string>
-    <string name="validation_route_fragment_exclusive">路由選項規則不能同時開啟 tls_fragment 和 tls_record_fragment；請只保留一個，或使用兩者都接受的路由規則。</string>
+    <string name="validation_route_fragment_exclusive">路由選項規則不能同時開啟 tls_fragment 和 tls_record_fragment；請只保留一個。</string>
     <string name="validation_route_options_empty">路由選項規則必須至少設定一個選項：override_address、override_port、tls_fragment、tls_record_fragment 或 tls_spoof。</string>
     <string name="validation_route_fallback_delay_unused">除非開啟 tls_fragment，否則無效。</string>
     <string name="validation_route_no_drop_unused">對 drop 方式無效。</string>

@@ -32,17 +32,15 @@ cp "$ROOT/carriers/cottendns/"*.go "$SOURCE/cottendns/cmd/rawline-cottendns/"
 (cd "$SOURCE/cottendns"; env -u GOARM -u CC GOOS= GOARCH= CGO_ENABLED=0 go test ./cmd/rawline-cottendns)
 (cd "$SOURCE/cottendns"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags="$FLAGS" -o "$OUT/libcottendns.so" ./cmd/rawline-cottendns)
 cp "$SOURCE/cottendns/LICENSE" "$OUT/CottenDNS-LICENSE"
-SOAR=2a113bf20907a305c6bfb4b0f49141a88a10b5ce
+SOAR=8e947a7733796954418fbc0027d6f81ea8ec71fb
 fetch_source "$SOURCE/soar" https://github.com/getlantern/soar.git "$SOAR"
 mkdir -p "$SOURCE/soar/cmd/rawline-soar"
 cp "$ROOT/carriers/soar/"*.go "$SOURCE/soar/cmd/rawline-soar/"
 (cd "$SOURCE/soar"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags="$FLAGS" -o "$OUT/libsoar.so" ./cmd/rawline-soar)
 cp "$SOURCE/soar/LICENSE" "$OUT/Soar-LICENSE"
 # OpenFlux through its own mobile package, as the original Android app runs it (and as the main archive built it).
-FLUX=f492a1a33b7581ad8f88118f97e0b866adda3cdc
+FLUX=0a4e645da6b38efea019ed92c7b46e4b17634d1b
 fetch_source "$SOURCE/openflux" https://github.com/p1neappleXpress/OpenFlux.git "$FLUX"
-# Limits that Yandex Docs, Mail.ru, Telemost and Yandex Boards changed later: upstream's own fixes, as on desktop.
-git -C "$SOURCE/openflux" apply "$ROOT/carriers/openflux/carrier_limits.patch"
 mkdir -p "$SOURCE/openflux/mobile/cmd/rawline-openflux"
 cp "$ROOT/carriers/openflux/"*.go "$SOURCE/openflux/mobile/cmd/rawline-openflux/"
 (cd "$SOURCE/openflux/mobile"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenflux.so" ./cmd/rawline-openflux)

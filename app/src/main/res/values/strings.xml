@@ -2774,7 +2774,7 @@
     <string name="validation_route_process_name_path">Write only the program\'s file name, such as chrome.exe; a name with a path never matches. Match a full path with a process path condition instead.</string>
     <string name="validation_route_process_path_absolute">Write the full path, such as C:\\Program Files\\App\\app.exe or /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Unknown rule-set. Use a built-in name such as geosite-google, or an http(s) URL of a binary .srs file.</string>
-    <string name="validation_route_fragment_exclusive">A route-options rule cannot turn on both tls_fragment and tls_record_fragment; keep one, or use a route rule, which accepts both.</string>
+    <string name="validation_route_fragment_exclusive">A route-options rule cannot turn on both tls_fragment and tls_record_fragment; keep one.</string>
     <string name="validation_route_options_empty">A route-options rule must set at least one option: override_address, override_port, tls_fragment, tls_record_fragment or tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">Has no effect unless tls_fragment is on.</string>
     <string name="validation_route_no_drop_unused">Has no effect with the drop method.</string>

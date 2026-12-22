@@ -2567,7 +2567,7 @@
     <string name="validation_route_process_name_path">Запішыце толькі імя файла праграмы, напрыклад chrome.exe; імя са шляхам ніколі не адпавядае. Для поўнага шляху выкарыстоўвайце ўмову шляху працэсу.</string>
     <string name="validation_route_process_path_absolute">Запішыце поўны шлях, напрыклад C:\\Program Files\\App\\app.exe або /usr/bin/app.</string>
     <string name="validation_route_rule_set_unknown">Невядомы набор правіл. Выкарыстоўвайце ўбудаваную назву, напрыклад geosite-google, або URL http(s) бінарнага файла .srs.</string>
-    <string name="validation_route_fragment_exclusive">Правіла route-options не можа ўключаць адначасова tls_fragment і tls_record_fragment; пакіньце адно або выкарыстоўвайце правіла route, якое прымае абодва.</string>
+    <string name="validation_route_fragment_exclusive">Правіла route-options не можа ўключаць адначасова tls_fragment і tls_record_fragment; пакіньце адно.</string>
     <string name="validation_route_options_empty">Правіла route-options павінна задаваць хаця б адзін параметр: override_address, override_port, tls_fragment, tls_record_fragment або tls_spoof.</string>
     <string name="validation_route_fallback_delay_unused">Не дзейнічае, калі не ўключаны tls_fragment.</string>
     <string name="validation_route_no_drop_unused">Не дзейнічае з метадам drop.</string>
