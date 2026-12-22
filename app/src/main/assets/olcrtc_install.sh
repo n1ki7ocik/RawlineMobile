@@ -6,10 +6,9 @@ action=$1
 id=$2
 room=${3:-}
 # The call service: a Jitsi room the user gives, or VK Teams, whose guest call the server makes itself when no
-# invite is given. VK Teams is Rawline's olcRTC provider: its two Go files come base64-encoded in the next arguments.
+# invite is given. Making the call is Rawline's addition to olcRTC: its Go file comes base64-encoded in the next argument.
 provider=${4:-jitsi}
-teams_auth=${5:-}
-teams_engine=${6:-}
+teams_create=${5:-}
 [[ $id =~ ^[a-fA-F0-9-]{36}$ ]] || exit 2
 [[ $provider == jitsi || $provider == vkteams ]] || exit 2
 service="rawline-olcrtc-$id.service"
@@ -74,22 +73,15 @@ download() {
     printf '%s  %s\n' "$3" "$2" | sha256sum --check --status
 }
 download "https://go.dev/dl/go1.27.2.linux-$arch.tar.gz" "$stage/go.tar.gz" "$go_sha"
-download https://codeload.github.com/ghostlane-project/olcrtc/tar.gz/00189effcb03c7a3ca1f5a8d0dc46b8f64283b7e "$stage/source.tar.gz" 3a7f98f9ff77726e84b9f2a995401416097dcc405e023f1edfc4621e670c7ac5
+download https://codeload.github.com/ghostlane-project/olcrtc/tar.gz/af62c02284588d5ab54bde6dd1eda9f4de66322a "$stage/source.tar.gz" ec34aa1a8613972336d3978d05c983c00dbbf5c2516b3c7e4b7c3fbb71f86546
 mkdir "$stage/source"
 tar -xzf "$stage/go.tar.gz" -C "$stage"
 tar -xzf "$stage/source.tar.gz" -C "$stage/source" --strip-components=1
 if [[ $provider == vkteams ]]; then
-    # The edits of Rawline's script/olcrtc/patch/hook.py, on the pinned source checked above.
-    src=$stage/source/internal
-    printf '%s' "$teams_auth" | base64 -d >"$src/auth/vkcalls/vkteams.go"
-    printf '%s' "$teams_engine" | base64 -d >"$src/engine/vkcalls/vkteams_engine.go"
-    # GNU sed only (perl is missing on some minimal images); each edit is checked below.
-    sed -i 's/^\tregister("vkcalls", authVKCalls\.New())$/&\n\tregister("vkteams", authVKCalls.NewTeams())/' "$src/engine/builtin/builtin.go"
-    sed -i 's/^\tq\.Set("clientType", "VK")$/\tif q.Get("clientType") == "" {\n\t\tq.Set("clientType", "VK")\n\t}/' "$src/engine/vkcalls/signaling.go"
-    sed -i '/"mediaSettings": map\[string\]any{"isAudioEnabled": false, "isVideoEnabled": false,$/{N;N;s/"mediaSettings": map\[string\]any{"isAudioEnabled": false, "isVideoEnabled": false,\n[[:space:]]*"isScreenSharingEnabled": false, "isFastScreenSharingEnabled": false,\n[[:space:]]*"isAudioSharingEnabled": false, "isAnimojiEnabled": true},/"mediaSettings": rawlineMediaSettings(s.endpoint),/}' "$src/engine/vkcalls/vkcalls.go"
-    grep -q 'register("vkteams"' "$src/engine/builtin/builtin.go"
-    grep -q 'q.Get("clientType") == ""' "$src/engine/vkcalls/signaling.go"
-    grep -q 'rawlineMediaSettings(s.endpoint)' "$src/engine/vkcalls/vkcalls.go"
+    # As Rawline's script/olcrtc/patch/hook.py does, on the pinned source checked above.
+    teams=$stage/source/internal/auth/vkteams
+    [[ -f $teams/vkteams.go && -n $teams_create ]]
+    printf '%s' "$teams_create" | base64 -d >"$teams/rawline_create.go"
 fi
 (cd "$stage/source"; GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0 "$stage/go/bin/go" build -mod=readonly -trimpath -o "$stage/olcrtc" ./cmd/olcrtc)
 key=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')

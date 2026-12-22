@@ -43,6 +43,8 @@ class DnsDefaultsTest {
         }
         val doq=DnsServers.forXray(DnsServers.buildDnsObj("quic://dns.example.net"))
         assertEquals("tls",doq.string("type"));assertEquals("dns.example.net",doq.string("server"))
+        val h3=DnsServers.forXray(DnsServers.buildDnsObj("h3://dns.example.net/dns-query"))
+        assertEquals("https",h3.string("type"));assertEquals("dns.example.net",h3.string("server"));assertEquals("/dns-query",h3.string("path"))
     }
 
     @Test fun fullSubscriptionJsonRetainsItsOwnDns() {

@@ -517,13 +517,13 @@ object DeployEngine {
         val script = app.assets.open("olcrtc_install.sh").bufferedReader().use { it.readText() }.replace("\r\n", "\n")
         val action = if (uninstall) "remove" else "install"
         val room = server["olcRoom"].trim().let { if (server["olcService"] == "vkteams" && it.isNotEmpty()) DeployServer.teamsRoom(it) else it }
-        // Jitsi: a room the user gives. VK Teams: the server makes its own guest call; the provider is Rawline's
-        // olcRTC patch, which the installer builds in (carriers/olcrtc/patch, copied into the assets).
+        // Jitsi: a room the user gives. VK Teams: the server makes its own guest call, which is Rawline's addition
+        // to olcRTC; the installer builds it in (carriers/olcrtc/patch, copied into the assets).
         val teams = server["olcService"] == "vkteams"
         fun asset(name: String) = android.util.Base64.encodeToString(app.assets.open("olcrtc/$name").use { it.readBytes() }
             .toString(Charsets.UTF_8).replace("\r\n", "\n").toByteArray(), android.util.Base64.NO_WRAP)
         val command = "bash -c ${quote(script)} olcrtc ${quote(action)} ${quote(server.id)} ${quote(room)}" +
-            if (teams) " vkteams ${asset("vkteams.go.txt")} ${asset("vkteams_engine.go.txt")}" else ""
+            if (teams) " vkteams ${asset("rawline_create.go.txt")}" else ""
         update(20, "olcRTC: подготовка сервиса на VPS")
         val (status, output) = exec(ssh, server, root(command), 20 * 60_000L, quiet = true)
         check(status == 0) { "Установка или удаление olcRTC завершилось с кодом $status" }

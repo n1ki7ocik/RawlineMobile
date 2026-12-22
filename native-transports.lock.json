@@ -51,7 +51,7 @@
     "carriers/qwdtt/turn_account_server.go": "212f0dadf5071961ca77cba6f7eb619d0cac4b6927576e1ddc508505401a8444",
     "carriers/qwdtt/turn_account_server_test.go": "c7b845296f50859385f7a03a82f195b3bd102a5e9bbf5436e174d69c396bd8ff",
     "scripts/prepare_rawline_csqtt.py": "39fc608c2bd3feff1f0161a3500e50c5cdbc6b9d18c928d79ef7d9727c3f4d0a",
-    "scripts/build_olcrtc.sh": "5c1e881f7c45e8d63413fc7b00018ab3308de1c5750993d5e0c12410d7807c73",
+    "scripts/build_olcrtc.sh": "739a8fae3d9dde4515dc108bd0604cbb0c081a2b5da58834d98b4995ae50a9aa",
     "carriers/olcrtc/main.go": "ed512b16d9f5f02150bf96bca42a9a404081e95b9997ac34121fead1542e1b63"
   },
   "secure_socks": {
@@ -195,12 +195,13 @@
     ]
   },
   "dns_engines": {
-    "build_commit": "d3b382c75874c4043fe7ccb5b31aad0a9103524f",
+    "build_commit": "ecd7b108a8b55927c2851c5b270b7db439973910",
     "inputs": {
       "carriers/cottendns/main.go": "79971b856efb4bc862fa5441446623c9c8ef90a6eb52e9c77de8a3367511fd33",
       "carriers/cottendns/main_test.go": "1cd50240e40291190d098fdf430e0a15ed40d93b6198a062cf21bc59275a9954",
       "carriers/openflux/captcha.go": "422f26b83a774bcffc045d04fd9c6d1fc4a4b9d15daf02b4fc157b782e65d1e3",
       "carriers/openflux/captcha_android.go": "6ec861a02602563272d31a91c74e37a4bffec3f1a6a711cc840ad9e496385843",
+      "carriers/openflux/carrier_limits.patch": "a12e8f3168bc66a4bfdfc9db6b0693bfb5727a53dc12efce7f95aff4ee2c015b",
       "carriers/openflux/main.go": "d9a07f24bb78e60fb7fbcac1a04b9a5e072677b58f21a37829bf9e53dab9f8c5",
       "carriers/openfluxkey/bridge/rawline.go": "60a58b402bd509a54e6f90fad80506add1d113970cba026cf471aef24dc4cf02",
       "carriers/openfluxkey/captcha.go": "422f26b83a774bcffc045d04fd9c6d1fc4a4b9d15daf02b4fc157b782e65d1e3",
@@ -208,40 +209,40 @@
       "carriers/openfluxkey/main.go": "6d475e77471e1ab033b91d949a91efc0abb98acb69c4cb8016de06c77a85111b",
       "carriers/soar/main.go": "10ec34af58235ceee9036836c5298d0d59dbd125d5d5368af938071a39e90b7a",
       "carriers/soar/socks.go": "58e5e8917373f50b78c3e3dbad789985868bb867c592169a940780011744520f",
-      "scripts/build_dns_engines.sh": "4cc0617e2748331d9515aa771b1b155ac7c6eec96675e4871560d499f6b60185"
+      "scripts/build_dns_engines.sh": "ef90def5de0014ea51c8e336f684e8dacc131af9f2773d44e1924d2570c27b64"
     },
     "archives": [
       {
         "abi": "armeabi-v7a",
-        "name": "rawline-dns-d3b382c7-armeabi-v7a.tar.gz",
-        "sha256": "536a00ae4b99bcb93e5735b4568f0595353d8d080953816534f3650fcc76c0ac",
-        "sources": "RawlineMobile DNS engines d3b382c75874c4043fe7ccb5b31aad0a9103524f\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key fc5647767c9daba6571ec3157f9be9b6ffe6e551\nAndroid ABI armeabi-v7a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-d3b382c7-armeabi-v7a.tar.gz",
+        "name": "rawline-dns-ecd7b108-armeabi-v7a.tar.gz",
+        "sha256": "10e07a96a4dcfcce50ad20a71ccb3db98f2d4a3e14b8f00b3627ceb10f3147d3",
+        "sources": "RawlineMobile DNS engines ecd7b108a8b55927c2851c5b270b7db439973910\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key fc5647767c9daba6571ec3157f9be9b6ffe6e551\nAndroid ABI armeabi-v7a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-ecd7b108-armeabi-v7a.tar.gz",
         "artifact": {
-          "id": 16764156332,
-          "sha256": "eff4c5deeae938e37eb50ae84482a3925183d7ae674e98adfdb078b99ccf750c"
+          "id": 17520317212,
+          "sha256": "33f87c4b6e591c3ffab6b5f41a866b88bcce46a716c041837ec6de9a45927d8b"
         }
       },
       {
         "abi": "arm64-v8a",
-        "name": "rawline-dns-d3b382c7-arm64-v8a.tar.gz",
-        "sha256": "2385375eb26ef9c9b7ee0453818b1863dc1df961244daf9870dcd4d88c80dc74",
-        "sources": "RawlineMobile DNS engines d3b382c75874c4043fe7ccb5b31aad0a9103524f\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key fc5647767c9daba6571ec3157f9be9b6ffe6e551\nAndroid ABI arm64-v8a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-d3b382c7-arm64-v8a.tar.gz",
+        "name": "rawline-dns-ecd7b108-arm64-v8a.tar.gz",
+        "sha256": "08ce379b9cdcb37060b00460bc3bcb96f56d1105d15466290671f4405b74a9f8",
+        "sources": "RawlineMobile DNS engines ecd7b108a8b55927c2851c5b270b7db439973910\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key fc5647767c9daba6571ec3157f9be9b6ffe6e551\nAndroid ABI arm64-v8a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-ecd7b108-arm64-v8a.tar.gz",
         "artifact": {
-          "id": 16763508146,
-          "sha256": "8a564c0161f8c2027563fa5259a9121093e59187d2bbaaf85e99571bf8dabde9"
+          "id": 17520014758,
+          "sha256": "eda75e349e8e5d284d9ee12142db7aa4538e271da19bacb6b64dadad382cd644"
         }
       },
       {
         "abi": "x86_64",
-        "name": "rawline-dns-d3b382c7-x86_64.tar.gz",
-        "sha256": "41427c4a3bcf29c86f0c2e4b1dae2affd48decb84cf1ba5bcbf555577c9d8995",
-        "sources": "RawlineMobile DNS engines d3b382c75874c4043fe7ccb5b31aad0a9103524f\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key fc5647767c9daba6571ec3157f9be9b6ffe6e551\nAndroid ABI x86_64\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-d3b382c7-x86_64.tar.gz",
+        "name": "rawline-dns-ecd7b108-x86_64.tar.gz",
+        "sha256": "d5e99fb1d24a6bcea3b96512a663fbeca3a2191ad9bbc526f06fdf4494e66780",
+        "sources": "RawlineMobile DNS engines ecd7b108a8b55927c2851c5b270b7db439973910\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key fc5647767c9daba6571ec3157f9be9b6ffe6e551\nAndroid ABI x86_64\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-ecd7b108-x86_64.tar.gz",
         "artifact": {
-          "id": 16763696762,
-          "sha256": "16548ada4745637011efb0ffde0768a20d14c19df77b4f4654054e204e14c403"
+          "id": 17520712428,
+          "sha256": "97e284a7f19c0dcac4c001fec6bab9ffc594fbab9a93d93219e058846039bcdd"
         }
       }
     ]
