@@ -2398,7 +2398,7 @@
     <string name="validation_ovpn_eku">Використовуйте назву на кшталт TLS Web Server Authentication або OID на кшталт 1.3.6.1.5.5.7.3.1.</string>
     <string name="validation_ovpn_empty_entry">Видаліть порожній запис між двома двокрапками.</string>
     <string name="validation_ovpn_tls_cipher">«%1$s» не є набором шифрів TLS 1.2, який підтримує ядро; приклад: ECDHE-RSA-AES256-GCM-SHA384.</string>
-    <string name="validation_ovpn_tls_group">«%1$s» не є групою TLS, яку підтримує ядро. Використовуйте X25519, P-256, P-384 або P-521, розділені двокрапками.</string>
+    <string name="validation_ovpn_tls_group">«%1$s» не є групою TLS, яку підтримує ядро. Використовуйте X25519, X25519MLKEM768, P-256, P-384 або P-521, розділені двокрапками.</string>
     <string name="validation_ovpn_fragment">Має бути 0 (вимкнено) або не менше 68.</string>
     <string name="validation_ovpn_remote_brackets">Запишіть адресу IPv6 без дужок.</string>
     <string name="validation_ovpn_static_unused">Режим статичного ключа не використовує це налаштування; очистьте його або перемкніть режим на TLS.</string>

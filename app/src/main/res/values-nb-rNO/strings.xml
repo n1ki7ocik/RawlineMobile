@@ -2320,7 +2320,7 @@
     <string name="validation_ovpn_eku">Bruk et navn som TLS Web Server Authentication eller en OID som 1.3.6.1.5.5.7.3.1.</string>
     <string name="validation_ovpn_empty_entry">Fjern den tomme oppføringen mellom to kolon.</string>
     <string name="validation_ovpn_tls_cipher">\"%1$s\" er ikke en TLS 1.2-chiffersuite kjernen støtter, for eksempel ECDHE-RSA-AES256-GCM-SHA384.</string>
-    <string name="validation_ovpn_tls_group">\"%1$s\" er ikke en TLS-gruppe kjernen støtter. Bruk X25519, P-256, P-384 eller P-521, atskilt med kolon.</string>
+    <string name="validation_ovpn_tls_group">\"%1$s\" er ikke en TLS-gruppe kjernen støtter. Bruk X25519, X25519MLKEM768, P-256, P-384 eller P-521, atskilt med kolon.</string>
     <string name="validation_ovpn_fragment">Må være 0 (av) eller minst 68.</string>
     <string name="validation_ovpn_remote_brackets">Skriv IPv6-adressen uten hakeparenteser.</string>
     <string name="validation_ovpn_static_unused">Statisk nøkkelmodus bruker ikke denne innstillingen; tøm den eller bytt modus til TLS.</string>

@@ -2316,7 +2316,7 @@
     <string name="validation_ovpn_eku">Gebruik een naam zoals TLS Web Server Authentication of een OID zoals 1.3.6.1.5.5.7.3.1.</string>
     <string name="validation_ovpn_empty_entry">Verwijder de lege vermelding tussen twee dubbele punten.</string>
     <string name="validation_ovpn_tls_cipher">\"%1$s\" is geen TLS 1.2-cipher suite die de core ondersteunt, bijvoorbeeld ECDHE-RSA-AES256-GCM-SHA384.</string>
-    <string name="validation_ovpn_tls_group">\"%1$s\" is geen TLS-groep die de core ondersteunt. Gebruik X25519, P-256, P-384 of P-521, gescheiden door dubbele punten.</string>
+    <string name="validation_ovpn_tls_group">\"%1$s\" is geen TLS-groep die de core ondersteunt. Gebruik X25519, X25519MLKEM768, P-256, P-384 of P-521, gescheiden door dubbele punten.</string>
     <string name="validation_ovpn_fragment">Moet 0 (uit) of minimaal 68 zijn.</string>
     <string name="validation_ovpn_remote_brackets">Schrijf het IPv6-adres zonder haakjes.</string>
     <string name="validation_ovpn_static_unused">De statische-sleutelmodus gebruikt deze instelling niet; wis haar of schakel de modus naar TLS.</string>

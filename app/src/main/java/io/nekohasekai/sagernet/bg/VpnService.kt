@@ -54,6 +54,12 @@ class VpnService : BaseVpnService(),
 
     override var upstreamInterfaceName: String? = null
 
+    /** Set before the core is configured: Xray dials as soon as it starts, and its sockets need protect() already. */
+    override suspend fun preInit() {
+        super.preInit()
+        DataStore.vpnService = this
+    }
+
     override suspend fun startProcesses() {
         synchronized(tunnelLock) { acceptingTun = true }
         DataStore.vpnService = this
@@ -120,14 +126,12 @@ class VpnService : BaseVpnService(),
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // The system starts an always-on VPN whatever the service mode says; the rest of the app follows the mode.
         if (DataStore.serviceMode != Key.MODE_VPN && isAlwaysOnVpn()) DataStore.serviceMode = Key.MODE_VPN
-        if (DataStore.serviceMode == Key.MODE_VPN) {
-            if (prepare(this) != null) {
-                startActivity(
-                    Intent(
-                        this, VpnRequestActivity::class.java
-                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            } else return super<BaseService.Interface>.onStartCommand(intent, flags, startId)
+        val vpnMode = DataStore.serviceMode == Key.MODE_VPN
+        if (vpnMode && prepare(this) == null) return super<BaseService.Interface>.onStartCommand(intent, flags, startId)
+        // Started as a foreground service: stopping before startForeground would crash the process.
+        if (data.notification == null) data.notification = createNotification("")
+        if (vpnMode) {
+            startActivity(Intent(this, VpnRequestActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         stopRunner()
         return Service.START_NOT_STICKY

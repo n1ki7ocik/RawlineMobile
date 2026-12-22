@@ -2316,6 +2316,12 @@
     <string name="validation_xray_vless_encryption_mode">Часть после mlkem768x25519plus должна быть native, xorpub или random.</string>
     <string name="validation_xray_vless_encryption_rtt">Часть после режима должна быть 1rtt или 0rtt.</string>
     <string name="validation_xray_vless_encryption_key">Каждый ключ в строке должен быть URL-safe base64 из 32 или 1184 байт, без заполнения.</string>
+    <string name="validation_xray_vless_encryption_no_key">В строке нет ключа: скопируйте всю строку, которую выдаёт сервер.</string>
+    <string name="validation_xray_vless_mlkem_key">Ключ из 1184 байт в строке не является ключом ML-KEM-768: скопируйте строку с сервера заново.</string>
+    <string name="validation_xray_vless_padding_order">Части заполнения должны стоять перед ключами.</string>
+    <string name="validation_xray_vless_padding_format">Каждая часть заполнения – три числа через дефис, например 100-111-1111.</string>
+    <string name="validation_xray_vless_padding_first">В первой части заполнения вероятность должна быть не меньше 100, а длины – не меньше 35, например 100-111-1111.</string>
+    <string name="validation_xray_vless_padding_total">Длины заполнения в сумме могут превысить 65553 байта.</string>
     <string name="validation_xray_vless_vision">XTLS Vision требует сеть raw с TLS или REALITY либо шифрование VLESS: измените сеть или защиту, либо очистите flow.</string>
     <string name="validation_xray_xdrive_no_link">У XDRIVE нет формата ссылки для обмена. Вместо этого импортируйте JSON-конфигурацию сервера.</string>
     <string name="validation_xray_xdrive_service">Должно быть google-drive, s3, template или local.</string>
@@ -2463,7 +2469,7 @@
     <string name="validation_ovpn_eku">Используйте имя вроде TLS Web Server Authentication или OID вроде 1.3.6.1.5.5.7.3.1.</string>
     <string name="validation_ovpn_empty_entry">Удалите пустую запись между двумя двоеточиями.</string>
     <string name="validation_ovpn_tls_cipher">«%1$s» — не набор шифров TLS 1.2, поддерживаемый ядром, например ECDHE-RSA-AES256-GCM-SHA384.</string>
-    <string name="validation_ovpn_tls_group">«%1$s» — не группа TLS, поддерживаемая ядром. Используйте X25519, P-256, P-384 или P-521, разделяя двоеточиями.</string>
+    <string name="validation_ovpn_tls_group">«%1$s» — не группа TLS, поддерживаемая ядром. Используйте X25519, X25519MLKEM768, P-256, P-384 или P-521, разделяя двоеточиями.</string>
     <string name="validation_ovpn_fragment">Должно быть 0 (выкл.) или не менее 68.</string>
     <string name="validation_ovpn_remote_brackets">Записывайте адрес IPv6 без скобок.</string>
     <string name="validation_ovpn_static_unused">Режим статического ключа не использует эту настройку; очистите её или переключите режим на TLS.</string>

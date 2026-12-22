@@ -41,13 +41,51 @@ object XrayVlessChecks {
         if (parts.size < 4 || parts[0] != "mlkem768x25519plus") return vtr(R.string.validation_xray_vless_encryption_format)
         if (parts[1] != "native" && parts[1] != "xorpub" && parts[1] != "random") return vtr(R.string.validation_xray_vless_encryption_mode)
         if (parts[2] != "1rtt" && parts[2] != "0rtt") return vtr(R.string.validation_xray_vless_encryption_rtt)
-        // Shorter parts are padding specs.
+        // Parts under 20 characters are padding; Xray cuts their total length off the front, so they must lead.
+        val padding = ArrayList<String>()
+        var keys = 0
         for (i in 3 until parts.size) {
-            if (parts[i].length < 20) continue
-            if (Validation.base64Key(parts[i], 32, true, false).isEmpty() || Validation.base64Key(parts[i], 1184, true, false).isEmpty()) continue
-            return vtr(R.string.validation_xray_vless_encryption_key)
+            if (parts[i].length < 20) {
+                if (keys > 0) return vtr(R.string.validation_xray_vless_padding_order)
+                padding.add(parts[i])
+                continue
+            }
+            keys++
+            if (Validation.base64Key(parts[i], 32, true, false).isEmpty()) continue
+            if (Validation.base64Key(parts[i], 1184, true, false).isNotEmpty()) return vtr(R.string.validation_xray_vless_encryption_key)
+            val key = runCatching { java.util.Base64.getUrlDecoder().decode(parts[i].trim()) }.getOrNull()
+            if (key == null || !mlkem768KeyValid(key)) return vtr(R.string.validation_xray_vless_mlkem_key)
         }
-        return ""
+        if (keys == 0) return vtr(R.string.validation_xray_vless_encryption_no_key)
+        return paddingProblem(padding)
+    }
+
+    /** FIPS 203 modulus check, as Go's mlkem.NewEncapsulationKey768: 1152 bytes pack 768 12-bit coefficients below q. */
+    private fun mlkem768KeyValid(key: ByteArray): Boolean {
+        val q = 3329
+        if (key.size != 1184) return false
+        fun b(i: Int) = key[i].toInt() and 0xFF
+        for (i in 0 until 1152 step 3) {
+            if ((b(i) or ((b(i + 1) and 0x0F) shl 8)) >= q || ((b(i + 1) shr 4) or (b(i + 2) shl 4)) >= q) return false
+        }
+        return true
+    }
+
+    /** Xray's ParsePadding: parts alternate chance-min-max lengths and gaps; only lengths count toward the cap. */
+    private fun paddingProblem(padding: List<String>): String {
+        val maxTotal = 18L + 65535L
+        var total = 0L
+        for ((i, part) in padding.withIndex()) {
+            val fields = part.split('-')
+            val y = LongArray(3)
+            for (j in 0 until 3) {
+                val digits = fields.getOrNull(j)?.removePrefix("+")?.takeIf { f -> f.isNotEmpty() && f.all { it in '0'..'9' } }
+                y[j] = digits?.toLongOrNull() ?: return vtr(R.string.validation_xray_vless_padding_format)
+            }
+            if (i == 0 && (y[0] < 100 || y[1] < 35 || y[2] < 35)) return vtr(R.string.validation_xray_vless_padding_first)
+            if (i % 2 == 0) total = minOf(total + minOf(maxOf(y[1], y[2]), maxTotal + 1), maxTotal + 1)
+        }
+        return if (total > maxTotal) vtr(R.string.validation_xray_vless_padding_total) else ""
     }
 
     /** Without VLESS encryption, Vision needs TLS or REALITY directly on the raw network. */

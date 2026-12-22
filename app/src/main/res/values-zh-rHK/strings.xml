@@ -2286,7 +2286,7 @@
     <string name="validation_ovpn_eku">請使用 TLS Web Server Authentication 這樣的名稱，或 1.3.6.1.5.5.7.3.1 這樣的 OID。</string>
     <string name="validation_ovpn_empty_entry">請移除兩個冒號之間的空條目。</string>
     <string name="validation_ovpn_tls_cipher">「%1$s」不是核心支持的 TLS 1.2 加密套件，例如 ECDHE-RSA-AES256-GCM-SHA384。</string>
-    <string name="validation_ovpn_tls_group">「%1$s」不是核心支持的 TLS 曲線組。請使用 X25519、P-256、P-384 或 P-521，以冒號分隔。</string>
+    <string name="validation_ovpn_tls_group">「%1$s」不是核心支持的 TLS 曲線組。請使用 X25519、X25519MLKEM768、P-256、P-384 或 P-521，以冒號分隔。</string>
     <string name="validation_ovpn_fragment">必須為 0（關閉）或至少 68。</string>
     <string name="validation_ovpn_remote_brackets">請把 IPv6 地址寫成不帶方括號的形式。</string>
     <string name="validation_ovpn_static_unused">靜態金鑰模式不使用此設定；請清除它，或把模式切換為 TLS。</string>

@@ -2325,7 +2325,7 @@
     <string name="validation_ovpn_eku">Use un nombre como TLS Web Server Authentication o un OID como 1.3.6.1.5.5.7.3.1.</string>
     <string name="validation_ovpn_empty_entry">Quite la entrada vacía entre dos signos de dos puntos.</string>
     <string name="validation_ovpn_tls_cipher">\"%1$s\" no es una suite de cifrado TLS 1.2 que admita el núcleo, por ejemplo ECDHE-RSA-AES256-GCM-SHA384.</string>
-    <string name="validation_ovpn_tls_group">\"%1$s\" no es un grupo TLS que admita el núcleo. Use X25519, P-256, P-384 o P-521, separados por dos puntos.</string>
+    <string name="validation_ovpn_tls_group">\"%1$s\" no es un grupo TLS que admita el núcleo. Use X25519, X25519MLKEM768, P-256, P-384 o P-521, separados por dos puntos.</string>
     <string name="validation_ovpn_fragment">Debe ser 0 (desactivado) o al menos 68.</string>
     <string name="validation_ovpn_remote_brackets">Escriba la dirección IPv6 sin corchetes.</string>
     <string name="validation_ovpn_static_unused">El modo de clave estática no usa este ajuste; bórrelo o cambie el modo a TLS.</string>

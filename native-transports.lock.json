@@ -195,54 +195,53 @@
     ]
   },
   "dns_engines": {
-    "build_commit": "9c96d0121c2ae9d907ebcf260b1d53b64e2f834e",
+    "build_commit": "d64f4a076272d90a899232089637deb12344c678",
     "inputs": {
       "carriers/cottendns/main.go": "79971b856efb4bc862fa5441446623c9c8ef90a6eb52e9c77de8a3367511fd33",
       "carriers/cottendns/main_test.go": "1cd50240e40291190d098fdf430e0a15ed40d93b6198a062cf21bc59275a9954",
       "carriers/openflux/captcha.go": "422f26b83a774bcffc045d04fd9c6d1fc4a4b9d15daf02b4fc157b782e65d1e3",
       "carriers/openflux/captcha_android.go": "6ec861a02602563272d31a91c74e37a4bffec3f1a6a711cc840ad9e496385843",
-      "carriers/openflux/carrier_limits.patch": "a12e8f3168bc66a4bfdfc9db6b0693bfb5727a53dc12efce7f95aff4ee2c015b",
-      "carriers/openflux/main.go": "d9a07f24bb78e60fb7fbcac1a04b9a5e072677b58f21a37829bf9e53dab9f8c5",
+      "carriers/openflux/main.go": "682ceb13b1f5532dc7e8b08c7117800c5c884f11bd5775dd79b7b3392bf4e825",
       "carriers/openfluxkey/bridge/rawline.go": "60a58b402bd509a54e6f90fad80506add1d113970cba026cf471aef24dc4cf02",
       "carriers/openfluxkey/captcha.go": "422f26b83a774bcffc045d04fd9c6d1fc4a4b9d15daf02b4fc157b782e65d1e3",
       "carriers/openfluxkey/captcha_android.go": "6ec861a02602563272d31a91c74e37a4bffec3f1a6a711cc840ad9e496385843",
       "carriers/openfluxkey/main.go": "6d475e77471e1ab033b91d949a91efc0abb98acb69c4cb8016de06c77a85111b",
       "carriers/soar/main.go": "10ec34af58235ceee9036836c5298d0d59dbd125d5d5368af938071a39e90b7a",
       "carriers/soar/socks.go": "58e5e8917373f50b78c3e3dbad789985868bb867c592169a940780011744520f",
-      "scripts/build_dns_engines.sh": "73d9924d92db9510c468153f69339abd7d4c5bb866b8219a200ac149e056742a"
+      "scripts/build_dns_engines.sh": "ea7940575e9f9705961b91ca32b2a03651f8a9e118f5e2051d15e93eaa08a134"
     },
     "archives": [
       {
         "abi": "armeabi-v7a",
-        "name": "rawline-dns-9c96d012-armeabi-v7a.tar.gz",
-        "sha256": "d467d101941f747c774c35d859e9538a475cf2436df8fe73fe8c7f3d262c7b58",
-        "sources": "RawlineMobile DNS engines 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key be7482d04eb7f80d87530226243cf86030225a0e\nAndroid ABI armeabi-v7a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-9c96d012-armeabi-v7a.tar.gz",
+        "name": "rawline-dns-d64f4a07-armeabi-v7a.tar.gz",
+        "sha256": "21d73031105dfc5b8cfdbc531b12ef39a80985d889430e64dd76224d05b0615f",
+        "sources": "RawlineMobile DNS engines d64f4a076272d90a899232089637deb12344c678\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 8e947a7733796954418fbc0027d6f81ea8ec71fb\nOpenFlux 0a4e645da6b38efea019ed92c7b46e4b17634d1b\nOpenFlux Key be7482d04eb7f80d87530226243cf86030225a0e\nAndroid ABI armeabi-v7a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-d64f4a07-armeabi-v7a.tar.gz",
         "artifact": {
-          "id": 17522192917,
-          "sha256": "cdbc046f30370fc5c4f03fa32748f4b2d29d2241bb4765f30e51618b8cbcd55a"
+          "id": 17527304117,
+          "sha256": "88bea91e4266c86c129ddbfd83c9b7f4516af73dbbdd72b230552c421d567bc3"
         }
       },
       {
         "abi": "arm64-v8a",
-        "name": "rawline-dns-9c96d012-arm64-v8a.tar.gz",
-        "sha256": "c1366292aa22f319711e12d8696c4a9425d8d7628fc1068ff3e738ebc0724633",
-        "sources": "RawlineMobile DNS engines 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key be7482d04eb7f80d87530226243cf86030225a0e\nAndroid ABI arm64-v8a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-9c96d012-arm64-v8a.tar.gz",
+        "name": "rawline-dns-d64f4a07-arm64-v8a.tar.gz",
+        "sha256": "d5e0727b5e011d324b47ecaee03f2f72cd1773400e75dd537086e9729a58e660",
+        "sources": "RawlineMobile DNS engines d64f4a076272d90a899232089637deb12344c678\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 8e947a7733796954418fbc0027d6f81ea8ec71fb\nOpenFlux 0a4e645da6b38efea019ed92c7b46e4b17634d1b\nOpenFlux Key be7482d04eb7f80d87530226243cf86030225a0e\nAndroid ABI arm64-v8a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-d64f4a07-arm64-v8a.tar.gz",
         "artifact": {
-          "id": 17522510804,
-          "sha256": "78eed767d746c64bbf968dc2e3de8895c225cde49fc31f5a0c80ca518f0ea341"
+          "id": 17527551448,
+          "sha256": "b810a3d822d99b9b79fb56ca7bf2f584c5d2dfc97b9af36e6606d5edb1c991f5"
         }
       },
       {
         "abi": "x86_64",
-        "name": "rawline-dns-9c96d012-x86_64.tar.gz",
-        "sha256": "766d73603588b69f141aeaae4683563eb16806886abbe44b48c585f7f97f20b8",
-        "sources": "RawlineMobile DNS engines 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 2a113bf20907a305c6bfb4b0f49141a88a10b5ce\nOpenFlux f492a1a33b7581ad8f88118f97e0b866adda3cdc\nOpenFlux Key be7482d04eb7f80d87530226243cf86030225a0e\nAndroid ABI x86_64\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-9c96d012-x86_64.tar.gz",
+        "name": "rawline-dns-d64f4a07-x86_64.tar.gz",
+        "sha256": "2ba5e6e5a8808a66443c4c2f0ed35bc184cdd5a70c90046649429ae7d997392d",
+        "sources": "RawlineMobile DNS engines d64f4a076272d90a899232089637deb12344c678\nCottenDNS ac8e86ed83a5006ab320468daaebe759d9574da6\nSoar 8e947a7733796954418fbc0027d6f81ea8ec71fb\nOpenFlux 0a4e645da6b38efea019ed92c7b46e4b17634d1b\nOpenFlux Key be7482d04eb7f80d87530226243cf86030225a0e\nAndroid ABI x86_64\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-dns-d64f4a07-x86_64.tar.gz",
         "artifact": {
-          "id": 17522093263,
-          "sha256": "f469fd8cd2baffaa9f2f7489fb2b9b030c17a79f6247df2ec32d4a7eee704a3b"
+          "id": 17528260962,
+          "sha256": "8ef9623e6daeaebe261bab150a1cf59033f1b3d65ff084117269bba9039f6393"
         }
       }
     ]
@@ -338,87 +337,87 @@
     ]
   },
   "aivpn": {
-    "build_commit": "9c96d0121c2ae9d907ebcf260b1d53b64e2f834e",
+    "build_commit": "d64f4a076272d90a899232089637deb12344c678",
     "inputs": {
       "carriers/aivpn/patch_aivpn.py": "7b09cc3c0cdc55bcfa791e828dd44f8078df4b9e4c898f1134115bb6df31675a",
       "carriers/aivpn/rawline.rs": "019a2ef67f1d1fe12a206782789668cd29579dd859daadb4a8f4387435f7c05d",
       "carriers/s3bypass/main.go": "d03039ae3d93196e36c31fcd03b44505d26d45d56976f27eb53a670d9cf442e5",
-      "scripts/build_aivpn.sh": "56aa49113a81e8a171983e27f5997ec2f235b29492f93e9089e63a6b9ac148e1"
+      "scripts/build_aivpn.sh": "39a5b966d8598b8cc31a0dc72fa776aa357f06f2e1763da7af294190b20bf505"
     },
     "archives": [
       {
         "abi": "armeabi-v7a",
-        "name": "rawline-aivpn-9c96d012-armeabi-v7a.tar.gz",
-        "sha256": "b70f24491d1deee371574cbdd82adbf583931a3e4f4af038a00a20c2dfc9c143",
-        "sources": "RawlineMobile 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e\naivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8\nXray-core-fedarisha a04f4c09972b2aa7d6255197732c1c20e3fdc8a1\nAndroid ABI armeabi-v7a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-9c96d012-armeabi-v7a.tar.gz",
+        "name": "rawline-aivpn-d64f4a07-armeabi-v7a.tar.gz",
+        "sha256": "60fb03518eb58a05b73e6ef4b38b5ba1194385190691ee53808935d475cc1885",
+        "sources": "RawlineMobile d64f4a076272d90a899232089637deb12344c678\naivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI armeabi-v7a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-d64f4a07-armeabi-v7a.tar.gz",
         "artifact": {
-          "id": 17522048047,
-          "sha256": "cf5bf23db610a11abff96b37de96fea1c81d910ab85d1123390c20748a683c42"
+          "id": 17527667132,
+          "sha256": "aaf00409faa92951b3826289654fec9e5570e55e4d76083acdca90cc53930283"
         }
       },
       {
         "abi": "arm64-v8a",
-        "name": "rawline-aivpn-9c96d012-arm64-v8a.tar.gz",
-        "sha256": "5f9d4f8314a300009810dcc9cdecb28fe5139f9dc6550ecba5da0d8de0785187",
-        "sources": "RawlineMobile 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e\naivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8\nXray-core-fedarisha a04f4c09972b2aa7d6255197732c1c20e3fdc8a1\nAndroid ABI arm64-v8a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-9c96d012-arm64-v8a.tar.gz",
+        "name": "rawline-aivpn-d64f4a07-arm64-v8a.tar.gz",
+        "sha256": "22f67bbde84f2360a498d7c804fc613f5d3bce0fde6d254a2f9ee311ead28e84",
+        "sources": "RawlineMobile d64f4a076272d90a899232089637deb12344c678\naivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI arm64-v8a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-d64f4a07-arm64-v8a.tar.gz",
         "artifact": {
-          "id": 17522571000,
-          "sha256": "ec46ff0d9159ab3299632f2a37a5ad499942a619c2bd8c8905e97af8739b3246"
+          "id": 17527023346,
+          "sha256": "554860230d720b1c3dcd935cb16ac936362e021a1a2de50cbbae9002529ebd8f"
         }
       },
       {
         "abi": "x86_64",
-        "name": "rawline-aivpn-9c96d012-x86_64.tar.gz",
-        "sha256": "3db3be8d622ba60466030b216fa292ebb75707cb5de589ba794daaecfa055250",
-        "sources": "RawlineMobile 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e\naivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8\nXray-core-fedarisha a04f4c09972b2aa7d6255197732c1c20e3fdc8a1\nAndroid ABI x86_64\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-9c96d012-x86_64.tar.gz",
+        "name": "rawline-aivpn-d64f4a07-x86_64.tar.gz",
+        "sha256": "721dd9b9f8f6b7f0d8b18661a2e4a08bb5cd664ec0ec74d112d3938ee571f418",
+        "sources": "RawlineMobile d64f4a076272d90a899232089637deb12344c678\naivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI x86_64\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-d64f4a07-x86_64.tar.gz",
         "artifact": {
-          "id": 17521498712,
-          "sha256": "710b971d221bbf868fa569a5707792e104e29b19d28bcb3780233f2d98f7d72f"
+          "id": 17526594120,
+          "sha256": "b0828f0f0fb97e76c53f8b0aa595777f8ad6a4e906ce408426cefeb19c9c8d01"
         }
       }
     ]
   },
   "csqttr": {
     "inputs": {
-      "scripts/build_csqttr.sh": "a2c1e48456b86bb096ae1560d73093fb352edee60183483636da8ed91fb0f4ec",
+      "scripts/build_csqttr.sh": "477d89a27e9f348f1e1dd2540a14959db39ae4ad6f83f223a9f6d0e9acb0c15c",
       "scripts/prepare_private_csqtt.py": "475a90ed087356041821b1dfe7e827806909874762e1ac07fb0440f5e45425d2"
     },
-    "build_commit": "becefff60209335821be71246473c73e54fd7a3e",
+    "build_commit": "d64f4a076272d90a899232089637deb12344c678",
     "archives": [
       {
         "abi": "armeabi-v7a",
-        "name": "rawline-csqttr-becefff6-armeabi-v7a.tar.gz",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-csqttr-becefff6-armeabi-v7a.tar.gz",
-        "sha256": "cd1572535bc781970f7b96342cba508c9b6a5256b1ac185c71329aa1c674133a",
-        "sources": "Rawline 19f623aaad2a953680e3a5a0833dc71142b258f4\nCSQTTR 84a2ce84dd4ac0716ceabd1b9a9ae455e6e86806\nAndroid ABI armeabi-v7a\nPrivate IPC becefff60209335821be71246473c73e54fd7a3e\n",
+        "name": "rawline-csqttr-d64f4a07-armeabi-v7a.tar.gz",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-csqttr-d64f4a07-armeabi-v7a.tar.gz",
+        "sha256": "ba69a2129884eff20d5592d85135adb66c860a742526eb8771fa4537ac4133ad",
+        "sources": "Rawline 34e3874d364840335b09ac75d9daddaddbb50ff9\nCSQTTR cdea5ccda317a5c2398b89b135cd47719ecca81d\nAndroid ABI armeabi-v7a\nPrivate IPC d64f4a076272d90a899232089637deb12344c678\n",
         "artifact": {
-          "id": 17000781468,
-          "sha256": "adfb78e5471643f0e4f2c84ceaba5e3056c333c5daa35d7f1e5f39f092c16586"
+          "id": 17527694281,
+          "sha256": "074d305a457c3e83f7e0c8adf9f2900f12adb654f71b59e50ce9ac5ecd04c713"
         }
       },
       {
         "abi": "arm64-v8a",
-        "name": "rawline-csqttr-becefff6-arm64-v8a.tar.gz",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-csqttr-becefff6-arm64-v8a.tar.gz",
-        "sha256": "abae676bbd08d679d978cd94d13ea829e4b7c9b759b81ff398d10bb55d3afe00",
-        "sources": "Rawline 19f623aaad2a953680e3a5a0833dc71142b258f4\nCSQTTR 84a2ce84dd4ac0716ceabd1b9a9ae455e6e86806\nAndroid ABI arm64-v8a\nPrivate IPC becefff60209335821be71246473c73e54fd7a3e\n",
+        "name": "rawline-csqttr-d64f4a07-arm64-v8a.tar.gz",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-csqttr-d64f4a07-arm64-v8a.tar.gz",
+        "sha256": "3ff59724df21c1fd18b930b00aeae520938fd8bc257ab313e7009b670ea8185d",
+        "sources": "Rawline 34e3874d364840335b09ac75d9daddaddbb50ff9\nCSQTTR cdea5ccda317a5c2398b89b135cd47719ecca81d\nAndroid ABI arm64-v8a\nPrivate IPC d64f4a076272d90a899232089637deb12344c678\n",
         "artifact": {
-          "id": 16999428177,
-          "sha256": "9ebbe7d9e529cd763e25d4dcc46f6a6148e9073d225a44d0881c310635164a1d"
+          "id": 17527332961,
+          "sha256": "fcb5aa14a099a41186250cf01b9a2f79211873677a25435e0709fa9339bb2d18"
         }
       },
       {
         "abi": "x86_64",
-        "name": "rawline-csqttr-becefff6-x86_64.tar.gz",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-csqttr-becefff6-x86_64.tar.gz",
-        "sha256": "6e655a069e2ea414ceb76d9a873538f095a792092ca6fc0313628a1211b1ec59",
-        "sources": "Rawline 19f623aaad2a953680e3a5a0833dc71142b258f4\nCSQTTR 84a2ce84dd4ac0716ceabd1b9a9ae455e6e86806\nAndroid ABI x86_64\nPrivate IPC becefff60209335821be71246473c73e54fd7a3e\n",
+        "name": "rawline-csqttr-d64f4a07-x86_64.tar.gz",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-csqttr-d64f4a07-x86_64.tar.gz",
+        "sha256": "e0d0c700a23fd36ea9329e6993cc35c5f642cf8cbd8657bf976b5109134ab371",
+        "sources": "Rawline 34e3874d364840335b09ac75d9daddaddbb50ff9\nCSQTTR cdea5ccda317a5c2398b89b135cd47719ecca81d\nAndroid ABI x86_64\nPrivate IPC d64f4a076272d90a899232089637deb12344c678\n",
         "artifact": {
-          "id": 17000067364,
-          "sha256": "c11688a785df169e70d8801c46265ff4a93b26f106c80f3ee6d3e283ced266ee"
+          "id": 17526603660,
+          "sha256": "07710c68b090fadd5a3ebace90bbf7dfcdb0efa3a1855ae046e2c989f0dc4505"
         }
       }
     ]

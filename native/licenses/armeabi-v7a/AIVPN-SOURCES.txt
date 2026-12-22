@@ -1,4 +1,4 @@
-RawlineMobile 9c96d0121c2ae9d907ebcf260b1d53b64e2f834e
+RawlineMobile d64f4a076272d90a899232089637deb12344c678
 aivpn 075f7d32d584ec96fac82c5721bd2574dcfd56e8
-Xray-core-fedarisha a04f4c09972b2aa7d6255197732c1c20e3fdc8a1
+Xray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56
 Android ABI armeabi-v7a

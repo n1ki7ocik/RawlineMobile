@@ -72,9 +72,12 @@ class WebDavBackup private constructor(private val base: HttpUrl, private val se
         val existed: Boolean,
     )
 
-    private val authorization = Credentials.basic(
-        DataStore.webdavUsername.orEmpty(), DataStore.webdavPassword.orEmpty(), Charsets.UTF_8
-    )
+    /** None without a user or password, as desktop: an empty pair would still go out as `Basic Og==`. */
+    private val authorization: String? = run {
+        val user = DataStore.webdavUsername.orEmpty()
+        val password = DataStore.webdavPassword.orEmpty()
+        if (user.isEmpty() && password.isEmpty()) null else Credentials.basic(user, password, Charsets.UTF_8)
+    }
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -294,7 +297,8 @@ class WebDavBackup private constructor(private val base: HttpUrl, private val se
 
     // ------------------------------------------------------------------------------------------------ transport
 
-    private fun request(url: HttpUrl) = Request.Builder().url(url).header("Authorization", authorization)
+    private fun request(url: HttpUrl) = Request.Builder().url(url)
+        .apply { authorization?.let { header("Authorization", it) } }
 
     /** The first [depth] folder segments as a collection URL. */
     private fun collection(depth: Int): HttpUrl = base.newBuilder().apply {

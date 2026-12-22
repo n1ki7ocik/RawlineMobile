@@ -458,13 +458,13 @@ class WireGuard : Outbound("wireguard") {
         strKey("i5") { i5 = it.replace('+', ' ') }
         if (!strKey("header_protection_key") { header_protection_key = it }) strKey("headerprotectionkey") { header_protection_key = it }
         if (!strKey("content_padding_addition") { content_padding_addition = it }) strKey("contentpaddingaddition") { content_padding_addition = it }
-        strKey("rekey_after_time") { rekey_after_time = it }
-        strKey("rekey_timeout") { rekey_timeout = it }
-        strKey("reject_after_time") { reject_after_time = it }
-        strKey("keepalive_timeout") { keepalive_timeout = it }
-        strKey("max_handshake_attempts") { max_handshake_attempts = it }
-        strKey("random_trailers") { random_trailers = parseAmneziaBool(it) }
-        strKey("disable_cookies") { disable_cookies = parseAmneziaBool(it) }
+        if (!strKey("rekey_after_time") { rekey_after_time = it }) strKey("rekeyaftertime") { rekey_after_time = it }
+        if (!strKey("rekey_timeout") { rekey_timeout = it }) strKey("rekeytimeout") { rekey_timeout = it }
+        if (!strKey("reject_after_time") { reject_after_time = it }) strKey("rejectaftertime") { reject_after_time = it }
+        if (!strKey("keepalive_timeout") { keepalive_timeout = it }) strKey("keepalivetimeout") { keepalive_timeout = it }
+        if (!strKey("max_handshake_attempts") { max_handshake_attempts = it }) strKey("maxhandshakeattempts") { max_handshake_attempts = it }
+        if (!strKey("random_trailers") { random_trailers = parseAmneziaBool(it) }) strKey("randomtrailers") { random_trailers = parseAmneziaBool(it) }
+        if (!strKey("disable_cookies") { disable_cookies = parseAmneziaBool(it) }) strKey("disablecookies") { disable_cookies = parseAmneziaBool(it) }
 
         if (q.has("obfs")) {
             obfs_type = q.valueFully("obfs")
@@ -754,6 +754,12 @@ class WireGuard : Outbound("wireguard") {
     }
 
     /** wireguard::ExportToJson: no server/server_port; the peer carries them. */
+    override fun exportIdentity(): JsonObject {
+        // Keyed on the peer, which every parser fills; the JSON loader leaves the base server empty.
+        if (peer.address.isEmpty()) return exportToJson()
+        return app.rawline.mobile.outbound.json.jsonObjectOf("server" to Hosts.toAceHost(peer.address), "server_port" to peer.port)
+    }
+
     override fun exportToJson(): JsonObject {
         val obj = JsonObject()
         obj["type"] = "wireguard"

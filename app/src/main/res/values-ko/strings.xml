@@ -2285,7 +2285,7 @@
     <string name="validation_ovpn_eku">TLS Web Server Authentication 같은 이름이나 1.3.6.1.5.5.7.3.1 같은 OID를 사용하세요.</string>
     <string name="validation_ovpn_empty_entry">콜론 두 개 사이의 빈 항목을 제거하세요.</string>
     <string name="validation_ovpn_tls_cipher">\"%1$s\"은(는) 코어가 지원하는 TLS 1.2 암호 스위트가 아닙니다. 예: ECDHE-RSA-AES256-GCM-SHA384.</string>
-    <string name="validation_ovpn_tls_group">\"%1$s\"은(는) 코어가 지원하는 TLS 그룹이 아닙니다. 콜론으로 구분해 X25519, P-256, P-384 또는 P-521을 사용하세요.</string>
+    <string name="validation_ovpn_tls_group">\"%1$s\"은(는) 코어가 지원하는 TLS 그룹이 아닙니다. 콜론으로 구분해 X25519, X25519MLKEM768, P-256, P-384 또는 P-521을 사용하세요.</string>
     <string name="validation_ovpn_fragment">0(끔)이거나 68 이상이어야 합니다.</string>
     <string name="validation_ovpn_remote_brackets">IPv6 주소는 대괄호 없이 쓰세요.</string>
     <string name="validation_ovpn_static_unused">정적 키 모드에서는 이 설정을 사용하지 않습니다. 지우거나 모드를 TLS로 바꾸세요.</string>

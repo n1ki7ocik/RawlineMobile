@@ -1730,7 +1730,9 @@ class ConfigGenerator @JvmOverloads constructor(
         return out
     }
 
-    private fun adblockRule(): JsonObject = jsonObjectOf("action" to "reject", "rule_set" to JsonArray.of(RuleSets.ADBLOCK_TAG))
+    /** no_drop: past 50 rejects in 30 s the core would silently drop instead, stalling ad-heavy pages on SYN retries. */
+    private fun adblockRule(): JsonObject =
+        jsonObjectOf("action" to "reject", "rule_set" to JsonArray.of(RuleSets.ADBLOCK_TAG), "no_drop" to true)
 
     /**
      * MASQUE becomes ready after the router loads uncached rule sets, so initial downloads must use its upstream.
