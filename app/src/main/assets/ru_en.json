@@ -1598,6 +1598,8 @@
 "Маршрутизация Happ / Incy хранится отдельно для каждой подписки. Выберите подписку для изменения её профилей, DNS и Geo. Включённая маршрутизация подписки заменяет общую для серверов этой подписки и не объединяется с ней.": "Happ / Incy routing is stored separately for each subscription. Select a subscription to change its profiles, DNS and Geo. When on, a subscription's routing replaces the global one for its servers and is not merged with it.",
 "Новые и импортированные профили %1 получают эти параметры, если ссылка их не задаёт. Уже добавленные профили и выбор в самом профиле не меняются.": "New and imported %1 profiles get these parameters when the link does not set them. Profiles already added and choices made in a profile do not change.",
 "Профили, которые работают через этот аккаунт, потребуют повторной привязки. Профили с хешами «Созданные в клиенте» перейдут в ручной режим. Отвязать аккаунт?": "Profiles that work through this account will need to be bound again. Profiles with “Created in the client” hashes will switch to manual mode. Unbind the account?",
+"Профили берут TURN у первого аккаунта VK, в профиле можно выбрать другой или VK Teams без аккаунта. MAX нужен профилям MRTT.": "Profiles take TURN from the first VK account; a profile can choose another one or VK Teams without an account. MRTT profiles need MAX.",
+"Параметры, с которыми импортируются профили, если ссылка или подписка их не задаёт. Выбор, сделанный в самом профиле, остаётся и после обновления подписки.": "Parameters profiles are imported with when the link or subscription does not set them. A choice made in a profile stays after the subscription updates.",
 "остановлен": "stopped",
 "ссылку": "link",
 "нативный": "native",

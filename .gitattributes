@@ -1,3 +1,4 @@
 # Exact bytes: their checksums are in native/manifest.json.
 native/** -text
 *.xz binary
+carriers/openflux/carrier_limits.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab

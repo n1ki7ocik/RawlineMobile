@@ -41,6 +41,8 @@ cp "$SOURCE/soar/LICENSE" "$OUT/Soar-LICENSE"
 # OpenFlux through its own mobile package, as the original Android app runs it (and as the main archive built it).
 FLUX=f492a1a33b7581ad8f88118f97e0b866adda3cdc
 fetch_source "$SOURCE/openflux" https://github.com/p1neappleXpress/OpenFlux.git "$FLUX"
+# Limits that Yandex Docs, Mail.ru, Telemost and Yandex Boards changed later: upstream's own fixes, as on desktop.
+git -C "$SOURCE/openflux" apply "$ROOT/carriers/openflux/carrier_limits.patch"
 mkdir -p "$SOURCE/openflux/mobile/cmd/rawline-openflux"
 cp "$ROOT/carriers/openflux/"*.go "$SOURCE/openflux/mobile/cmd/rawline-openflux/"
 (cd "$SOURCE/openflux/mobile"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenflux.so" ./cmd/rawline-openflux)
@@ -61,7 +63,7 @@ import hashlib,json,subprocess,sys
 from pathlib import Path
 abi,out,cotten,soar,flux,fluxkey=sys.argv[1],Path(sys.argv[2]),sys.argv[3],sys.argv[4],sys.argv[5],sys.argv[6]
 commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-paths=sorted(p for folder in ('carriers/cottendns','carriers/soar','carriers/openflux','carriers/openfluxkey') for p in Path(folder).rglob('*.go'))
+paths=sorted(p for folder in ('carriers/cottendns','carriers/soar','carriers/openflux','carriers/openfluxkey') for p in Path(folder).rglob('*') if p.suffix in ('.go','.patch'))
 paths.append(Path('scripts/build_dns_engines.sh'))
 inputs={p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 (out/'DNS.json').write_text(json.dumps({'build_commit':commit,'abi':abi,'inputs':inputs},indent=2)+'\n')

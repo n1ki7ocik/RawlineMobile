@@ -230,7 +230,7 @@ if True:
 assert 'dns_engines' in lock, 'Build and pin the DNS engines before packaging this version'
 dns = lock['dns_engines']
 engine_folders = ('carriers/cottendns', 'carriers/soar', 'carriers/openflux', 'carriers/openfluxkey')
-source_paths = {p.relative_to(root).as_posix() for folder in engine_folders for p in (root / folder).rglob('*.go')}
+source_paths = {p.relative_to(root).as_posix() for folder in engine_folders for p in (root / folder).rglob('*') if p.suffix in {'.go', '.patch'}}
 source_paths.add('scripts/build_dns_engines.sh')
 assert source_paths == set(dns['inputs']), 'Rebuild the DNS engines after adding or removing source files'
 for name, expected in dns['inputs'].items():

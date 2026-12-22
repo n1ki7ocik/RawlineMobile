@@ -27,7 +27,7 @@ for name, group in groups.items():
 sources = {
     'sstp': [p for p in (root / 'carriers/sstp').rglob('*') if p.is_file() and (p.suffix in {'.go', '.mod', '.sum'} or p.name == 'LICENSE')],
     'aivpn': [*(root / 'carriers/aivpn').glob('*'), *(root / 'carriers/s3bypass').glob('*.go')],
-    'dns_engines': [p for folder in ('cottendns', 'soar', 'openflux', 'openfluxkey') for p in (root / 'carriers' / folder).rglob('*.go')],
+    'dns_engines': [p for folder in ('cottendns', 'soar', 'openflux', 'openfluxkey') for p in (root / 'carriers' / folder).rglob('*') if p.suffix in {'.go', '.patch'}],
 }
 for name, paths in sources.items():
     pinned = {path for path in lock[name]['inputs'] if path.startswith('carriers/')}
