@@ -1,5 +1,6 @@
 package app.rawline.mobile.ktx
 
+import app.rawline.mobile.utils.RuText
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.content.ActivityNotFoundException
@@ -48,7 +49,7 @@ inline fun <T> Iterable<T>.forEachTry(action: (T) -> Unit) {
 }
 
 val Throwable.readableMessage
-    get() = localizedMessage?.takeIf { it.isNotBlank() }?.let(app.rawline.mobile.utils.RuText::translate) ?: javaClass.simpleName
+    get() = localizedMessage?.takeIf { it.isNotBlank() }?.let(RuText::translate) ?: javaClass.simpleName
 
 fun broadcastReceiver(callback: (Context, Intent) -> Unit): BroadcastReceiver =
     object : BroadcastReceiver() {

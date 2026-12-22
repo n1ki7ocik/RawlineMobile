@@ -365,7 +365,11 @@ object ProfileImport {
             differs(reality, "mldsa65Verify", s.reality.mldsa65Verify)
     }
 
-    private class Parser(private val preference: OutboundFactory.XrayVlessPreference, private val ctx: BuildContext) {
+    private class Parser(
+        private val preference: OutboundFactory.XrayVlessPreference,
+        private val ctx: BuildContext,
+        private val splitBalancers: Boolean,
+    ) {
         val produced = ArrayList<Outbound>()
         val reports = ArrayList<ParseReport>()
 

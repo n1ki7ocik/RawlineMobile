@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui
 
+import app.rawline.mobile.outbound.types.Mrtt
+import app.rawline.mobile.database.ProxyGroup
 import app.rawline.mobile.group.ProviderLinks
 import app.rawline.mobile.group.SubscriptionCrypto
 import app.rawline.mobile.route.ProviderRouting
@@ -101,7 +103,7 @@ object SubscribeFlows {
             openDeepLink(activity, UrlText.currentScheme(content), gid)
             return
         }
-        if (!content.contains('\n') && content.startsWith(app.rawline.mobile.outbound.types.Mrtt.SUBSCRIPTION_SCHEME, ignoreCase = true)) {
+        if (!content.contains('\n') && content.startsWith(Mrtt.SUBSCRIPTION_SCHEME, ignoreCase = true)) {
             importBundle(activity, content, gid)
             return
         }
@@ -328,7 +330,7 @@ object SubscribeFlows {
                         activity.getString(R.string.qmobile_bundle_to_group, current))) { _, choice ->
                         if (choice == 0) askGroupName(activity, servers.first().name) { name ->
                             runOnDefaultDispatcher {
-                                val group = GroupRepo.add(app.rawline.mobile.database.ProxyGroup(name = name))
+                                val group = GroupRepo.add(ProxyGroup(name = name))
                                 GroupRepo.setCurrent(group.id)
                                 importInto(activity, link, group.id)
                             }
