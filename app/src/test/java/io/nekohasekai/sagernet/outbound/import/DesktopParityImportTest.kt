@@ -40,6 +40,38 @@ class DesktopParityImportTest {
         assertEquals(Custom.CUSTOM_XRAY_FULL_CONFIG, (routed.outbounds.single() as Custom).subtype)
     }
 
+    @Test fun aServerBehindAnotherOneKeepsItsFirstHop() {
+        fun out(tag: String, extra: String = "") =
+            """{"protocol":"trojan","tag":"$tag","settings":{"address":"$tag.example","port":443,"password":"p"}$extra}"""
+        val list = listOf(
+            out("a", ""","proxySettings":{"tag":"front"}"""),
+            out("b", ""","streamSettings":{"sockopt":{"dialerProxy":"front"}}"""),
+            out("c", ""","streamSettings":{"sockopt":{"dialerProxy":"frag"}}"""),
+            out("front"), """{"protocol":"freedom","tag":"frag"}""",
+        ).joinToString(",")
+        for (body in listOf("[$list]", """{"outbounds":[$list]}""")) {
+            val result = ProfileImport.parse(body)
+            assertEquals(result.messages.toString(), listOf("a", "b", "c"), result.outbounds.map { it.name })
+            val profiles = result.outbounds.map { it as Custom }
+            for (chain in profiles.take(2)) {
+                assertEquals(Custom.CUSTOM_XRAY_FULL_CONFIG, chain.subtype)
+                assertTrue(chain.config.contains("front.example"))
+            }
+            assertEquals(Custom.CUSTOM_XRAY_OUTBOUND, profiles[2].subtype)
+        }
+    }
+
+    @Test fun aDroppedFirstHopIsReported() {
+        val entry = "proxies:\n  - {name: exit, type: socks5, server: 192.0.2.8, port: 1080, dialer-proxy: "
+        val clash = ProfileImport.parse(entry + "front}\n")
+        assertEquals(1, clash.outbounds.size)
+        assertTrue(clash.messages.toString(), clash.messages.isNotEmpty())
+        assertTrue(ProfileImport.parse(entry + "DIRECT}\n").messages.isEmpty())
+        val vless = ProfileImport.parse("""{"outbounds":[{"protocol":"vless","tag":"exit","settings":{"address":"example.net","port":443,"id":"bf000d23-0752-40b4-affe-68f7707a9661","encryption":"none"},"streamSettings":{"network":"tcp","sockopt":{"dialerProxy":"missing"}}}]}""")
+        assertEquals(1, vless.outbounds.size)
+        assertTrue(vless.messages.isNotEmpty())
+    }
+
     @Test fun singBoxConfigWithRoutingSplitsIntoServers() {
         val body = """{"inbounds":[{"type":"mixed","listen_port":2080}],"outbounds":[{"type":"selector","tag":"select","outbounds":["v","h"]},{"type":"vless","tag":"v","server":"192.0.2.1","server_port":443,"uuid":"bf000d23-0752-40b4-affe-68f7707a9661"},{"type":"hysteria2","tag":"h","server":"192.0.2.2","server_port":443,"password":"p"},{"type":"direct","tag":"direct"}],"route":{"final":"select"}}"""
         val result = ProfileImport.parse(body)
