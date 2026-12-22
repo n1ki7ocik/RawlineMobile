@@ -2142,6 +2142,7 @@
     <string name="validation_quic_initial_packet_size">Moet 0 (de standaard) zijn of van 1200 tot 1452.</string>
     <string name="validation_dial_unmodelled">Deze dial-opties worden niet ondersteund en zijn genegeerd: %1$s.</string>
     <string name="validation_dial_detour">Bouw een ketenprofiel in plaats van een detour om deze server via een andere te bereiken.</string>
+    <string name="validation_import_lost_hop">Deze server wordt bereikt via “%1$s”, dat niet kon worden geïmporteerd. Hij is niet toegevoegd: een directe verbinding zou je eigen adres tonen.</string>
     <string name="validation_xray_download_network">Het downloadgedeelte moet ook XHTTP gebruiken: schrijf \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Voeg het adres van de downloadserver toe, bijvoorbeeld \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Moet een poortnummer van 1 tot 65535 zijn, zonder aanhalingstekens geschreven, bijvoorbeeld \"port\": 443.</string>

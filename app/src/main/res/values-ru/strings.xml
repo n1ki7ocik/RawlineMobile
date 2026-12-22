@@ -2285,6 +2285,7 @@
     <string name="validation_quic_initial_packet_size">Должно быть 0 (по умолчанию) или от 1200 до 1452.</string>
     <string name="validation_dial_unmodelled">Эти параметры подключения не поддерживаются и проигнорированы: %1$s.</string>
     <string name="validation_dial_detour">Чтобы подключаться к этому серверу через другой, создайте профиль цепочки вместо detour.</string>
+    <string name="validation_import_lost_hop">Этот сервер подключается через «%1$s», а этот узел не удалось импортировать. Сервер не добавлен: при прямом подключении он увидел бы ваш адрес.</string>
     <string name="validation_xray_download_network">Ветка загрузки тоже должна использовать XHTTP: запишите \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Добавьте адрес сервера загрузки, например \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Должен быть номер порта от 1 до 65535, записанный без кавычек, например \"port\": 443.</string>

@@ -2113,6 +2113,7 @@
     <string name="validation_quic_initial_packet_size">0（既定）または 1200〜1452 にしてください。</string>
     <string name="validation_dial_unmodelled">これらのダイヤルオプションは未対応のため、無視されました：%1$s。</string>
     <string name="validation_dial_detour">別のサーバーを経由してこのサーバーに接続するには、detour ではなくチェーンのプロファイルを作成してください。</string>
+    <string name="validation_import_lost_hop">このサーバーは「%1$s」経由で接続しますが、それをインポートできませんでした。直接接続すると自分のアドレスが見えてしまうため、追加しませんでした。</string>
     <string name="validation_xray_download_network">ダウンロード側も XHTTP を使う必要があります：\"network\": \"xhttp\" と書いてください。</string>
     <string name="validation_xray_download_address">ダウンロードサーバーのアドレスを追加してください（例：\"address\": \"dl.example.com\"）。</string>
     <string name="validation_xray_download_port">1〜65535 のポート番号を、引用符なしで書いてください（例：\"port\": 443）。</string>

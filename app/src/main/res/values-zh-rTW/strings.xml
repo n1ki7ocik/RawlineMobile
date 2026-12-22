@@ -2125,6 +2125,7 @@
     <string name="validation_quic_initial_packet_size">必須為 0（預設）或介於 1200 到 1452。</string>
     <string name="validation_dial_unmodelled">不支援下列撥號選項，已被忽略：%1$s。</string>
     <string name="validation_dial_detour">若要經由另一個伺服器連線，請建立鏈結設定檔，而非使用 detour。</string>
+    <string name="validation_import_lost_hop">此伺服器需透過「%1$s」連線，但該節點無法匯入。未加入此伺服器：直接連線會讓它看到您自己的位址。</string>
     <string name="validation_xray_download_network">下載端也必須使用 XHTTP：請寫成 \"network\": \"xhttp\"。</string>
     <string name="validation_xray_download_address">請加上下載伺服器的位址，例如 \"address\": \"dl.example.com\"。</string>
     <string name="validation_xray_download_port">必須是 1 至 65535 的連接埠號碼，且不加引號，例如 \"port\": 443。</string>

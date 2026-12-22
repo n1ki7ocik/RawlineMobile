@@ -2222,6 +2222,7 @@
     <string name="validation_quic_initial_packet_size">Має бути 0 (за замовчуванням) або від 1200 до 1452.</string>
     <string name="validation_dial_unmodelled">Ці параметри підключення не підтримуються й були проігноровані: %1$s.</string>
     <string name="validation_dial_detour">Щоб дістатися до цього сервера через інший, створіть профіль-ланцюжок замість detour.</string>
+    <string name="validation_import_lost_hop">Цей сервер підключається через «%1$s», а цей вузол не вдалося імпортувати. Сервер не додано: у разі прямого підключення він побачив би вашу адресу.</string>
     <string name="validation_xray_download_network">Частина для завантаження також має використовувати XHTTP: запишіть \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Додайте адресу сервера завантаження, наприклад \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Має бути номер порту від 1 до 65535, записаний без лапок, наприклад \"port\": 443.</string>

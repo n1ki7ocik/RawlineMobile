@@ -241,6 +241,13 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     }
 
     var blockQuic by SettingsRegistry.BLOCK_QUIC
+
+    /** 1.2.6 turns the QUIC block off once; the old default was on, and a backup or the desktop may have stored it. */
+    fun migrateQuicBlock() {
+        val marker = "block_quic_off_126_migrated"
+        if (configurationStore.getBoolean(marker, false)) return
+        configurationStore.putAll(mapOf(SettingsRegistry.BLOCK_QUIC.key to SettingsRegistry.BLOCK_QUIC.encode(false), marker to "true"))
+    }
     var sniffRouteOnly by SettingsRegistry.SNIFF_ROUTE_ONLY
     var httpProxyAuth by SettingsRegistry.HTTP_PROXY_AUTH
 

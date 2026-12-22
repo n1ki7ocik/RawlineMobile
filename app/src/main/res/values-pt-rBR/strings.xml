@@ -2150,6 +2150,7 @@
     <string name="validation_quic_initial_packet_size">Deve ser 0 (o padrão) ou de 1200 a 1452.</string>
     <string name="validation_dial_unmodelled">Estas opções de conexão não são compatíveis e foram ignoradas: %1$s.</string>
     <string name="validation_dial_detour">Para alcançar este servidor por meio de outro, crie um perfil de cadeia em vez de um detour.</string>
+    <string name="validation_import_lost_hop">Este servidor é acessado por “%1$s”, que não pôde ser importado. Ele não foi adicionado: uma conexão direta mostraria a ele o seu próprio endereço.</string>
     <string name="validation_xray_download_network">A etapa de download também deve usar XHTTP: escreva \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Adicione o endereço do servidor de download, por exemplo \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Deve ser um número de porta de 1 a 65535, escrito sem aspas, por exemplo \"port\": 443.</string>

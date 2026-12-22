@@ -2138,6 +2138,7 @@
     <string name="validation_quic_initial_packet_size">Harus 0 (default) atau dari 1200 hingga 1452.</string>
     <string name="validation_dial_unmodelled">Opsi dial ini tidak didukung dan diabaikan: %1$s.</string>
     <string name="validation_dial_detour">Untuk menjangkau server ini melalui server lain, buat profil rantai, bukan detour.</string>
+    <string name="validation_import_lost_hop">Server ini dijangkau melalui “%1$s”, yang tidak dapat diimpor. Server tidak ditambahkan: koneksi langsung akan memperlihatkan alamat Anda sendiri.</string>
     <string name="validation_xray_download_network">Bagian unduhan juga harus menggunakan XHTTP: tulis \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Tambahkan alamat server unduhan, mis. \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Harus berupa nomor port dari 1 hingga 65535, ditulis tanpa tanda kutip, mis. \"port\": 443.</string>

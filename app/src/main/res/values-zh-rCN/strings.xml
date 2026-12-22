@@ -2128,6 +2128,7 @@
     <string name="validation_quic_initial_packet_size">必须为 0（默认值）或在 1200 到 1452 之间。</string>
     <string name="validation_dial_unmodelled">不支持这些拨号选项，已被忽略：%1$s。</string>
     <string name="validation_dial_detour">如需通过另一台服务器连接此服务器，请创建链式代理配置，而不是使用 detour。</string>
+    <string name="validation_import_lost_hop">此服务器需通过“%1$s”连接，但该节点无法导入。未添加此服务器：直接连接会让它看到您自己的地址。</string>
     <string name="validation_xray_download_network">下载链路也必须使用 XHTTP：请写成 \"network\": \"xhttp\"。</string>
     <string name="validation_xray_download_address">请添加下载服务器的地址，例如 \"address\": \"dl.example.com\"。</string>
     <string name="validation_xray_download_port">必须是 1 到 65535 的端口号，不加引号，例如 \"port\": 443。</string>

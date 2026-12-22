@@ -2281,6 +2281,7 @@
     <string name="validation_quic_initial_packet_size">يجب أن تكون 0 (الافتراضي) أو من 1200 إلى 1452.</string>
     <string name="validation_dial_unmodelled">خيارات الاتصال هذه غير مدعومة وتم تجاهلها: %1$s.</string>
     <string name="validation_dial_detour">للوصول إلى هذا الخادم عبر خادم آخر، أنشئ ملف سلسلة بدل detour.</string>
+    <string name="validation_import_lost_hop">يتم الوصول إلى هذا الخادم عبر «%1$s» الذي تعذر استيراده. لم تتم إضافته: الاتصال المباشر سيكشف له عنوانك.</string>
     <string name="validation_xray_download_network">يجب أن يستخدم مسار التنزيل XHTTP أيضًا: اكتب \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">أضف عنوان خادم التنزيل، مثل \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">يجب أن يكون رقم منفذ من 1 إلى 65535، يُكتب بدون علامات اقتباس، مثل \"port\": 443.</string>

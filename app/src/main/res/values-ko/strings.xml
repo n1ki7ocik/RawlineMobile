@@ -2112,6 +2112,7 @@
     <string name="validation_quic_initial_packet_size">0(기본값) 또는 1200~1452여야 합니다.</string>
     <string name="validation_dial_unmodelled">다음 다이얼 옵션은 지원되지 않아 무시했습니다: %1$s.</string>
     <string name="validation_dial_detour">다른 서버를 경유해 이 서버에 연결하려면 detour 대신 체인 프로필을 만드세요.</string>
+    <string name="validation_import_lost_hop">이 서버는 “%1$s”을(를) 거쳐 연결되지만 이를 가져오지 못했습니다. 직접 연결하면 내 주소가 드러나므로 추가하지 않았습니다.</string>
     <string name="validation_xray_download_network">다운로드 구간도 XHTTP를 사용해야 합니다: \"network\": \"xhttp\"라고 쓰세요.</string>
     <string name="validation_xray_download_address">다운로드 서버의 주소를 추가하세요. 예: \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">1~65535 사이의 포트 번호여야 하며 따옴표 없이 쓰세요. 예: \"port\": 443.</string>

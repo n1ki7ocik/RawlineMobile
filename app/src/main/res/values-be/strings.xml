@@ -2211,6 +2211,7 @@
     <string name="validation_quic_initial_packet_size">Павінна быць 0 (прадвызначана) або ад 1200 да 1452.</string>
     <string name="validation_dial_unmodelled">Гэтыя параметры злучэння не падтрымліваюцца і былі праігнараваны: %1$s.</string>
     <string name="validation_dial_detour">Каб дасягнуць гэтага сервера праз іншы, стварыце профіль ланцуга замест detour.</string>
+    <string name="validation_import_lost_hop">Гэты сервер падключаецца праз «%1$s», а гэты вузел не ўдалося імпартаваць. Сервер не дададзены: пры прамым падключэнні ён убачыў бы ваш адрас.</string>
     <string name="validation_xray_download_network">Накірунак спампоўвання таксама павінен выкарыстоўваць XHTTP: напішыце \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Дадайце адрас сервера для спампоўвання, напрыклад \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Павінен быць нумар порта ад 1 да 65535, запісаны без двукоссяў, напрыклад \"port\": 443.</string>

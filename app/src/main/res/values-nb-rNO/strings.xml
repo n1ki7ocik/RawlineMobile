@@ -2146,6 +2146,7 @@
     <string name="validation_quic_initial_packet_size">Må være 0 (standard) eller fra 1200 til 1452.</string>
     <string name="validation_dial_unmodelled">Disse tilkoblingsvalgene (dial) støttes ikke og ble ignorert: %1$s.</string>
     <string name="validation_dial_detour">For å nå denne tjeneren via en annen, bygg en kjedeprofil i stedet for en omvei (detour).</string>
+    <string name="validation_import_lost_hop">Denne serveren nås gjennom «%1$s», som ikke kunne importeres. Den ble ikke lagt til: en direkte tilkobling ville vist den din egen adresse.</string>
     <string name="validation_xray_download_network">Nedlastingsleddet må også bruke XHTTP: skriv \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Legg til nedlastingstjenerens adresse, for eksempel \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Må være et portnummer fra 1 til 65535, skrevet uten anførselstegn, for eksempel \"port\": 443.</string>

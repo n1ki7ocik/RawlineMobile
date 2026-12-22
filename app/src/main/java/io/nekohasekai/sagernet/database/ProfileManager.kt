@@ -5,6 +5,7 @@ import app.rawline.mobile.SagerNet
 import app.rawline.mobile.aidl.TrafficData
 import app.rawline.mobile.ktx.Logs
 import app.rawline.mobile.outbound.Outbound
+import app.rawline.mobile.outbound.types.EmbeddedHops
 import java.io.IOException
 import java.sql.SQLException
 import java.util.concurrent.Callable
@@ -79,6 +80,7 @@ object ProfileManager {
     // ------------------------------------------------------------------------------------------------ reads
 
     fun getProfile(profileId: Long): ProxyEntity? {
+        if (EmbeddedHops.contains(profileId)) return embeddedHop(profileId)
         if (profileId <= 0L) return null
         return try {
             dao.getById(profileId)
@@ -90,10 +92,15 @@ object ProfileManager {
         }
     }
 
+    /** A hop a chain carries inside itself, as a profile no group holds. */
+    private fun embeddedHop(id: Long): ProxyEntity? =
+        EmbeddedHops.outbound(id)?.let { ProxyEntity(id = id).putOutbound(it) }
+
     fun getProfiles(profileIds: List<Long>): List<ProxyEntity> {
         if (profileIds.isEmpty()) return listOf()
         return try {
-            profileIds.chunked(CHUNK).flatMap { dao.getEntities(it) }
+            val (embedded, stored) = profileIds.partition(EmbeddedHops::contains)
+            embedded.distinct().mapNotNull(::embeddedHop) + stored.chunked(CHUNK).flatMap { dao.getEntities(it) }
         } catch (ex: SQLiteCantOpenDatabaseException) {
             throw IOException(ex)
         } catch (ex: SQLException) {

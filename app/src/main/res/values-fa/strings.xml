@@ -2201,6 +2201,7 @@
     <string name="validation_quic_initial_packet_size">باید 0 (پیش‌فرض) یا از 1200 تا 1452 باشد.</string>
     <string name="validation_dial_unmodelled">این گزینه‌های dial پشتیبانی نمی‌شوند و نادیده گرفته شدند: %1$s.</string>
     <string name="validation_dial_detour">برای رسیدن به این سرور از طریق سرور دیگر، به‌جای detour یک پروفایل زنجیره بسازید.</string>
+    <string name="validation_import_lost_hop">این سرور از طریق «%1$s» در دسترس است که وارد کردن آن ممکن نشد. سرور اضافه نشد: اتصال مستقیم نشانی شما را به آن نشان می‌داد.</string>
     <string name="validation_xray_download_network">بخش دانلود هم باید از XHTTP استفاده کند: \"network\": \"xhttp\" را بنویسید.</string>
     <string name="validation_xray_download_address">آدرس سرور دانلود را اضافه کنید، مثلاً \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">باید یک شماره پورت از 1 تا 65535 باشد که بدون نقل‌قول نوشته می‌شود، مثلاً \"port\": 443.</string>

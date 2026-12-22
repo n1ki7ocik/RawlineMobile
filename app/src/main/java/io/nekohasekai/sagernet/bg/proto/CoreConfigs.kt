@@ -32,7 +32,7 @@ object CoreConfigs {
         private val cache = HashMap<Long, Outbound?>()
         private val groupCache = HashMap<Long, Pair<Long, Long>>()
         override fun get(id: Long): Outbound? = cache.getOrPut(id) {
-            SagerDatabase.proxyDao.getById(id)?.let {
+            app.rawline.mobile.database.ProfileManager.getProfile(id)?.let {
                 if (diagnostic) it.outbound else prepareOutbound(it, geoFallback, forTest)
             }
         }

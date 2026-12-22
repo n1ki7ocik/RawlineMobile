@@ -2,7 +2,15 @@ package app.rawline.mobile.outbound.`import`
 
 import app.rawline.mobile.outbound.common.Tls
 import app.rawline.mobile.outbound.common.XrayTls
+import app.rawline.mobile.outbound.Outbound
+import app.rawline.mobile.outbound.config.ConfigGenerator
+import app.rawline.mobile.outbound.config.GeneratorSettings
+import app.rawline.mobile.outbound.config.ProfileProvider
+import app.rawline.mobile.outbound.json.JsonInput
+import app.rawline.mobile.outbound.json.JsonObject
+import app.rawline.mobile.outbound.types.Chain
 import app.rawline.mobile.outbound.types.Csqtt
+import app.rawline.mobile.outbound.types.EmbeddedHops
 import app.rawline.mobile.outbound.types.Custom
 import app.rawline.mobile.outbound.types.Qwdtt
 import org.junit.Assert.*
@@ -63,13 +71,54 @@ class DesktopParityImportTest {
 
     @Test fun aDroppedFirstHopIsReported() {
         val entry = "proxies:\n  - {name: exit, type: socks5, server: 192.0.2.8, port: 1080, dialer-proxy: "
-        val clash = ProfileImport.parse(entry + "front}\n")
-        assertEquals(1, clash.outbounds.size)
-        assertTrue(clash.messages.toString(), clash.messages.isNotEmpty())
-        assertTrue(ProfileImport.parse(entry + "DIRECT}\n").messages.isEmpty())
+        for (missing in listOf("front", "exit")) {
+            val clash = ProfileImport.parse(entry + missing + "}\n")
+            assertTrue(clash.outbounds.isEmpty())
+            assertEquals(clash.messages.toString(), 1, clash.reports.count { !it.imported })
+        }
+        val direct = ProfileImport.parse(entry + "DIRECT}\n")
+        assertEquals("socks", direct.outbounds.single().type)
+        assertTrue(direct.messages.isEmpty())
         val vless = ProfileImport.parse("""{"outbounds":[{"protocol":"vless","tag":"exit","settings":{"address":"example.net","port":443,"id":"bf000d23-0752-40b4-affe-68f7707a9661","encryption":"none"},"streamSettings":{"network":"tcp","sockopt":{"dialerProxy":"missing"}}}]}""")
-        assertEquals(1, vless.outbounds.size)
+        assertTrue(vless.outbounds.isEmpty())
         assertTrue(vless.messages.isNotEmpty())
+        val group = ProfileImport.parse("""{"outbounds":[{"type":"socks","tag":"exit","server":"192.0.2.8","server_port":1080,"detour":"select"},{"type":"selector","tag":"select","outbounds":["exit"]}]}""")
+        assertTrue(group.outbounds.isEmpty())
+    }
+
+    private fun addresses(outbound: Outbound) = (outbound as Chain).list.map { EmbeddedHops.outbound(it)!!.server }
+
+    @Test fun clashAndSingBoxHopsBecomeAChain() {
+        val clash = ProfileImport.parse("""
+            proxies:
+              - {name: exit, type: socks5, server: 192.0.2.8, port: 1080, dialer-proxy: middle}
+              - {name: middle, type: socks5, server: 192.0.2.7, port: 1080, dialer-proxy: front}
+              - {name: front, type: http, server: 192.0.2.6, port: 8080}
+        """.trimIndent())
+        assertEquals(clash.messages.toString(), listOf("chain", "chain", "http"), clash.outbounds.map { it.type })
+        assertEquals("exit", clash.outbounds[0].name)
+        assertEquals(listOf("192.0.2.6", "192.0.2.7", "192.0.2.8"), addresses(clash.outbounds[0]))
+        val box = ProfileImport.parse("""{"outbounds":[{"type":"socks","tag":"exit","server":"192.0.2.8","server_port":1080,"detour":"cut"},{"type":"direct","tag":"cut","detour":"front"},{"type":"http","tag":"front","server":"192.0.2.6","server_port":8080},{"type":"shadowsocks","tag":"ss","method":"aes-128-gcm","password":"p","detour":"tls"},{"type":"shadowtls","tag":"tls","server":"192.0.2.5","server_port":443,"version":3,"password":"p","tls":{"enabled":true,"server_name":"example.org"}}]}""")
+        assertEquals(box.messages.toString(), 4, box.outbounds.size)
+        assertEquals(listOf("192.0.2.6", "192.0.2.8"), addresses(box.outbounds[0]))
+        assertEquals(listOf("192.0.2.5", "192.0.2.5"), addresses(box.outbounds[2]))
+    }
+
+    @Test fun aChainStoresItsHopsAndDialsThroughThem() {
+        val chain = ProfileImport.parse("""
+            proxies:
+              - {name: exit, type: socks5, server: 192.0.2.8, port: 1080, dialer-proxy: front}
+              - {name: front, type: http, server: 192.0.2.6, port: 8080}
+        """.trimIndent()).outbounds[0] as Chain
+        val stored = chain.exportToJson().toCompact()
+        val copy = Chain().apply { parseFromJson(JsonInput.parseObject(stored)) }
+        assertEquals(chain.list, copy.list)
+        assertEquals(stored, copy.exportToJson().toCompact())
+        val result = ConfigGenerator(ProfileProvider { if (it == 1L) copy else EmbeddedHops.outbound(it) }, GeneratorSettings()).build(1L)
+        assertNull(result.error)
+        val outbounds = JsonInput.parseObject(result.coreConfig).array("outbounds").filterIsInstance<JsonObject>().associateBy { it.string("server") }
+        assertEquals(outbounds.getValue("192.0.2.6").string("tag"), outbounds.getValue("192.0.2.8").string("detour"))
+        assertFalse(outbounds.getValue("192.0.2.6").contains("detour"))
     }
 
     @Test fun singBoxConfigWithRoutingSplitsIntoServers() {

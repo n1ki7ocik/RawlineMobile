@@ -2148,6 +2148,7 @@
     <string name="validation_quic_initial_packet_size">0 (varsayılan) veya 1200 ile 1452 arasında olmalıdır.</string>
     <string name="validation_dial_unmodelled">Bu bağlantı seçenekleri desteklenmiyor ve yok sayıldı: %1$s.</string>
     <string name="validation_dial_detour">Bu sunucuya başka bir sunucu üzerinden ulaşmak için detour yerine bir zincir profili oluşturun.</string>
+    <string name="validation_import_lost_hop">Bu sunucuya “%1$s” üzerinden ulaşılıyor, ancak o içe aktarılamadı. Sunucu eklenmedi: doğrudan bağlantı ona kendi adresinizi gösterirdi.</string>
     <string name="validation_xray_download_network">İndirme tarafı da XHTTP kullanmalıdır: \"network\": \"xhttp\" yazın.</string>
     <string name="validation_xray_download_address">İndirme sunucusunun adresini ekleyin, örneğin \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">1 ile 65535 arasında bir port numarası olmalı ve tırnaksız yazılmalıdır, örneğin \"port\": 443.</string>

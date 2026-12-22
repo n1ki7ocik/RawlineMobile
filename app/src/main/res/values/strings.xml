@@ -2418,6 +2418,7 @@
     <string name="validation_quic_initial_packet_size">Must be 0 (the default) or from 1200 to 1452.</string>
     <string name="validation_dial_unmodelled">These dial options are not supported and were ignored: %1$s.</string>
     <string name="validation_dial_detour">To reach this server through another one, build a chain profile instead of a detour.</string>
+    <string name="validation_import_lost_hop">This server is reached through \"%1$s\", which could not be imported. It was not added: a direct connection would show it your own address.</string>
     <string name="validation_xray_download_network">The download leg must use XHTTP too: write \"network\": \"xhttp\".</string>
     <string name="validation_xray_download_address">Add the download server\'s address, for example \"address\": \"dl.example.com\".</string>
     <string name="validation_xray_download_port">Must be a port number from 1 to 65535, written without quotes, for example \"port\": 443.</string>
