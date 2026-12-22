@@ -5,7 +5,7 @@ import java.net.URLDecoder
 
 /** Redirects stay on VK; tokens and cookies never reach an external redirect target. */
 internal object VkRelayOAuth {
-    val HOSTS = listOf("oauth.vk.com","oauth.vk.ru")
+    val HOSTS = listOf("oauth.vk.ru","oauth.vk.com")
     /** The answer of the first host that gives one; a host that is gone does not stop the next. */
     fun firstHost(ask: (String) -> String?): String? {
         var failure: java.io.IOException? = null
@@ -16,6 +16,17 @@ internal object VkRelayOAuth {
         if(failure != null) throw failure
         return null
     }
+    /**
+     * A page that will never give the token, asked after [tokenFields]: it [failed] (no connection, HTTP 405 or a server
+     * failure), or it is the final page without a token. A refusal by the user is an answer, not a dead end.
+     */
+    fun deadEnd(address: String, failed: Boolean): Boolean {
+        val page = address.substringBefore('#').substringBefore('?')
+        val uri = runCatching { URI(page) }.getOrNull() ?: return false
+        if(!trustedHttps(uri) || "error=access_denied" in address) return false
+        return failed || (uri.host in HOSTS && uri.path == "/blank.html")
+    }
+    fun failedStatus(code: Int) = code == 405 || code >= 500
     /** The same access page on the next host when [url]'s host did not answer; null when there is none. */
     fun nextHost(url: String): String? {
         val host = runCatching { URI(url).host }.getOrNull() ?: return null

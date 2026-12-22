@@ -161,9 +161,23 @@ class MobileCaptchaController(private val host: FragmentActivity): AutoCloseable
                     }
                     return true
                 }
+                private var failedPage=""
+                private var accessUrl=url
+                private fun pageOf(address: String)=address.substringBefore('#')
                 override fun onReceivedError(view: WebView,request: WebResourceRequest,error: android.webkit.WebResourceError) {
-                    if(oauthState==null || !request.isForMainFrame || currentId!=id || request.url.path!="/authorize") return
-                    app.rawline.mobile.bg.carrier.VkRelayOAuth.nextHost(url)?.takeIf { request.url.host==android.net.Uri.parse(url).host }?.let { view.loadUrl(it) }
+                    if(request.isForMainFrame) failedPage=pageOf(request.url.toString())
+                }
+                override fun onReceivedHttpError(view: WebView,request: WebResourceRequest,response: android.webkit.WebResourceResponse) {
+                    if(request.isForMainFrame && app.rawline.mobile.bg.carrier.VkRelayOAuth.failedStatus(response.statusCode)) failedPage=pageOf(request.url.toString())
+                }
+                // Decided once the page is finished: only then its whole address, with a possible token, is known.
+                private fun nextAccessHost(view: WebView,address: String): Boolean {
+                    if(oauthState==null || currentId!=id) return false
+                    if(!app.rawline.mobile.bg.carrier.VkRelayOAuth.deadEnd(address,failedPage==pageOf(address))) return false
+                    accessUrl=app.rawline.mobile.bg.carrier.VkRelayOAuth.nextHost(accessUrl) ?: return false
+                    failedPage=""
+                    view.loadUrl(accessUrl)
+                    return true
                 }
                 override fun onPageStarted(view: WebView,address: String,favicon: android.graphics.Bitmap?) {
                     // The answer to a POST never passes shouldOverrideUrlLoading.
@@ -175,6 +189,7 @@ class MobileCaptchaController(private val host: FragmentActivity): AutoCloseable
                 }
                 override fun onPageFinished(view: WebView,address: String) {
                     if(oauthState!=null && deliverToken(address)) return
+                    if(nextAccessHost(view,address)) return
                     if(allowed(address)) {
                         view.evaluateJavascript(hook,null)
                         if(turn) {
