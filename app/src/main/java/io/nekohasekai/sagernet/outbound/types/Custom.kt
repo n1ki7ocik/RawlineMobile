@@ -78,9 +78,21 @@ class Custom : Outbound("custom") {
             if (protocol == "vless" && !flat.contains("encryption")) flat["encryption"]="none"
             out["settings"]=flat
         }
+        // Xray removed the outbound's proxySettings; sockopt.dialerProxy is its replacement. Dropping it would skip the hop.
+        fun dial(out: JsonObject) {
+            if (!out.contains("proxySettings")) return
+            val tag = out.obj("proxySettings").string("tag")
+            out.remove("proxySettings")
+            val stream = out.obj("streamSettings").copy()
+            val sockopt = stream.obj("sockopt").copy()
+            if (tag.isEmpty() || sockopt.string("dialerProxy").isNotEmpty()) return
+            sockopt["dialerProxy"] = tag
+            stream["sockopt"] = sockopt
+            out["streamSettings"] = stream
+        }
         if (subtype == CUSTOM_XRAY_OUTBOUND) flatten(root)
         else {
-            for (item in root.array("outbounds")) if (item is JsonObject) flatten(item)
+            for (item in root.array("outbounds")) if (item is JsonObject) { dial(item); flatten(item) }
             app.rawline.mobile.outbound.config.XrayBalancers.prepare(root, app.rawline.mobile.outbound.config.Tags.XRAY_FULL_CONFIG_IN)
         }
     }
