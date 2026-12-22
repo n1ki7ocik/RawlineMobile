@@ -333,6 +333,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var subAutoUpdateLast by SettingsRegistry.SUB_AUTO_UPDATE_LAST
     var subClear by SettingsRegistry.SUB_CLEAR
     var subShowChangePopup by SettingsRegistry.SUB_SHOW_CHANGE_POPUP
+    var subSplitBalancers by SettingsRegistry.SUB_SPLIT_BALANCERS
     var subSendHwid by SettingsRegistry.SUB_SEND_HWID
     var subRequestTimeoutSeconds by SettingsRegistry.SUB_REQUEST_TIMEOUT
     var subUpdateOnOpen by SettingsRegistry.SUB_UPDATE_ON_OPEN

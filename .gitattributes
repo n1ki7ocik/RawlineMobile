@@ -1,0 +1,3 @@
+# Exact bytes: their checksums are in native/manifest.json.
+native/** -text
+*.xz binary

@@ -76,6 +76,7 @@ object ProfileImport {
         text: String,
         preference: OutboundFactory.XrayVlessPreference = OutboundFactory.DEFAULT_XRAY_VLESS_PREFERENCE,
         ctx: BuildContext = BuildContext.DEFAULT,
+        splitBalancers: Boolean = false,
     ): Result {
         var body = Scan.trim(text)
         if (body.isEmpty()) return Result(emptyList(), emptyList())
@@ -86,7 +87,7 @@ object ProfileImport {
         } else if (Scan.looksLikeUrlSafeBase64(body)) {
             Scan.decodeBase64UrlSafe(body)?.let { body = it }
         }
-        val parser = Parser(preference, ctx)
+        val parser = Parser(preference, ctx, splitBalancers)
         // Every import reads its documents here: relay profiles fill what their links leave out from the chosen defaults.
         app.rawline.mobile.outbound.RelayImportDefaults.importing {
             parser.document(body, allowBase64 = false, needParse = true, depth = 0)
@@ -550,7 +551,7 @@ object ProfileImport {
             if (doc is JsonArray) {
                 for (item in doc) {
                     // As on the desktop, each Xray config in an array is self-contained and runs verbatim.
-                    if (item is JsonObject && xraySubType(item) == XraySubType.OutboundInJson) Custom.fromXrayFullConfig(item)?.let(::produce)
+                    if (item is JsonObject && xraySubType(item) == XraySubType.OutboundInJson) { if (!balancerServers(item)) Custom.fromXrayFullConfig(item)?.let(::produce) }
                     else if (item is JsonObject) json(item, item.toCompact(),jsonDepth+1) else log("Invalid profile JSON item")
                 }
                 return
@@ -575,7 +576,8 @@ object ProfileImport {
                 // a bare outbounds list becomes one profile per outbound.
                 if (doc.contains("outbounds") && hasXrayOutbound(doc.array("outbounds")) &&
                         listOf("routing","dns","observatory","burstObservatory","policy","reverse","fakedns").any(doc::contains)) {
-                    produce(Custom.fromXrayFullConfig(doc)); return
+                    if (!balancerServers(doc)) produce(Custom.fromXrayFullConfig(doc))
+                    return
                 }
                 // A sing-box config becomes one profile per outbound and endpoint, as on the desktop:
                 // its route and groups would replace the app's own routing.
@@ -726,12 +728,23 @@ object ProfileImport {
             for ((i, endpoint) in endpoints.withIndex()) handle(endpoint, true, i + 1)
         }
 
+        /** The "Xray balancers in subscriptions" setting: a config with balancers becomes its servers, one profile each. */
+        private fun balancerServers(cfg: JsonObject): Boolean {
+            if (!splitBalancers) return false
+            val servers = app.rawline.mobile.outbound.config.XrayBalancers.split(cfg)
+            for ((i, server) in servers.withIndex()) {
+                if (server.whole) produce(Custom.fromXrayFullConfig(server.config)) else xrayOutbound(server.config, i + 1)
+            }
+            return servers.isNotEmpty()
+        }
+
         /** Parser::xray (SubscriptionParser.cpp). */
         private fun xray(doc: Any, type: XraySubType) {
             // Each element is a self-contained config (balancers, dialerProxy chains) that must run verbatim.
             if (type == XraySubType.ConfigJsonArray) {
                 for ((i, c) in (doc as JsonArray).withIndex()) {
                     val cfg = c as? JsonObject ?: continue
+                    if (balancerServers(cfg)) continue
                     val custom = Custom.fromXrayFullConfig(cfg) ?: continue
                     val remarks = cfg.string("remarks")
                     accept(custom, true, ArrayList()) { xrayConfigSource(remarks, i + 1) }

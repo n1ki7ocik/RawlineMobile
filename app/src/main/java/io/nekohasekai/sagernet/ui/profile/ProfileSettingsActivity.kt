@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui.profile
 
+import app.rawline.mobile.utils.ru
+
 import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.content.Intent
@@ -207,7 +209,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
             val loaded = entity?.outbound
             if (entity == null || loaded == null || !createEntity().javaClass.isInstance(loaded)) {
                 // The profile was deleted meanwhile: there is nothing left to edit.
-                Toast.makeText(this, "Профиль удалён, редактирование закрыто", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, ru("Профиль удалён, редактирование закрыто"), Toast.LENGTH_LONG).show()
                 finish()
                 return false
             }
@@ -219,7 +221,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
         editingOutbound.init()
         for (entry in draft) moe.matsuri.nb4a.TempDatabase.profileCacheDao.put(entry)
         if (draft.none { it.key !in setOf(Key.PROFILE_ID, Key.PROFILE_GROUP) } && draftWasDirty)
-            Toast.makeText(this, "Несохранённые изменения потеряны: система выгрузила приложение", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, ru("Несохранённые изменения потеряны: система выгрузила приложение"), Toast.LENGTH_LONG).show()
         return true
     }
 

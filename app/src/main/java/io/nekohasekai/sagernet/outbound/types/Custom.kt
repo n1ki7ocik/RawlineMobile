@@ -79,7 +79,10 @@ class Custom : Outbound("custom") {
             out["settings"]=flat
         }
         if (subtype == CUSTOM_XRAY_OUTBOUND) flatten(root)
-        else for (item in root.array("outbounds")) if (item is JsonObject) flatten(item)
+        else {
+            for (item in root.array("outbounds")) if (item is JsonObject) flatten(item)
+            app.rawline.mobile.outbound.config.XrayBalancers.prepare(root, app.rawline.mobile.outbound.config.Tags.XRAY_FULL_CONFIG_IN)
+        }
     }
 
     /**

@@ -110,7 +110,11 @@ object ProviderRouting {
             val type = json.string("${prefix}DNSType")
             val domain = json.string("${prefix}DNSDomain")
             val ip = json.string("${prefix}DNSIP").ifBlank { json.string("${prefix}Dns") }
-            return if (type.equals("DoH", true) && domain.isNotBlank()) domain else ip.ifBlank { fallback }
+            if (type.equals("DoH", true) && domain.isNotBlank()) return domain
+            // As the desktop's ProviderRouting::Dns: the declared type names the transport.
+            if (type.equals("TCP", true) && ip.isNotBlank()) return if ("://" in ip) ip else "tcp://$ip"
+            if (type.equals("DoT", true)) domain.ifBlank { ip }.takeIf { it.isNotBlank() }?.let { return if ("://" in it) it else "tls://$it" }
+            return ip.ifBlank { fallback }
         }
         val hosts = json.obj("DnsHosts").map { "${it.value} ${it.key}" }.toMutableList()
         for (prefix in listOf("Remote","Domestic")) {

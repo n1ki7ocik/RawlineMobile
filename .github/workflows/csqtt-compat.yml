@@ -65,11 +65,15 @@ jobs:
       - name: Download all three native builds
         run: gh run download "$GITHUB_RUN_ID" --pattern 'csqtt-compat-*' --dir native-artifacts
       - name: Verify and pin immutable native archives
-        run: python3 scripts/pin_csqtt_compat.py native-artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/pin_csqtt_compat.py native-artifacts
+          python3 scripts/import_native_transports.py
       - name: Commit the pin to dev
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add native-transports.lock.json
+          git add native-transports.lock.json native
           git commit -m "Pin CSQTT 2.1.9 transports"
           git push origin HEAD:dev

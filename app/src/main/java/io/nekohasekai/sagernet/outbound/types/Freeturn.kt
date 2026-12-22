@@ -78,8 +78,9 @@ class Freeturn : Outbound("freeturn"), NativeCarrier {
         obfProfile in OBF_PROFILES && dnsMode in listOf("auto", "plain", "doh") && threads in 0..256 && streamsPerCred in 0..256 && obfTiming >= 0 &&
         (obfProfile == "none" || obfKey.matches(Regex("[0-9a-fA-F]{64}"))) && (clientId + turnHost + dnsServers).none(Char::isWhitespace)
 
-    override fun parseFromJson(obj: JsonObject): Boolean {
-        if (obj.isEmpty() || obj.string("type") != "freeturn") return false
+    override fun parseFromJson(source: JsonObject): Boolean {
+        if (source.isEmpty() || source.string("type") != "freeturn") return false
+        val obj = app.rawline.mobile.outbound.RelayImportDefaults.apply("freeturn", source)
         name = obj.string("name").ifEmpty { obj.string("tag") }
         server = obj.string("server").trim()
         serverPort = if (obj.contains("server_port")) obj.int("server_port") else 56000
@@ -116,10 +117,12 @@ class Freeturn : Outbound("freeturn"), NativeCarrier {
         val peer = LinkParser.parse("udp://" + payload.string("peer"))
         if (!peer.isValid) return false
         val obj = jsonObjectOf("type" to "freeturn", "name" to payload.string("name"), "server" to peer.host, "server_port" to peer.port(56000),
-            "provider" to payload.string("provider"), "relay_transport" to payload.string("transport"), "tunnel_mode" to payload.string("mode"),
+            "provider" to payload.string("provider"), "tunnel_mode" to payload.string("mode"),
             "bond" to payload.bool("bond"), "obf_profile" to payload.string("obf"), "obf_key" to payload.string("key"), "obf_timing" to payload.int("timing"),
-            "client_id" to payload.string("cid"), "dns_mode" to payload.string("dns"), "dns_servers" to payload.string("dnss"),
+            "client_id" to payload.string("cid"), "dns_servers" to payload.string("dnss"),
             "manual_captcha" to payload.bool("mcap"), "links" to payload.string("vk"), "wg_config" to payload.string("wg"))
+        // Left out rather than filled in: a default chosen in «Режимы по умолчанию» then applies.
+        for ((key, field) in listOf("relay_transport" to "transport", "dns_mode" to "dns")) if (payload.string(field).isNotEmpty()) obj[key] = payload.string(field)
         if (payload.int("n") != 0) obj["threads"] = payload.int("n")
         if (payload.int("spc") != 0) obj["streams_per_cred"] = payload.int("spc")
         if (payload.contains("kcp")) obj["kcp"] = payload.obj("kcp")

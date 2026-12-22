@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui
 
+import app.rawline.mobile.utils.ru
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
@@ -60,8 +62,8 @@ class AccountLabFragment : PreferenceFragmentCompat() {
                 val duplicate = id.isNotBlank() && ids.values.count { it == id } > 1
                 val number = AccountLab.vkSlots().indexOf(slot) + 1
                 val label = if (id.isBlank()) "VK · №$number" else "VK ID: $id" + if (duplicate) " · №$number" else ""
-                Row(slot,label,store.loginStatus() + if (duplicate) " · Дубликат" else "")
-            } to AccountLab.linkedMax().map { Row(it, "Аккаунт MAX", "Группа: " + MaxAccount.current(it)?.group.orEmpty()) }
+                Row(slot,label,ru(store.loginStatus()) + if (duplicate) ru(" · Дубликат") else "")
+            } to AccountLab.linkedMax().map { Row(it, ru("Аккаунт MAX"), ru("Группа: ") + MaxAccount.current(it)?.group.orEmpty()) }
         }
         rows = vk to max
         if (isAdded) build(vk, max)
@@ -118,27 +120,27 @@ class AccountLabFragment : PreferenceFragmentCompat() {
 
         if (tab == 0) {
             vk.forEach { row -> account(preferenceScreen, row, R.drawable.ic_mobile_vk, { MobileAlertDialogBuilder(context).setTitle(row.title)
-                .setMessage(row.summary).setPositiveButton("Войти заново") { _, _ -> vkLogin(row.slot, true) }
+                .setMessage(row.summary).setPositiveButton(ru("Войти заново")) { _, _ -> vkLogin(row.slot, true) }
                 .setNegativeButton(android.R.string.cancel, null).show() }) { unlinkVk(row.slot) } }
-            AccountLab.freeSlot("vk")?.let { slot -> add(preferenceScreen, if (vk.isEmpty()) "Привязать аккаунт VK" else "Добавить аккаунт VK", R.drawable.ic_mobile_vk) { vkLogin(slot, true) } }
-            note("qWDTT, TARVIS, CSQTT, FreeTurn и MRTT берут TURN у первого аккаунта, если в профиле не выбран другой. VK Teams работает без аккаунта: выберите его в профиле.")
+            AccountLab.freeSlot("vk")?.let { slot -> add(preferenceScreen, if (vk.isEmpty()) ru("Привязать аккаунт VK") else ru("Добавить аккаунт VK"), R.drawable.ic_mobile_vk) { vkLogin(slot, true) } }
+            note(ru("qWDTT, TARVIS, CSQTT, FreeTurn и MRTT берут TURN у первого аккаунта, если в профиле не выбран другой. VK Teams работает без аккаунта: выберите его в профиле."))
         } else {
             max.forEach { row -> account(preferenceScreen, row, R.drawable.ic_mobile_max, { maxLogin(row.slot, false) }) { unlinkMax(row.slot) } }
-            AccountLab.freeSlot("max")?.let { slot -> add(preferenceScreen, if (max.isEmpty()) "Привязать аккаунт MAX" else "Добавить аккаунт MAX", R.drawable.ic_mobile_max) { maxLogin(slot, max.isNotEmpty()) } }
-            note("Аккаунты MAX дают TURN профилям MRTT.")
+            AccountLab.freeSlot("max")?.let { slot -> add(preferenceScreen, if (max.isEmpty()) ru("Привязать аккаунт MAX") else ru("Добавить аккаунт MAX"), R.drawable.ic_mobile_max) { maxLogin(slot, max.isNotEmpty()) } }
+            note(ru("Аккаунты MAX дают TURN профилям MRTT."))
         }
 
         view?.let { MobileSettingsStyle.apply(this, it) }
     }
 
-    private fun unlinkVk(slot: String) = MobileAlertDialogBuilder(requireContext()).setTitle("Отвязать VK")
-        .setMessage("Сессия этого аккаунта VK будет удалена из приложения. Профили, выбравшие его, перестанут подключаться, пока не выберут другой.")
+    private fun unlinkVk(slot: String) = MobileAlertDialogBuilder(requireContext()).setTitle(ru("Отвязать VK"))
+        .setMessage(ru("Сессия этого аккаунта VK будет удалена из приложения. Профили, выбравшие его, перестанут подключаться, пока не выберут другой."))
         .setNegativeButton(android.R.string.cancel, null)
-        .setPositiveButton("Отвязать") { _, _ ->
+        .setPositiveButton(ru("Отвязать")) { _, _ ->
             lifecycleScope.launch {
                 val result = runCatching { AccountLab.vk(slot).unlinkWithManualHashes() }
                 if (!isAdded) return@launch
-                if (result.isFailure) { Toast.makeText(requireContext(), "Не удалось отвязать аккаунт VK", Toast.LENGTH_LONG).show(); return@launch }
+                if (result.isFailure) { Toast.makeText(requireContext(), ru("Не удалось отвязать аккаунт VK"), Toast.LENGTH_LONG).show(); return@launch }
                 val cookies = CookieManager.getInstance()
                 for (domain in listOf("https://vk.ru", "https://vk.com", "https://oauth.vk.ru", "https://oauth.vk.com", "https://login.vk.ru", "https://login.vk.com", "https://id.vk.ru")) {
                     cookies.getCookie(domain)?.split(';')?.forEach { cookie -> cookies.setCookie(domain, cookie.substringBefore('=').trim() + "=; Max-Age=0; Path=/") }
@@ -148,8 +150,8 @@ class AccountLabFragment : PreferenceFragmentCompat() {
             }
         }.show()
 
-    private fun unlinkMax(slot: String) = MobileAlertDialogBuilder(requireContext()).setTitle("Отвязать MAX")
-        .setMessage("Токен и группа MAX будут удалены из этого приложения. Профили MRTT, выбравшие этот аккаунт, перестанут подключаться.")
+    private fun unlinkMax(slot: String) = MobileAlertDialogBuilder(requireContext()).setTitle(ru("Отвязать MAX"))
+        .setMessage(ru("Токен и группа MAX будут удалены из этого приложения. Профили MRTT, выбравшие этот аккаунт, перестанут подключаться."))
         .setNegativeButton(android.R.string.cancel, null)
-        .setPositiveButton("Отвязать") { _, _ -> MaxAccount.clear(slot); needReload(); reload() }.show()
+        .setPositiveButton(ru("Отвязать")) { _, _ -> MaxAccount.clear(slot); needReload(); reload() }.show()
 }

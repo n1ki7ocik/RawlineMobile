@@ -101,6 +101,10 @@ object SubscribeFlows {
             openDeepLink(activity, UrlText.currentScheme(content), gid)
             return
         }
+        if (!content.contains('\n') && content.startsWith(app.rawline.mobile.outbound.types.Mrtt.SUBSCRIPTION_SCHEME, ignoreCase = true)) {
+            importBundle(activity, content, gid)
+            return
+        }
         subscribeLink(content)?.let {
             addSubscription(activity, it.url, it.name)
             return
@@ -286,7 +290,7 @@ object SubscribeFlows {
     private fun openDeepLink(activity: FragmentActivity, link: String, gid: Long) {
         val command = Uri.parse(link).host.orEmpty()
         when {
-            command.equals("add", ignoreCase = true) -> importInto(activity, link, gid)
+            command.equals("add", ignoreCase = true) -> importBundle(activity, link, gid)
             RouteImports.isRouteLink(link) -> importRoute(activity, link)
             command.equals("addsub", ignoreCase = true) -> {
                 val sub = subscribeLink(link) ?: return
@@ -307,6 +311,45 @@ object SubscribeFlows {
         } else if (activity is AppCompatActivity) {
             RouteImports.importLink(activity, link) {}
         }
+    }
+
+    /** One link that may carry a whole set of servers: a set asks whether it goes to this group or to one of its own. */
+    private fun importBundle(activity: FragmentActivity, link: String, gid: Long) {
+        runOnDefaultDispatcher {
+            val servers = runCatching { ProfileTextImport.parse(link) }.getOrDefault(emptyList())
+            if (servers.size < 2) { importInto(activity, link, gid); return@runOnDefaultDispatcher }
+            val target = if (gid > 0) gid else targetGroupId()
+            val current = GroupRepo.get(target)?.displayName().orEmpty()
+            onMainDispatcher {
+                if (activity.isFinishing || activity.isDestroyed) return@onMainDispatcher
+                MobileAlertDialogBuilder(activity)
+                    .setTitle(activity.resources.getQuantityString(R.plurals.qmobile_bundle_title, servers.size, servers.size))
+                    .setItems(arrayOf(activity.getString(R.string.qmobile_bundle_new_group),
+                        activity.getString(R.string.qmobile_bundle_to_group, current))) { _, choice ->
+                        if (choice == 0) askGroupName(activity, servers.first().name) { name ->
+                            runOnDefaultDispatcher {
+                                val group = GroupRepo.add(app.rawline.mobile.database.ProxyGroup(name = name))
+                                GroupRepo.setCurrent(group.id)
+                                importInto(activity, link, group.id)
+                            }
+                        } else importInto(activity, link, target)
+                    }
+                    .setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }
+    }
+
+    private fun askGroupName(activity: FragmentActivity, suggestion: String, done: (String) -> Unit) {
+        val field = android.widget.EditText(activity).apply { setSingleLine(); setText(suggestion); selectAll() }
+        val box = android.widget.FrameLayout(activity).apply {
+            val pad = (20 * activity.resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0); addView(field)
+        }
+        MobileAlertDialogBuilder(activity).setTitle(R.string.qmobile_group_name).setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                done(field.text.toString().trim().ifEmpty { suggestion.ifEmpty { activity.getString(R.string.qmobile_new_group) } })
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
     }
 
     /** ImportText into the group, then "Imported N profile(s)". */

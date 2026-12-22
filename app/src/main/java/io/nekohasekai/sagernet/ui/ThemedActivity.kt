@@ -38,6 +38,7 @@ abstract class ThemedActivity : AppCompatActivity, androidx.preference.Preferenc
     /** The new style's icons live in res/drawable-mcc999: only its screens ask for that country code, notifications and widgets never do. */
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(newBase.createConfigurationContext(Configuration(newBase.resources.configuration).apply { mcc = 999 }))
+        app.rawline.mobile.utils.RuText.refresh(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

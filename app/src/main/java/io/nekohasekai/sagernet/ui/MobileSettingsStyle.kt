@@ -91,6 +91,7 @@ object MobileSettingsStyle {
             if (view.background != null && styledBackgrounds[view] === view.background && oldKey == preference?.key) return
             if(preference != null) MobileSelector.bind(preference,view)
             val category=preference is PreferenceCategory
+            val plain=preference?.key == RelayImportDefaultsFragment.RESET_KEY
             val note=!category && preference?.isSelectable==false && preference.widgetLayoutResource==0 && preference.icon==null
             val iconFrame=view.findViewById<View>(androidx.preference.R.id.icon_frame)
             iconFrame?.visibility=if(!category && preference?.icon!=null) View.VISIBLE else View.GONE
@@ -123,8 +124,8 @@ object MobileSettingsStyle {
                     },android.view.ViewGroup.LayoutParams((40*density).toInt(),(40*density).toInt()))
                 }
             }
-            view.background=if(!category && !warning && !note) MobilePalette.rowShape(root.context) else android.graphics.drawable.GradientDrawable().apply {
-                setColor(if(note) Color.TRANSPARENT else if(category || warning) background else surface)
+            view.background=if(!category && !warning && !note && !plain) MobilePalette.rowShape(root.context) else android.graphics.drawable.GradientDrawable().apply {
+                setColor(if(note || plain) Color.TRANSPARENT else if(category || warning) background else surface)
                 cornerRadius=MobilePalette.rowDp*density
             }
             // The installed version is set apart from the update actions by a line above it.
@@ -145,7 +146,7 @@ object MobileSettingsStyle {
                 this.background=android.graphics.drawable.GradientDrawable().apply { setColor(MobilePalette.well); cornerRadius=12*density }
             }
             view.findViewById<TextView>(android.R.id.title)?.apply {
-                setTextColor(dimmedWhenDisabled(if(category) muted else textColor))
+                setTextColor(dimmedWhenDisabled(if(category) muted else if(plain) accent else textColor))
                 textSize=if(category) 14f else 16f
                 setTypeface(typeface,Typeface.BOLD)
                 isSingleLine=false;maxLines=Int.MAX_VALUE;ellipsize=null

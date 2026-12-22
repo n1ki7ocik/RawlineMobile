@@ -1263,9 +1263,7 @@ class ConfigGenerator @JvmOverloads constructor(
             for ((index, address) in remoteAddresses.withIndex()) {
                 var remoteDnsObj = DnsServers.buildDnsObj(address)
                 // Xray resolves through this server's transport and cannot carry udp or quic (:882-885).
-                if (state.proxyUsesXray && (remoteDnsObj.string("type") == "udp" || remoteDnsObj.string("type") == "quic")) {
-                    remoteDnsObj = DnsServers.buildDnsObj(DnsServers.upgradeUdpDnsToDoH(remoteDnsObj.string("server")))
-                }
+                if (state.proxyUsesXray) remoteDnsObj = DnsServers.forXray(remoteDnsObj)
                 remoteDnsObj = tcpOnlyDns(remoteDnsObj)
                 if (index == 0) {
                     state.tunnelDnsLabel = when {
@@ -1371,8 +1369,7 @@ class ConfigGenerator @JvmOverloads constructor(
             val type = server.string("type")
             val viaProxy = !rule.direct && type !in listOf("local", "dhcp")
             // Through Xray a resolver cannot use udp or quic, as for dns-remote.
-            if (viaProxy && state.proxyUsesXray && (type == "udp" || type == "quic"))
-                server = DnsServers.buildDnsObj(DnsServers.upgradeUdpDnsToDoH(server.string("server")))
+            if (viaProxy && state.proxyUsesXray) server = DnsServers.forXray(server)
             if (viaProxy && state.sstpDnsTag.isEmpty()) server = tcpOnlyDns(server)
             server["tag"] = tag
             if (type != "local" && type != "dhcp") server["domain_resolver"] = Tags.DNS_LOCAL
@@ -1847,6 +1844,7 @@ class ConfigGenerator @JvmOverloads constructor(
         state.xrayConfig["inbounds"] = inbounds
         state.xrayConfig["outbounds"] = state.xrayOutbounds
         state.xrayConfig["routing"] = jsonObjectOf("domainStrategy" to "AsIs", "rules" to routeRules)
+        state.chainedFullConfig?.let { state.xrayConfig = XrayBalancers.chain(state.xrayConfig, it, state.chainedFullConfigNext) }
     }
 
     /** The first IPv4 tun address of a custom full config (:2316-2331). */
@@ -1943,6 +1941,9 @@ private class RecordingProfiles(private val inner: ProfileProvider) : ProfilePro
  */
 internal fun guardQuic(rules: JsonArray, from: Int, finalIsProxy: Boolean, block: (String) -> Boolean = { true }): JsonArray {
     val quic = jsonObjectOf("network" to "udp", "port" to 443)
+    // no_drop: after 50 refusals in 30 s the core would drop QUIC silently instead, and apps that keep trying it
+    // (Instagram, YouTube) then wait for a timeout rather than switching to TCP at once.
+    fun reject(rule: JsonObject) = rule.also { it["action"] = "reject"; it["no_drop"] = true }
     val guarded = JsonArray()
     for ((index, item) in rules.withIndex()) {
         val rule = item as? JsonObject
@@ -1952,11 +1953,11 @@ internal fun guardQuic(rules: JsonArray, from: Int, finalIsProxy: Boolean, block
             // Only the action and its options go: network_type is a match condition (Wi-Fi, cellular) and stays,
             // or a Wi-Fi-only proxy rule would refuse QUIC on every network.
             for (key in listOf("action", "outbound", "fallback_network_type") + ConfigGenerator.routeOptionKeys) condition.remove(key)
-            guarded.add(if (condition.isEmpty()) quic.copy().also { it["action"] = "reject" }
-                else jsonObjectOf("type" to "logical", "mode" to "and", "rules" to JsonArray().add(condition).add(quic.copy()), "action" to "reject"))
+            guarded.add(if (condition.isEmpty()) reject(quic.copy())
+                else reject(jsonObjectOf("type" to "logical", "mode" to "and", "rules" to JsonArray().add(condition).add(quic.copy()))))
         }
         guarded.add(item)
     }
-    if (finalIsProxy) guarded.add(quic.copy().also { it["action"] = "reject" })
+    if (finalIsProxy) guarded.add(reject(quic.copy()))
     return guarded
 }

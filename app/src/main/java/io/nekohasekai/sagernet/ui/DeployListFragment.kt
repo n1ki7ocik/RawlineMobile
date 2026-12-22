@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui
 
+import app.rawline.mobile.utils.ru
+
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -66,7 +68,7 @@ class DeployListFragment : Fragment() {
                 DeployStore.savedServers().filter { it.kind == kind }
             } }
             result.onSuccess { items -> cachedItems = items; render(items) }
-                .onFailure { Toast.makeText(requireContext(), "Не удалось загрузить список VPS", Toast.LENGTH_LONG).show() }
+                .onFailure { Toast.makeText(requireContext(), ru("Не удалось загрузить список VPS"), Toast.LENGTH_LONG).show() }
         }
     }
 
@@ -77,7 +79,7 @@ class DeployListFragment : Fragment() {
             val subtitle = server["host"].takeIf { named }
             tile(if (named) server["name"] else server["host"], subtitle, R.drawable.ic_mobile_core, server) { open(server.id) }
         }
-        tile("Добавить VPS для деплоя", null, R.drawable.ic_mobile_add) { open(null) }
+        tile(ru("Добавить VPS для деплоя"), null, R.drawable.ic_mobile_add) { open(null) }
     }
 
     private fun open(id: String?) {
@@ -112,7 +114,7 @@ class DeployListFragment : Fragment() {
                 imageTintList = ColorStateList.valueOf(red)
                 this.background = MobilePalette.actionShape(context, red); MobileFeedback.apply(this)
                 setPadding(dp(20), dp(12), dp(20), dp(12))
-                contentDescription = "Удалить VPS из списка"
+                contentDescription = ru("Удалить VPS из списка")
                 setOnClickListener { confirmRemove(server) }
             }
             MobileSwipeTile(requireContext(), tile, View(requireContext()), View(requireContext()), delete, deleteOnly = true).apply {
@@ -128,13 +130,13 @@ class DeployListFragment : Fragment() {
     private fun confirmRemove(server: DeployServer) {
         val context = requireContext()
         if ((DeployEngine.state.value.running && DeployEngine.state.value.serverId == server.id) || app.rawline.mobile.deploy.MrttDeploy.running(server.id))
-            Toast.makeText(context, "Дождитесь завершения операции", Toast.LENGTH_SHORT).show()
-        else MobileAlertDialogBuilder(context).setMessage("Удалить VPS из списка? Сервис на сервере останется.")
+            Toast.makeText(context, ru("Дождитесь завершения операции"), Toast.LENGTH_SHORT).show()
+        else MobileAlertDialogBuilder(context).setMessage(ru("Удалить VPS из списка? Сервис на сервере останется."))
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton("Удалить") { _, _ -> viewLifecycleOwner.lifecycleScope.launch {
+            .setPositiveButton(ru("Удалить")) { _, _ -> viewLifecycleOwner.lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) { runCatching { DeployStore.remove(server.id) } }
                 if (result.isSuccess) refresh()
-                else Toast.makeText(context, "Не удалось удалить VPS", Toast.LENGTH_LONG).show()
+                else Toast.makeText(context, ru("Не удалось удалить VPS"), Toast.LENGTH_LONG).show()
             } }.show()
     }
 }

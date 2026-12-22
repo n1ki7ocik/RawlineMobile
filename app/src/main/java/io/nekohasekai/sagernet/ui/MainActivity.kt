@@ -402,7 +402,7 @@ class MainActivity : ThemedActivity(),
     suspend fun importProfile(uri: Uri) {
         val link = uri.toString()
         val result = try {
-            ProfileImport.parse(link, SettingsMapper.xrayVlessPreference(), SettingsMapper.buildContext())
+            ProfileImport.parse(link, SettingsMapper.xrayVlessPreference(), SettingsMapper.buildContext(), DataStore.subSplitBalancers)
         } catch (e: Exception) {
             onMainDispatcher {
                 alert(e.readableMessage).show()

@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui
 
+import app.rawline.mobile.utils.ru
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -84,12 +86,12 @@ internal class ServerUi(private val context: Context) {
                 ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
             })
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(iconButton(R.drawable.ic_navigation_close, "Отвязать устройство $title") {
-            MobileAlertDialogBuilder(context).setTitle("Отвязать устройство?")
-                .setMessage(listOf(label, id, "Место освободится. При следующем подключении устройство сможет привязаться снова, если есть свободное место.")
+        addView(iconButton(R.drawable.ic_navigation_close, ru("Отвязать устройство $title")) {
+            MobileAlertDialogBuilder(context).setTitle(ru("Отвязать устройство?"))
+                .setMessage(listOf(label, id, ru("Место освободится. При следующем подключении устройство сможет привязаться снова, если есть свободное место."))
                     .filter(String::isNotBlank).joinToString("\n"))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Отвязать") { _, _ -> unlink() }.show()
+                .setPositiveButton(ru("Отвязать")) { _, _ -> unlink() }.show()
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
     }
 
@@ -231,17 +233,17 @@ internal class ServerUi(private val context: Context) {
     fun pickCreatedCalls(limit: Int, chosen: (List<String>) -> Unit) {
         val created = runCatching { app.rawline.mobile.bg.carrier.VkRelayAccount.cachedHashes() }.getOrDefault(emptyList())
         if (created.isEmpty()) {
-            android.widget.Toast.makeText(context, "Созданных звонков нет: создайте их в «Хешах» раздела «Деплой протоколов»", android.widget.Toast.LENGTH_LONG).show(); return
+            android.widget.Toast.makeText(context, ru("Созданных звонков нет: создайте их в «Хешах» раздела «Деплой протоколов»"), android.widget.Toast.LENGTH_LONG).show(); return
         }
         val checks = BooleanArray(created.size)
-        MobileAlertDialogBuilder(context).setTitle("Созданные звонки").setMultiChoiceItems(created.toTypedArray(), checks) { _, index, on -> checks[index] = on }
+        MobileAlertDialogBuilder(context).setTitle(ru("Созданные звонки")).setMultiChoiceItems(created.toTypedArray(), checks) { _, index, on -> checks[index] = on }
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton("Выбрать") { _, _ -> chosen(created.filterIndexed { index, _ -> checks[index] }.take(limit)) }.show()
+            .setPositiveButton(ru("Выбрать")) { _, _ -> chosen(created.filterIndexed { index, _ -> checks[index] }.take(limit)) }.show()
     }
 
     /** Shown only with a linked VK account. */
     fun createdCallsButton(parent: LinearLayout, limit: Int, chosen: (List<String>) -> Unit) {
-        if (app.rawline.mobile.bg.carrier.VkRelayAccount.linked()) parent.addView(textButton("Выбрать из созданных в клиенте") { pickCreatedCalls(limit, chosen) })
+        if (app.rawline.mobile.bg.carrier.VkRelayAccount.linked()) parent.addView(textButton(ru("Выбрать из созданных в клиенте")) { pickCreatedCalls(limit, chosen) })
     }
 
     /** Label and value, the statistics row of an access card. */
@@ -251,7 +253,7 @@ internal class ServerUi(private val context: Context) {
 
     /** The copy button every share block ends with. */
     fun copyButton(description: String, copy: () -> Boolean) = iconButton(R.drawable.ic_mobile_copy_outline, description) {
-        if (copy()) android.widget.Toast.makeText(context, "Скопировано", android.widget.Toast.LENGTH_SHORT).show()
+        if (copy()) android.widget.Toast.makeText(context, ru("Скопировано"), android.widget.Toast.LENGTH_SHORT).show()
     }.apply { imageTintList = ColorStateList.valueOf(accent) }
 
     /** A share link in the dark well with a copy button, the same block for every server kind. */
@@ -264,7 +266,7 @@ internal class ServerUi(private val context: Context) {
                 maxLines = lines; ellipsize = android.text.TextUtils.TruncateAt.END; setTextIsSelectable(true)
                 setPadding(dp(12), dp(10), dp(12), dp(10)); background = well()
             }, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(copyButton("Скопировать: ${label ?: "ссылку"}") { app.rawline.mobile.SagerNet.trySetPrimaryClip(value) },
+            addView(copyButton(ru("Скопировать: ${label ?: ru("ссылку")}")) { app.rawline.mobile.SagerNet.trySetPrimaryClip(value) },
                 LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(4) })
         })
     }
@@ -276,11 +278,11 @@ internal class ServerUi(private val context: Context) {
             setPadding(dp(12), dp(12), dp(12), dp(12)); background = well(); gravity = Gravity.CENTER_HORIZONTAL
             addView(qr(link, size), LinearLayout.LayoutParams(dp(size), dp(size)))
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(copyButton("Скопировать QR-код") { copyQr(link) }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(4) })
+        addView(copyButton(ru("Скопировать QR-код")) { copyQr(link) }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(4) })
     }
 
     fun qr(link: String, size: Int = 220) = ImageView(context).apply {
-        setImageBitmap(app.rawline.mobile.widget.QrBitmap.encode(link, dp(size))); contentDescription = "QR-код подключения"
+        setImageBitmap(app.rawline.mobile.widget.QrBitmap.encode(link, dp(size))); contentDescription = ru("QR-код подключения")
         setPadding(dp(8), dp(8), dp(8), dp(8))
         background = GradientDrawable().apply { setColor(android.graphics.Color.WHITE); cornerRadius = dp(12).toFloat() }
     }
@@ -297,16 +299,16 @@ internal class ServerUi(private val context: Context) {
         val uri = androidx.core.content.FileProvider.getUriForFile(context, app.rawline.mobile.BuildConfig.APPLICATION_ID + ".cache", file)
         val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
         // The picture for apps that paste images, the link itself for text paste and the home screen's clipboard import.
-        clipboard.setPrimaryClip(android.content.ClipData(android.content.ClipDescription("QR-код", arrayOf("image/png", "text/plain")),
+        clipboard.setPrimaryClip(android.content.ClipData(android.content.ClipDescription(ru("QR-код"), arrayOf("image/png", "text/plain")),
             android.content.ClipData.Item(link, null, uri)))
         true
     }.getOrDefault(false)
 
     fun bytes(value: Long): String = when {
-        value >= 1L shl 30 -> String.format("%.2f ГБ", value / (1L shl 30).toDouble())
-        value >= 1L shl 20 -> String.format("%.0f МБ", value / (1L shl 20).toDouble())
-        value >= 1024 -> String.format("%.0f КБ", value / 1024.0)
-        else -> "$value Б"
+        value >= 1L shl 30 -> String.format(ru("%.2f ГБ"), value / (1L shl 30).toDouble())
+        value >= 1L shl 20 -> String.format(ru("%.0f МБ"), value / (1L shl 20).toDouble())
+        value >= 1024 -> String.format(ru("%.0f КБ"), value / 1024.0)
+        else -> ru("$value Б")
     }
 }
 

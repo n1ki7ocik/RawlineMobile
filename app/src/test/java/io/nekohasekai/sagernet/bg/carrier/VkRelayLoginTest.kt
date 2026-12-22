@@ -16,6 +16,10 @@ class VkRelayLoginTest {
         assertEquals("default",VkRelayLogin.userAgent("default",1))
         assertTrue(VkRelayLogin.userAgent("default",2).contains("Windows NT"))
     }
+    @Test fun typedNumberCannotBreakOutOfTheScript() {
+        assertTrue(VkRelayLogin.carryLogin("+7 000 111 22 33").endsWith("('+7 000 111 22 33')"))
+        assertTrue(VkRelayLogin.carryLogin("+7');alert(1);('").endsWith("('+71')"))
+    }
     @Test fun authorizeUrlIsTheOAuthVkComWindow() {
         // oauth.vk.ru and revoke=1 show VK ID's «Продолжить как …», which ends with HTTP 405.
         val uri = java.net.URI(VkRelayAccount.authorizeUrl("s"))

@@ -355,7 +355,7 @@ class RemoteLanAndSharingTest {
         val guarded=guardQuic(rules,1,finalIsProxy=true).filterIsInstance<JsonObject>()
         assertEquals(listOf("sniff","route","reject","route","reject"),guarded.map { it.string("action") })
         assertEquals("logical",guarded[2].string("type"))
-        assertEquals(jsonObjectOf("network" to "udp","port" to 443,"action" to "reject"),guarded.last())
+        assertEquals(jsonObjectOf("network" to "udp","port" to 443,"action" to "reject","no_drop" to true),guarded.last())
         assertEquals(4,guardQuic(rules,1,finalIsProxy=false).size)
         val proxy=Socks().apply { server="192.0.2.1";serverPort=1080 }
         val open=JsonInput.parseObject(ConfigGenerator(ProfileProvider { proxy },GeneratorSettings(vpnMode=true,blockQuic=false)).build(1).coreConfig)

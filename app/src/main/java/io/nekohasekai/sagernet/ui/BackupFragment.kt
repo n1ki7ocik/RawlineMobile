@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui
 
+import app.rawline.mobile.utils.ru
+
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
@@ -143,7 +145,7 @@ class BackupFragment : Fragment(R.layout.layout_backup) {
                 else -> (if(previous == 2) binding.backupTabWebdav else binding.backupTabLocal).requestFocus()
             }
             (parentFragment as? ToolsFragment)?.toolbar?.apply {
-                title=when(page) { 1 -> "Локально";2 -> "WebDAV";else -> "Резервное копирование" }
+                title=when(page) { 1 -> ru("Локально");2 -> "WebDAV";else -> ru("Резервное копирование") }
                 setNavigationOnClickListener {
                     if(backupPage != 0) showPage(0) else requireActivity().onBackPressedDispatcher.onBackPressed()
                 }

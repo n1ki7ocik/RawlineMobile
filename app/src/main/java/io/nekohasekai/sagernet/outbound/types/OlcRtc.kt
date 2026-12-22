@@ -13,6 +13,17 @@ class OlcRtc:Outbound("olcrtc"),NativeCarrier {
     override fun displayType()="olcRTC"
     override fun parseFromJson(obj:JsonObject):Boolean {
         data=obj.copy();name=obj.string("name").ifEmpty { obj.string("tag") }
+        if(RelayImportDefaults.active) {
+            if(!data.contains("dns")) data["dns"]=RelayImportDefaults.text("olcrtc","dns")
+            // The bridge's own value stays unwritten: a link imported before keeps its identity.
+            val prefix=when(data.string("transport")) { "vp8channel" -> "vp8-";"seichannel" -> "";else -> null }
+            if(prefix!=null) {
+                val options=if(prefix.isEmpty()) data.obj("options").copy() else vp8Options(data.obj("options"))
+                for(key in listOf(prefix+"fps",prefix+"batch"))
+                    if(!options.contains(key) && !RelayImportDefaults.isBuiltin("olcrtc",key)) options[key]=RelayImportDefaults.text("olcrtc",key)
+                if(options.isNotEmpty()) data["options"]=options
+            }
+        }
         for((key,value) in listOf("provider" to "jitsi","transport" to "datachannel","dns" to "8.8.8.8:53")) if(!data.contains(key)) data[key]=value
         if(data.string("transport")=="vp8channel" && data.contains("options")) data["options"]=vp8Options(data.obj("options"))
         if(obj.string("device_id").isNotEmpty()) deviceId=obj.string("device_id")

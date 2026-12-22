@@ -144,6 +144,7 @@ internal object SubscriptionRefresh {
         Logs.i(">>>>>>>> " + str(R.string.subs_processing))
         for (outbound in servers) {
             if (outbound is Qwdtt) NativeHashPolicy.preserve(outbound, previousNative)
+            else NativeHashPolicy.preserveOther(outbound, previousOutbounds.values)
             sink.add(outbound)
         }
         sink.finish(old)
@@ -537,7 +538,7 @@ internal object SubscriptionRefresh {
     }
 
     private fun parse(body: String): ProfileImport.Result =
-        ProfileImport.parse(body, SettingsMapper.xrayVlessPreference(), SettingsMapper.buildContext())
+        ProfileImport.parse(body, SettingsMapper.xrayVlessPreference(), SettingsMapper.buildContext(), DataStore.subSplitBalancers)
 
     /** The stored JSON of a type this build cannot parse is kept as is (re-exporting would drop its fields). */
     private fun contentKey(profile: ProxyEntity): String = SubscriptionReconcile.contentKey(

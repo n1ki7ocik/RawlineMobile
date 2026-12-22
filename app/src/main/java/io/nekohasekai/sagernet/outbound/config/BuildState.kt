@@ -174,6 +174,10 @@ internal class BuildState(val forTest: Boolean, val ports: PortLease) {
     val routeRuleOrigins = IdentityHashMap<JsonObject, RouteRuleOrigin>()
     var xrayConfig = JsonObject()
 
+    /** The full Xray config that is a hop of the main chain, and the tag its servers dial through ("" = directly). */
+    var chainedFullConfig: JsonObject? = null
+    var chainedFullConfigNext = ""
+
     /** [Tags.PROXY_EXPLICIT] when the main server is a full Xray config whose routing would send proxied traffic out directly. */
     var explicitProxyTag: String? = null
     var isXrayNeeded = false

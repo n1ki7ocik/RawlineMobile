@@ -101,6 +101,30 @@ runs:
           cp "$source/OLCRTC-LICENSE" "app/src/main/assets/carrier-licenses/$ABI/"
           cp "$source/SOURCES.txt" "app/src/main/assets/carrier-licenses/$ABI/olcRTC-SOURCES.txt"
         done
+    - name: Cache CSQTT 2.6 clients
+      id: csqtt26-cache
+      uses: actions/cache@v6
+      with:
+        path: deployment/csqtt26
+        key: csqtt26-ndk28-${{ hashFiles('nb4a.properties', 'scripts/build_csqtt26.sh', 'scripts/prepare_private_csqtt.py') }}
+    - name: Build CSQTT 2.6 clients from pinned source
+      if: steps.csqtt26-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends pkg-config cmake ninja-build perl gcc-multilib
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;28.2.13676358'
+        export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+        for ABI in arm64-v8a armeabi-v7a x86_64; do bash scripts/build_csqtt26.sh "$ABI"; done
+    - name: Stage CSQTT 2.6 clients
+      shell: bash
+      run: |
+        for ABI in arm64-v8a armeabi-v7a x86_64; do
+          source="deployment/csqtt26/$ABI"
+          (cd "$source"; sha256sum -c SHA256SUMS)
+          cp "$source/libcsqtt26.so" "deployment/carriers/$ABI/"
+          cp "$source/CSQTT26-LICENSE" "app/src/main/assets/carrier-licenses/$ABI/"
+          cp "$source/SOURCES.txt" "app/src/main/assets/carrier-licenses/$ABI/CSQTT26-SOURCES.txt"
+        done
     - name: Fetch routeprofiles snapshot
       uses: ./.github/actions/routeprofiles
     - name: Fetch sing-box dashboard

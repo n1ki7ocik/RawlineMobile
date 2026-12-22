@@ -316,6 +316,8 @@ object SettingsRegistry {
     @JvmField val SUB_AUTO_UPDATE_LAST = long("sub_auto_update_last", 0L) { it >= 0 }
     @JvmField val SUB_CLEAR = bool("sub_clear", false)
     @JvmField val SUB_SHOW_CHANGE_POPUP = bool("sub_show_change_popup", true)
+    /** Xray configs with balancers import as separate servers instead of one self-balancing profile. */
+    @JvmField val SUB_SPLIT_BALANCERS = bool("sub_split_xray_balancers", false)
     @JvmField val SUB_SEND_HWID = bool("sub_send_hwid", true)
     @JvmField val SUB_REQUEST_TIMEOUT = int("sub_request_timeout_seconds", 10) { it in 5..300 }
     @JvmField val SUB_UPDATE_ON_OPEN = bool("sub_update_on_open", false)

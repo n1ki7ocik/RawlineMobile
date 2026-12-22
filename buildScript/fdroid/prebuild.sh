@@ -32,8 +32,8 @@ sed -i -e 's/ThroneCore.aar/RawlineCore.aar/g' -e 's/-javapkg=io.throneproj/-jav
 DEST="$PWD/app/libs"
 (cd "$CORE_DIR" && DEST="$DEST" bash script/build_android.sh)
 test -s "$DEST/RawlineCore.aar"
-# Native transport clients are not built here: the release stages them from the verified archives in
-# native-transports.lock.json (scripts/stage_native_transports.py), which a from-source build must replace.
+# Native transport clients are not built here: the release unpacks the verified ones of native/
+# (native-transports.lock.json, scripts/stage_native_transports.py), which a from-source build must replace.
 
 SCHEMA="$PWD/app/src/main/assets/schema/sing-box.json"
 mkdir -p "$(dirname "$SCHEMA")"

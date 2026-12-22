@@ -175,7 +175,7 @@ open class Qwdtt : Outbound("qwdtt"), app.rawline.mobile.bg.carrier.NativeCarrie
         val account=turnAccount
         require(teams || account!=null || hashSource == "auto" || hashes.isNotEmpty()) { "Добавьте хеши VK в профиль или выберите автоматический источник" }
         require((teams || account!=null || hashSource == "auto" || hashes.size in 1..MAX_HASHES) && workers in 1..MAX_WORKERS)
-        require(mode in listOf("raw","wg") && obfs in listOf("audio","video"))
+        require(mode in listOf("raw","wg") && obfs in listOf("audio","video","unified"))
         require(vkAnonPath in listOf("vkcalls","legacy") && captchaMode in listOf("auto","wv","rjs"))
         return exportToJson().also {
             it["peer"]=Hosts.displayAddress(server,if(mode=="raw") rawPort else serverPort)

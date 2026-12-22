@@ -31,14 +31,18 @@ class DnsDefaultsTest {
         }
     }
 
-    @Test fun xrayUdpUpgradePreservesKnownProvidersAndUsesCloudflareForUnknown() {
+    @Test fun xrayUdpUpgradePreservesKnownProvidersAndTheUsersOwnServer() {
         val xray=XrayVless().apply { server="192.0.2.1";serverPort=443;uuid="5a351653-bef1-4baf-a6e9-89cbf1a2329e" }
         val result=ConfigGenerator(ProfileProvider { xray },GeneratorSettings(remoteDns="203.0.113.53")).build(1)
         assertNull(result.error)
         val dns=JsonInput.parseObject(result.coreConfig).obj("dns").array("servers").filterIsInstance<JsonObject>().first { it.string("tag")=="dns-remote" }
-        assertEquals("1.1.1.1",dns.string("server"))
-        assertEquals("https://8.8.8.8/dns-query",DnsServers.upgradeUdpDnsToDoH("8.8.8.8"))
-        assertEquals("https://9.9.9.9/dns-query",DnsServers.upgradeUdpDnsToDoH("9.9.9.9"))
+        assertEquals("203.0.113.53",dns.string("server"))
+        assertEquals("tcp",dns.string("type"))
+        for(known in listOf("8.8.8.8","9.9.9.9")) DnsServers.forXray(DnsServers.buildDnsObj(known)).let {
+            assertEquals("https",it.string("type"));assertEquals(known,it.string("server"))
+        }
+        val doq=DnsServers.forXray(DnsServers.buildDnsObj("quic://dns.example.net"))
+        assertEquals("tls",doq.string("type"));assertEquals("dns.example.net",doq.string("server"))
     }
 
     @Test fun fullSubscriptionJsonRetainsItsOwnDns() {

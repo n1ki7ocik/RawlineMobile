@@ -1,5 +1,7 @@
 package app.rawline.mobile.ui
 
+import app.rawline.mobile.utils.ru
+
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -1195,7 +1197,7 @@ class MobileHomeFragment : ToolbarFragment() {
                     body.addView(View(requireContext()), LinearLayout.LayoutParams(-1,0,1f))
                     val identity=LinearLayout(requireContext()).apply { gravity=Gravity.CENTER_VERTICAL or Gravity.CENTER_HORIZONTAL }
                     identity.addView(text("HWID: $hwid",14f,muted).apply { setPadding(dp(4),dp(4),dp(4),dp(4));maxLines=1;maxWidth=(resources.displayMetrics.widthPixels-dp(96)).coerceAtLeast(dp(120));ellipsize=android.text.TextUtils.TruncateAt.MIDDLE;contentDescription="HWID: $hwid" },LinearLayout.LayoutParams(-2,-2))
-                    identity.addView(iconAction(R.drawable.ic_mobile_copy_outline,"Скопировать HWID") { SagerNet.trySetPrimaryClip(hwid) }.apply {
+                    identity.addView(iconAction(R.drawable.ic_mobile_copy_outline,ru("Скопировать HWID")) { SagerNet.trySetPrimaryClip(hwid) }.apply {
                         imageTintList=android.content.res.ColorStateList.valueOf(blue)
                         setPadding(dp(13),dp(13),dp(13),dp(13))
                     },LinearLayout.LayoutParams(dp(40),dp(40)))
@@ -1477,7 +1479,7 @@ class MobileHomeFragment : ToolbarFragment() {
                                 if(!result.ok) Toast.makeText(requireContext(),R.string.qmobile_delete_failed,Toast.LENGTH_LONG).show()
                                 else if(profile.type=="qwdtt" && profile.id !in result.kept) app.rawline.mobile.ktx.runOnDefaultDispatcher {
                                     if(app.rawline.mobile.deploy.QwdttProfileApi.releaseDeleted(listOf(profile))>0) withContext(Dispatchers.Main) {
-                                        Toast.makeText(app.rawline.mobile.ktx.app,"Устройство отвязано от сервера",Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(app.rawline.mobile.ktx.app,ru("Устройство отвязано от сервера"),Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }

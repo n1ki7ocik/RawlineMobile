@@ -48,7 +48,7 @@ inline fun <T> Iterable<T>.forEachTry(action: (T) -> Unit) {
 }
 
 val Throwable.readableMessage
-    get() = localizedMessage.takeIf { !it.isNullOrBlank() } ?: javaClass.simpleName
+    get() = localizedMessage?.takeIf { it.isNotBlank() }?.let(app.rawline.mobile.utils.RuText::translate) ?: javaClass.simpleName
 
 fun broadcastReceiver(callback: (Context, Intent) -> Unit): BroadcastReceiver =
     object : BroadcastReceiver() {
