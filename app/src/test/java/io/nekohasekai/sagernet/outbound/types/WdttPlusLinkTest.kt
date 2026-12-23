@@ -43,6 +43,24 @@ class WdttPlusLinkTest {
         assertEquals(profile.exportToJson().also { it.remove("device_id") }.toCompact(), again.exportToJson().also { it.remove("device_id") }.toCompact())
     }
 
+    @Test fun linkValuesAreCheckedAsOnTheDesktop() {
+        val base = "wdtt://connect?v=1&host=192.0.2.5&dtls=56000&wg=56001&local=9000&password=p"
+        val read = WdttPlus().apply { assertTrue(parseFromLink("$base&workers=17&tcp_only=true&vkcalls_preflight=0&fingerprint=")) }
+        assertEquals(18, read.workers)
+        assertTrue(read.tcpOnly && !read.vkCallsPreflight)
+        assertEquals("firefox", read.fingerprint)
+        for (bad in listOf("workers=bad", "tcp_only=typo", "vkcalls_preflight=", "turn_sni=word", "turn_sni=192.0.2.1"))
+            assertFalse(bad, WdttPlus().parseFromLink("$base&$bad"))
+    }
+
+    @Test fun aCsqttLinkAlwaysNamesTheVersion() {
+        val profile = Csqtt().apply { server = "192.0.2.5"; serverPort = 46000; password = "p" }
+        for (version in Csqtt.VERSIONS) {
+            profile.version = version
+            assertEquals(version, app.rawline.mobile.outbound.link.parseCsqttLink(profile.exportToLink())!!.version)
+        }
+    }
+
     @Test fun theDeviceIdStaysOnThisDevice() {
         val own = WdttPlus().apply { server = "192.0.2.5"; password = "p"; deviceId = "this-phone" }
         val shared = OutboundFactory.decodeJsonLink(own.exportJsonLink(), true)!!
@@ -54,7 +72,10 @@ class WdttPlusLinkTest {
         val plain = WdttPlus().apply {
             assertTrue(parseFromLink("wdtt://connect?v=1&host=192.0.2.5&dtls=56000&wg=56001&local=9000&password=p&hashes=$hash&max_workers=36"))
         }
-        assertFalse(plain.exportToLink().contains("turn_sni") || plain.exportToLink().contains("&workers="))
+        // Every setting is named: the receiver's import defaults fill only what a link leaves out.
+        for (item in listOf("workers=36", "turn_sni=ya.ru", "fingerprint=firefox", "tcp_only=0", "rt_masque=0", "rt_masque_server_bootstrap=0", "vkcalls_preflight=1"))
+            assertTrue(item, plain.exportToLink().contains("&$item"))
+        assertTrue(plain.exportToLink().contains("&client_ids=6287487"))
         plain.apply {
             workers = 18; tcpOnly = true; turnSni = ""; fingerprint = "chrome"; clientIds = "6287487"
             rtMasque = true; rtMasqueServerBootstrap = true; vkCallsPreflight = false

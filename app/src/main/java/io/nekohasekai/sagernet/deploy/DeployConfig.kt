@@ -14,8 +14,9 @@ object DeployConfig {
     fun link(config: JSONObject, ownDeviceId: String? = null): String {
         val kind=config.getString("type")
         require(kind in listOf("qwdtt","csqtt"))  // WDTT Plus stores its wdtt://connect link itself
+        // The version installed here: a link that names none takes the client's own import default.
         if(kind=="csqtt") return app.rawline.mobile.outbound.link.formatCsqttLink(
-            config.getString("server"),config.getInt("server_port"),config.getString("password"),name=config.optString("name"))
+            config.getString("server"),config.getInt("server_port"),config.getString("password"),name=config.optString("name"),version="2.5.0")
         val url=LinkBuilder(kind).apply { host=if(kind=="qwdtt") "config" else "connect";plusAsEscape=true }
         if(kind=="qwdtt") {
             // qwdtt://config?name&peer&hashes&workers=18&port=9000&pass, as the original admin tab builds it.

@@ -246,11 +246,12 @@ fun formatCsqttLink(
     hashes: List<String> = emptyList(),
     token: String = "",
     name: String = "",
-    version: String = "2.5.0",
+    /** Empty names none: the receiver then takes its own import default. */
+    version: String = "",
 ): String {
     fun encode(value: String) = java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
     val queryParts = mutableListOf("v=2", "host=${encode(host)}", "peer=$peer", "password=${encode(password)}")
-    if(version.isNotEmpty() && version!="2.5.0") queryParts.add("csqtt_version=${encode(version)}")
+    if(version.isNotEmpty()) queryParts.add("csqtt_version=${encode(version)}")
     if(name.isNotEmpty()) queryParts.add("name=${encode(name)}")
     if (hashes.isNotEmpty()) {
         queryParts.add("hashes=" + hashes.joinToString("+") { encode(it) })
