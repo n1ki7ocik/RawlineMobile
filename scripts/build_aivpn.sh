@@ -37,7 +37,7 @@ fetch_source "$SOURCE/fedarisha" https://github.com/Fedarisha/Xray-core-fedarish
 mkdir -p "$SOURCE/fedarisha/main/rawline-s3bypass"
 cp carriers/s3bypass/*.go "$SOURCE/fedarisha/main/rawline-s3bypass/"
 # pion/dtls before 3.1.13 has known holes (GHSA-7c2r-jhm9-43vf, GHSA-jm57-r6vj-mwg9), upstream still pins 3.1.5.
-(cd "$SOURCE/fedarisha"; env -u GOARM CGO_ENABLED=0 go get github.com/pion/dtls/v3@v3.1.14)
+(cd "$SOURCE/fedarisha"; env -u GOARM CGO_ENABLED=0 go get github.com/pion/dtls/v3@v3.1.16)
 export GOARCH GOOS=android CGO_ENABLED=1
 export CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/${CLANG}24-clang"
 (cd "$SOURCE/fedarisha"; go build -trimpath -buildmode=pie -ldflags='-s -w -buildid= -checklinkname=0' -o "$OUT/libs3bypass.so" ./main/rawline-s3bypass)

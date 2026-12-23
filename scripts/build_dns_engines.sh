@@ -46,7 +46,7 @@ mkdir -p "$SOURCE/soar/cmd/rawline-soar"
 cp "$ROOT/carriers/soar/"*.go "$SOURCE/soar/cmd/rawline-soar/"
 (cd "$SOURCE/soar"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags="$FLAGS" -o "$OUT/libsoar.so" ./cmd/rawline-soar)
 cp "$SOURCE/soar/LICENSE" "$OUT/Soar-LICENSE"
-PION_DTLS=github.com/pion/dtls/v3@v3.1.14 # pion/dtls before 3.1.13 has known holes (GHSA-7c2r-jhm9-43vf, GHSA-jm57-r6vj-mwg9), upstream still pins 3.1.9.
+PION_DTLS=github.com/pion/dtls/v3@v3.1.16 # pion/dtls before 3.1.13 has known holes (GHSA-7c2r-jhm9-43vf, GHSA-jm57-r6vj-mwg9), upstream still pins 3.1.9.
 # OpenFlux through its own mobile package, as the original Android app runs it (and as the main archive built it).
 FLUX=0a4e645da6b38efea019ed92c7b46e4b17634d1b
 fetch_source "$SOURCE/openflux" https://github.com/p1neappleXpress/OpenFlux.git "$FLUX"
