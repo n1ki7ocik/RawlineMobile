@@ -3243,12 +3243,6 @@
     <string name="scan_warp_log_slow_pass">Пока ничего не подтверждено; повторный поиск с увеличенным временем ожидания</string>
     <string name="scan_warp_log_trying_http2">Пробуем HTTP/2</string>
     <string name="scan_warp_log_trying_junk">Пробуем мусорные пакеты AmneziaWG</string>
-    <plurals name="autosel_plan_missing_groups">
-        <item quantity="one">%d отслеживаемая группа больше не существует и пропускается.</item>
-        <item quantity="few">%d отслеживаемые группы больше не существуют и пропускаются.</item>
-        <item quantity="many">%d отслеживаемых групп больше не существуют и пропускаются.</item>
-        <item quantity="other">%d отслеживаемых групп больше не существуют и пропускаются.</item>
-    </plurals>
     <plurals name="iplist_dropped">
         <item quantity="one">%1$s нечитаемая запись будет отброшена.</item>
         <item quantity="few">%1$s нечитаемые записи будут отброшены.</item>

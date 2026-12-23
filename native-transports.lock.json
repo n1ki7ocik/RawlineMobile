@@ -342,45 +342,45 @@
     ]
   },
   "aivpn": {
-    "build_commit": "af3c340beba2edd0bb49036b3c5828aace69729e",
+    "build_commit": "4bb8bed5b3e83b6eafcda856dc7a94a4b800365f",
     "inputs": {
       "carriers/aivpn/patch_aivpn.py": "7b09cc3c0cdc55bcfa791e828dd44f8078df4b9e4c898f1134115bb6df31675a",
       "carriers/aivpn/rawline.rs": "019a2ef67f1d1fe12a206782789668cd29579dd859daadb4a8f4387435f7c05d",
       "carriers/s3bypass/main.go": "d03039ae3d93196e36c31fcd03b44505d26d45d56976f27eb53a670d9cf442e5",
-      "scripts/build_aivpn.sh": "90eaa9f0cdb3cb7002b2e1f761842277159c1553f5c432314782a22108c7c680"
+      "scripts/build_aivpn.sh": "b43e92e11d34ea7ddc8ca8ea53bbfba42bd36ad405d1a885e0254a965e8fd4a4"
     },
     "archives": [
       {
         "abi": "armeabi-v7a",
-        "name": "rawline-aivpn-af3c340b-armeabi-v7a.tar.gz",
-        "sha256": "12e9b077f61f7a5b3ea331e35709c6c63e806001aae658edc916f8a417dedef5",
-        "sources": "RawlineMobile af3c340beba2edd0bb49036b3c5828aace69729e\naivpn 76fbbc4305ecdb6a0960deff8d60a62e0a615d2e\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI armeabi-v7a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-af3c340b-armeabi-v7a.tar.gz",
+        "name": "rawline-aivpn-4bb8bed5-armeabi-v7a.tar.gz",
+        "sha256": "91a785d9a40ded247a3dd4c6b5bfa65310294a192f8ec89ed14101a7e260b8bd",
+        "sources": "RawlineMobile 4bb8bed5b3e83b6eafcda856dc7a94a4b800365f\naivpn 76fbbc4305ecdb6a0960deff8d60a62e0a615d2e\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI armeabi-v7a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-4bb8bed5-armeabi-v7a.tar.gz",
         "artifact": {
-          "id": 17661059634,
-          "sha256": "f5f57bb6c08800a1bd7660c2eb2ac71ff984920924bc2dfe7f4fd6e464e7e7ae"
+          "id": 17664939118,
+          "sha256": "f25d637aadc6720de7b38c0bbc41362f4c7010309c79e6185873f87e152ff2b7"
         }
       },
       {
         "abi": "arm64-v8a",
-        "name": "rawline-aivpn-af3c340b-arm64-v8a.tar.gz",
-        "sha256": "4a319c0f803cdb3aeb5c1c443ef62b0f4e5873f9a017b10b328576b7ee2c24b4",
-        "sources": "RawlineMobile af3c340beba2edd0bb49036b3c5828aace69729e\naivpn 76fbbc4305ecdb6a0960deff8d60a62e0a615d2e\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI arm64-v8a\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-af3c340b-arm64-v8a.tar.gz",
+        "name": "rawline-aivpn-4bb8bed5-arm64-v8a.tar.gz",
+        "sha256": "cfaa25c09bdeba497771a5cc20ab71327b636629db4f19aabd2e7485e11d287f",
+        "sources": "RawlineMobile 4bb8bed5b3e83b6eafcda856dc7a94a4b800365f\naivpn 76fbbc4305ecdb6a0960deff8d60a62e0a615d2e\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI arm64-v8a\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-4bb8bed5-arm64-v8a.tar.gz",
         "artifact": {
-          "id": 17662797125,
-          "sha256": "8f028cb9a7784414cdb1cbc837b5349688d7e2cbfbc73a27f119fd737a8877ed"
+          "id": 17665342463,
+          "sha256": "860799dfd23039c1e854cdf40119afe8a54df99cd8e9a49ea82b2e4ef0175b34"
         }
       },
       {
         "abi": "x86_64",
-        "name": "rawline-aivpn-af3c340b-x86_64.tar.gz",
-        "sha256": "e37e668173b1a66e56451de01f66e9deb1fa0b8da94f06246b18a69347d98ece",
-        "sources": "RawlineMobile af3c340beba2edd0bb49036b3c5828aace69729e\naivpn 76fbbc4305ecdb6a0960deff8d60a62e0a615d2e\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI x86_64\n",
-        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-af3c340b-x86_64.tar.gz",
+        "name": "rawline-aivpn-4bb8bed5-x86_64.tar.gz",
+        "sha256": "d298ff28e34169e048a0e76df0328828cb286f7ff28714ecb2960a070e531efc",
+        "sources": "RawlineMobile 4bb8bed5b3e83b6eafcda856dc7a94a4b800365f\naivpn 76fbbc4305ecdb6a0960deff8d60a62e0a615d2e\nXray-core-fedarisha 5a3184e175b4126f585060f6a991d749844bdd56\nAndroid ABI x86_64\n",
+        "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/v1.0.0/rawline-aivpn-4bb8bed5-x86_64.tar.gz",
         "artifact": {
-          "id": 17662910705,
-          "sha256": "a7f0ee988b63bae99986430a307252c00a29359b347c868ae4bbfbc3a5eb3022"
+          "id": 17665257993,
+          "sha256": "3b93b7a1a5399eadd0e0e9e8e13df15e0c15b00311ddb56e6e0b815b5d440b62"
         }
       }
     ]

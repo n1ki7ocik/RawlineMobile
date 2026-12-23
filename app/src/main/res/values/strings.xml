@@ -3342,10 +3342,6 @@
     <string name="scan_warp_log_slow_pass">Nothing confirmed yet; searching again with longer timeouts</string>
     <string name="scan_warp_log_trying_http2">Trying HTTP/2</string>
     <string name="scan_warp_log_trying_junk">Trying AmneziaWG junk</string>
-    <plurals name="autosel_plan_missing_groups">
-        <item quantity="one">%d tracked group no longer exists and is skipped.</item>
-        <item quantity="other">%d tracked groups no longer exist and are skipped.</item>
-    </plurals>
     <plurals name="iplist_dropped">
         <item quantity="one">%1$s entry could not be read and will be dropped.</item>
         <item quantity="other">%1$s entries could not be read and will be dropped.</item>
