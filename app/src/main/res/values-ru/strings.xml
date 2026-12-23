@@ -3477,4 +3477,16 @@
         <item quantity="many">Раунд %1$d: проверка %2$d адресов</item>
         <item quantity="other">Раунд %1$d: проверка %2$d адресов</item>
     </plurals>
+    <string name="grp_filter_countries">Страны</string>
+    <string name="grp_filter_countries_hint">например, HK,JP или !RU</string>
+    <string name="grp_filter_countries_keeps">Оставляет: %1$s.</string>
+    <string name="grp_filter_countries_removes">Удаляет: %1$s.</string>
+    <string name="grp_filter_countries_test">Каждое обновление проверяет профили с неизвестной страной выхода</string>
+    <string name="grp_filter_countries_tip">Страны выхода, которые нужно оставить (например, HK,JP) или убрать (например, !RU).</string>
+    <string name="subs_after_country_test">После проверки стран группы %1$s:</string>
+    <string name="subs_country_none_accepted">Правила стран не пропускают ни один из проверенных профилей (%1$d), поэтому ничего не удалено.</string>
+    <string name="subs_country_testing">Проверка страны выхода для профилей группы %2$s (%1$d) по её правилам стран. Для большой группы это займёт некоторое время.</string>
+    <string name="subs_country_untested_kept">Профили без результата проверки сохранены (%1$d); следующее обновление проверит их снова.</string>
+    <string name="subs_removed_countries">Удалено профилей вне правил стран (%1$d):</string>
+    <string name="validation_country_rules">Не двухбуквенный код страны: %1$s. Укажите коды вроде HK,JP, чтобы оставить только эти страны, или !RU, чтобы убрать одну.</string>
 </resources>

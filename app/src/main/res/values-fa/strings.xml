@@ -3269,4 +3269,16 @@
         <item quantity="one">دور %1$d: کاوش %2$d آدرس</item>
         <item quantity="other">دور %1$d: کاوش %2$d آدرس</item>
     </plurals>
+    <string name="grp_filter_countries">کشورها</string>
+    <string name="grp_filter_countries_hint">مثلاً HK,JP یا !RU</string>
+    <string name="grp_filter_countries_keeps">%1$s را نگه می‌دارد.</string>
+    <string name="grp_filter_countries_removes">%1$s را حذف می‌کند.</string>
+    <string name="grp_filter_countries_test">هر به‌روزرسانی پروفایل‌های با کشور خروجی نامعلوم را آزمایش می‌کند</string>
+    <string name="grp_filter_countries_tip">کشورهای خروجی برای نگه داشتن (مثلاً HK,JP) یا حذف (مثلاً !RU).</string>
+    <string name="subs_after_country_test">پس از آزمایش کشور %1$s:</string>
+    <string name="subs_country_none_accepted">قوانین کشور هیچ‌یک از %1$d پروفایل آزمایش‌شده را نمی‌پذیرند، بنابراین هیچ پروفایلی حذف نشد.</string>
+    <string name="subs_country_testing">در حال آزمایش کشور خروجی %1$d پروفایل از %2$s برای قوانین کشور آن. در یک گروه بزرگ این کار مدتی طول می‌کشد.</string>
+    <string name="subs_country_untested_kept">%1$d پروفایل بدون نتیجهٔ آزمایش نگه داشته شد؛ به‌روزرسانی بعدی دوباره آن‌ها را آزمایش می‌کند.</string>
+    <string name="subs_removed_countries">%1$d پروفایل خارج از قوانین کشور حذف شد:</string>
+    <string name="validation_country_rules">کد دوحرفی کشور نیست: %1$s. برای نگه داشتن فقط همان کشورها از کدهایی مانند HK,JP، یا برای حذف یک کشور از !RU استفاده کنید.</string>
 </resources>

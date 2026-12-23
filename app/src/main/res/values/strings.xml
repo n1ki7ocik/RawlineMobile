@@ -3498,4 +3498,16 @@
         <item quantity="one">Round %1$d: probing %2$d address</item>
         <item quantity="other">Round %1$d: probing %2$d addresses</item>
     </plurals>
+    <string name="grp_filter_countries">Countries</string>
+    <string name="grp_filter_countries_hint">e.g. HK,JP or !RU</string>
+    <string name="grp_filter_countries_keeps">Keeps %1$s.</string>
+    <string name="grp_filter_countries_removes">Removes %1$s.</string>
+    <string name="grp_filter_countries_test">Each update tests the profiles of unknown exit country</string>
+    <string name="grp_filter_countries_tip">Exit countries to keep, e.g. HK,JP, or to remove, e.g. !RU.</string>
+    <string name="subs_after_country_test">After the country test of %1$s:</string>
+    <string name="subs_country_none_accepted">The country rules accept none of the %1$d tested profiles, so none were removed.</string>
+    <string name="subs_country_testing">Testing the exit country of %1$d profiles of %2$s for its country rules. On a large group this takes a while.</string>
+    <string name="subs_country_untested_kept">%1$d profiles without a test result were kept; the next update tests them again.</string>
+    <string name="subs_removed_countries">Removed %1$d profiles outside the country rules:</string>
+    <string name="validation_country_rules">Not a two-letter country code: %1$s. Use codes such as HK,JP to keep only those countries, or !RU to remove one.</string>
 </resources>

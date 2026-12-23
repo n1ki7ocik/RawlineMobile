@@ -91,7 +91,21 @@ internal object SubscriptionRefresh {
         val (info, result, routing, commands, apps) = fetchAndParse(group, url, surface, notifyErrors) ?: return
         val parsed = result.outbounds
         // Android-only (#53): filtered servers never enter the sink, so the diff deletes the ones already stored.
-        val servers = if (options.ignoreNameFilters) parsed else SubscriptionNameFilter.apply(parsed, options, group.name)
+        val named = if (options.ignoreNameFilters) parsed else SubscriptionNameFilter.apply(parsed, options, group.name)
+        // A country an earlier IP test found for the same content counts as known, so a refused server is not imported again.
+        val countryRules = CountryRules.parse(options.countryFilter)
+        val verdicts = if (countryRules.active) SubscriptionCountryVerdicts.load(gid) else HashMap()
+        val servers = if (!countryRules.active) named else {
+            val arrived = HashSet<String>()
+            val admitted = named.filter {
+                val content = contentKey(it)
+                arrived.add(content)
+                countryRules.accepts(verdicts[content])
+            }
+            // Verdicts for content the subscription no longer sends would only grow the store.
+            verdicts.keys.retainAll(arrived)
+            admitted
+        }
         if (servers.isEmpty()) {
             if (info.valid) saveMetadata(group, info)
             val message = str(R.string.subs_filtered_all_aborted, parsed.size)
@@ -251,6 +265,19 @@ internal object SubscriptionRefresh {
         filtered.stopped?.let { stoppedRunning = it }
         if (!filtered.ok) dbFailed = true
 
+        // Country rules judge by an IP test: members with a known country are settled here, the rest once tested.
+        // The tester always exists in :bg, so this pass is never final.
+        var untested: List<Long> = emptyList()
+        if (countryRules.active) {
+            val countries = SubscriptionFilters.applyCountryRules(gid, countryRules, verdicts, final = false)
+            changeText += countries.report
+            untested = countries.untested
+            disturbed.addAll(countries.deleted)
+            removed.addAll(countries.deleted)
+            countries.stopped?.let { stoppedRunning = it }
+            if (!countries.ok) dbFailed = true
+        }
+
         SubscriptionRouteRebind.rebind(gid, removed, snapshot.routeNames)
         // The subscription's own order replaced the group's above.
         if (disturbed.isNotEmpty() || ProfileManager.memberIds(gid) != snapshot.membersBefore) GroupSort.resortLater(gid)
@@ -278,6 +305,12 @@ internal object SubscriptionRefresh {
 
         if (!notifyErrors && DataStore.subNotifyUpdate && changeText.trim() != str(R.string.subs_nothing)) {
             SubscriptionNotifications.updated(group)
+        }
+        if (untested.isNotEmpty()) {
+            Logs.i(str(R.string.subs_country_testing, untested.size, group.name))
+            // The URL test waits for the country test, so it skips the profiles that one removes.
+            SubscriptionQueue.requestCountryTest(gid, untested)
+            return
         }
         if (options.urlTest) SubscriptionQueue.requestUrlTest(gid, ProfileManager.memberIds(gid).filter { it !in stickyIds })
     }
@@ -493,6 +526,31 @@ internal object SubscriptionRefresh {
         return ImportResult(target, count, reported = true)
     }
 
+    /** afterCountryTest (GroupUpdater.cpp): the final pass of the country rules, then the URL test it held back. */
+    suspend fun afterCountryTest(gid: Long) {
+        val group = GroupRepo.get(gid) ?: return
+        if (group.archive) return
+        val options = group.subOptions
+        val rules = CountryRules.parse(options.countryFilter)
+        if (rules.active) {
+            val countries = SubscriptionFilters.applyCountryRules(gid, rules, SubscriptionCountryVerdicts.load(gid), final = true)
+            var report = countries.report
+            if (countries.untested.isNotEmpty()) report += "\n" + str(R.string.subs_country_untested_kept, countries.untested.size)
+            if (report.isNotEmpty()) {
+                val heading = str(R.string.subs_after_country_test, group.name)
+                Logs.i("<<<<<<<< $heading$report")
+                SubscriptionQueue.report(gid, heading.removeSuffix(":"), report.trim(), false)
+            }
+            countries.stopped?.let { reconnectSuccessor(gid, it) }
+            SubscriptionQueue.groupChanged(gid, countries.deleted)
+        }
+        if (options.urlTest) {
+            val keptWarp = WarpProfiles.keptIds()
+            val members = ProfileManager.members(gid).filter { it.type != AUTOSELECTOR && !WarpProfiles.isKept(it, keptWarp) }
+            SubscriptionQueue.requestUrlTest(gid, members.map { it.id })
+        }
+    }
+
     /** afterUrlTest (GroupUpdater.cpp:669-683). */
     suspend fun afterUrlTest(gid: Long) {
         val group = GroupRepo.get(gid) ?: return
@@ -543,9 +601,11 @@ internal object SubscriptionRefresh {
         ProfileImport.parse(body, SettingsMapper.xrayVlessPreference(), SettingsMapper.buildContext(), DataStore.subSplitBalancers)
 
     /** The stored JSON of a type this build cannot parse is kept as is (re-exporting would drop its fields). */
-    private fun contentKey(profile: ProxyEntity): String = SubscriptionReconcile.contentKey(
+    internal fun contentKey(profile: ProxyEntity): String = SubscriptionReconcile.contentKey(
         if (profile.outbound.invalid) profile.outboundJson else profile.outbound.exportToJson().toCompact()
     )
+
+    private fun contentKey(outbound: Outbound): String = SubscriptionReconcile.contentKey(outbound.exportToJson().toCompact())
 
     private fun identityKey(profile: ProxyEntity): String =
         subscriptionIdentityKey(profile.outbound)
