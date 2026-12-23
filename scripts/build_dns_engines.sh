@@ -46,12 +46,13 @@ mkdir -p "$SOURCE/soar/cmd/rawline-soar"
 cp "$ROOT/carriers/soar/"*.go "$SOURCE/soar/cmd/rawline-soar/"
 (cd "$SOURCE/soar"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags="$FLAGS" -o "$OUT/libsoar.so" ./cmd/rawline-soar)
 cp "$SOURCE/soar/LICENSE" "$OUT/Soar-LICENSE"
+PION_DTLS=github.com/pion/dtls/v3@v3.1.14 # pion/dtls before 3.1.13 has known holes (GHSA-7c2r-jhm9-43vf, GHSA-jm57-r6vj-mwg9), upstream still pins 3.1.9.
 # OpenFlux through its own mobile package, as the original Android app runs it (and as the main archive built it).
 FLUX=0a4e645da6b38efea019ed92c7b46e4b17634d1b
 fetch_source "$SOURCE/openflux" https://github.com/p1neappleXpress/OpenFlux.git "$FLUX"
 mkdir -p "$SOURCE/openflux/mobile/cmd/rawline-openflux"
 cp "$ROOT/carriers/openflux/"*.go "$SOURCE/openflux/mobile/cmd/rawline-openflux/"
-(cd "$SOURCE/openflux/mobile"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenflux.so" ./cmd/rawline-openflux)
+(cd "$SOURCE/openflux/mobile"; env -u GOARM -u CC GOOS= GOARCH= CGO_ENABLED=0 go get "$PION_DTLS"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenflux.so" ./cmd/rawline-openflux)
 cp "$SOURCE/openflux/LICENSE" "$OUT/OpenFlux-LICENSE"
 # The fork's exit nodes frame traffic their own way: its profiles run through the fork's own bridge.
 FLUXKEY=be7482d04eb7f80d87530226243cf86030225a0e
@@ -59,7 +60,7 @@ fetch_source "$SOURCE/openfluxkey" https://github.com/wlruscfd/openflux-server.g
 mkdir -p "$SOURCE/openfluxkey/cmd/rawline-openfluxkey"
 cp "$ROOT/carriers/openfluxkey/"*.go "$SOURCE/openfluxkey/cmd/rawline-openfluxkey/"
 cp "$ROOT/carriers/openfluxkey/bridge/"*.go "$SOURCE/openfluxkey/bridge/"
-(cd "$SOURCE/openfluxkey"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenfluxkey.so" ./cmd/rawline-openfluxkey)
+(cd "$SOURCE/openfluxkey"; env -u GOARM -u CC GOOS= GOARCH= CGO_ENABLED=0 go get "$PION_DTLS"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags='-s -w -checklinkname=0' -o "$OUT/libopenfluxkey.so" ./cmd/rawline-openfluxkey)
 cp "$SOURCE/openfluxkey/LICENSE" "$OUT/OpenFluxKey-LICENSE"
 for binary in "$OUT/"*.so; do
   "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$binary" | grep -q 'Type:.*DYN'
