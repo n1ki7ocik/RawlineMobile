@@ -215,6 +215,7 @@ class BackupFragment : Fragment(R.layout.layout_backup) {
             profiles = b.backupProfiles.isChecked,
             routes = b.backupRoutes.isChecked,
             settings = b.backupSettings.isChecked,
+            ipLists = b.backupIpLists.isChecked,
         )
         if (!selection.any()) {
             snackbar(R.string.backup_select_part).show()
@@ -268,7 +269,8 @@ class BackupFragment : Fragment(R.layout.layout_backup) {
             try {
                 file.outputStream().use { BackupExport.write(selection, it) }
                 val parts = RwlBackup.Parts(
-                    profiles = selection.profiles, routes = selection.routes, settings = selection.settings
+                    profiles = selection.profiles, routes = selection.routes, settings = selection.settings,
+                    ipLists = selection.ipLists,
                 )
                 dav.upload(file, parts)
             } finally {
@@ -288,6 +290,7 @@ class BackupFragment : Fragment(R.layout.layout_backup) {
         R.string.backup_part_profiles.takeIf { selection.profiles },
         R.string.backup_part_routes.takeIf { selection.routes },
         R.string.backup_part_settings.takeIf { selection.settings },
+        R.string.webdav_part_ip_lists.takeIf { selection.ipLists },
     ).joinToString(", ") { getString(it) }
 
     // ------------------------------------------------------------------------------------------------ restore
@@ -457,6 +460,7 @@ class BackupFragment : Fragment(R.layout.layout_backup) {
             view.restoreProfiles to available.profiles,
             view.restoreRoutes to available.routes,
             view.restoreSettings to available.settings,
+            view.restoreIpLists to available.ipLists,
         )) {
             box.isEnabled = on
             box.isChecked = on
@@ -481,6 +485,7 @@ class BackupFragment : Fragment(R.layout.layout_backup) {
                 profiles = available.profiles && view.restoreProfiles.isChecked,
                 routes = available.routes && view.restoreRoutes.isChecked,
                 settings = available.settings && view.restoreSettings.isChecked,
+                ipLists = available.ipLists && view.restoreIpLists.isChecked,
             )
             if (!choice.any()) {
                 Toast.makeText(requireContext(), R.string.backup_restore_select_part, Toast.LENGTH_SHORT).show()

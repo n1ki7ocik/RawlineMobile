@@ -12,6 +12,9 @@ import app.rawline.mobile.database.SettingsRegistry
 import app.rawline.mobile.database.backup.DesktopSchema.ENTITY_IDS
 import app.rawline.mobile.database.backup.DesktopSchema.GROUPS
 import app.rawline.mobile.database.backup.DesktopSchema.GROUPS_ORDER
+import app.rawline.mobile.database.backup.DesktopSchema.IP_LISTS
+import app.rawline.mobile.database.backup.DesktopSchema.IP_LIST_ENTRIES
+import app.rawline.mobile.database.backup.DesktopSchema.IP_SCANS
 import app.rawline.mobile.database.backup.DesktopSchema.MARKERS
 import app.rawline.mobile.database.backup.DesktopSchema.PROFILES
 import app.rawline.mobile.database.backup.DesktopSchema.ROUTE_PROFILES
@@ -24,6 +27,9 @@ import app.rawline.mobile.outbound.json.JsonArray
 import app.rawline.mobile.outbound.json.JsonInput
 import app.rawline.mobile.outbound.json.JsonValues
 import app.rawline.mobile.route.RouteProfile
+import app.rawline.mobile.scan.EndpointSources
+import app.rawline.mobile.scan.IpListUpdater
+import app.rawline.mobile.scan.ScannerStartup
 import java.io.File
 import java.io.InputStream
 
@@ -36,8 +42,8 @@ import java.io.InputStream
 object BackupRestore {
 
     /** The parts to restore. */
-    data class Choice(val profiles: Boolean, val routes: Boolean, val settings: Boolean) {
-        fun any(): Boolean = profiles || routes || settings
+    data class Choice(val profiles: Boolean, val routes: Boolean, val settings: Boolean, val ipLists: Boolean = false) {
+        fun any(): Boolean = profiles || routes || settings || ipLists
     }
 
     class RestoreException(message: String) : Exception(message)
@@ -64,6 +70,7 @@ object BackupRestore {
         profiles = contents.parts.profiles,
         routes = contents.parts.routes,
         settings = contents.parts.settings,
+        ipLists = contents.parts.ipLists,
     )
 
     /** Restores [choice] from [backup] and discards it; returns the warnings to show. */
@@ -75,6 +82,11 @@ object BackupRestore {
                 commit(staged, choice, backup.contents.isAndroid, warnings)
                 if (choice.profiles || choice.settings) SubscriptionScheduler.schedule()
                 if (choice.settings) RemoteRouteUpdater.schedule()
+                if (choice.ipLists) {
+                    ScannerStartup.ensureDefaults()
+                    IpListUpdater.schedule()
+                    EndpointSources.invalidateDisplayCache()
+                }
             }
             return warnings
         } finally {
@@ -94,6 +106,11 @@ object BackupRestore {
 
         /** Null when the backup has no markers table (the desktop then clears its markers). */
         var markers: SqlTable? = null
+
+        /** Each null when the backup lacks the table, which then stays as it is (copyTable). */
+        var ipLists: SqlTable? = null
+        var ipListEntries: SqlTable? = null
+        var ipScans: SqlTable? = null
         val counters = HashMap<String, Long>()
     }
 
@@ -114,9 +131,13 @@ object BackupRestore {
             if (choice.profiles) stageProfiles(bak, main, staged, warnings)
             if (choice.routes) stageRoutes(bak, main, staged, warnings)
             if (choice.settings) stageSettings(bak, main, staged, warnings)
-            if ((choice.profiles || choice.routes) && bak.hasTable(ENTITY_IDS)) {
+            if (choice.ipLists) stageIpLists(bak, main, staged, warnings)
+            if (bak.hasTable(ENTITY_IDS)) {
                 val columns = bak.tableColumns(ENTITY_IDS).mapTo(HashSet()) { it.name }
-                for ((table, column) in COUNTERS) {
+                // Database.cpp restoreSelective: the three entity counters with either part, the IP ones with theirs.
+                val counters = (if (choice.profiles || choice.routes) COUNTERS else emptyList()) +
+                    (if (choice.ipLists) IP_COUNTERS else emptyList())
+                for ((table, column) in counters) {
                     if (column !in columns) continue
                     bak.longQuery("SELECT MAX(`$column`) FROM `$ENTITY_IDS`")?.let { staged.counters[table] = it }
                 }
@@ -283,6 +304,34 @@ object BackupRestore {
         }
     }
 
+    /**
+     * kIpListTables, ids kept, each only when the backup has it. Entries of a list the backup lacks would break
+     * Android's foreign key, so they are skipped.
+     */
+    private fun stageIpLists(bak: SQLiteDatabase, main: SupportSQLiteDatabase, staged: Staged, warnings: MutableList<String>) {
+        if (bak.hasTable(IP_SCANS)) staged.ipScans = stageTable(bak, main, IP_SCANS, "`id`", warnings)
+        if (!bak.hasTable(IP_LISTS)) return
+        val lists = stageTable(bak, main, IP_LISTS, "`id`", warnings)
+        val entries = if (bak.hasTable(IP_LIST_ENTRIES)) {
+            stageTable(bak, main, IP_LIST_ENTRIES, "`ip_list_id`, `generation`, `entry_order`", warnings)
+        } else null
+        staged.ipLists = lists
+        // Without the table the lists come empty: the phone's own entries belong to the lists being replaced.
+        staged.ipListEntries = entries ?: SqlTable(listOf("ip_list_id"))
+        if (entries == null) return
+        val listId = lists.index("id")
+        val ids = lists.rows.mapTo(HashSet()) { it[listId] }
+        val owner = entries.index("ip_list_id")
+        val before = entries.rows.size
+        // The unique target index: a list never holds one address and port twice.
+        val target = listOf("generation", "cidr", "port").map(entries::index)
+        val seen = HashSet<List<Any?>>()
+        entries.rows.removeAll { row -> row[owner] !in ids || !seen.add(listOf(row[owner]) + target.map { row[it] }) }
+        if (entries.rows.size < before) {
+            warnings.add(app.getString(R.string.backup_warn_rows_skipped, before - entries.rows.size, IP_LIST_ENTRIES))
+        }
+    }
+
     private fun stageRoutes(bak: SQLiteDatabase, main: SupportSQLiteDatabase, staged: Staged, warnings: MutableList<String>) {
         require(bak, ROUTE_PROFILES)
         val profiles = stageTable(bak, main, ROUTE_PROFILES, "`id`", warnings)
@@ -391,10 +440,13 @@ object BackupRestore {
                 db.execSQL("UPDATE `$GROUPS` SET `route_id` = -1")
                 db.execSQL("UPDATE `$ROUTE_PROFILES` SET `source_gid` = -1")
             }
-            if (choice.profiles || choice.routes) {
-                // Database.cpp:364-377 raises all three counters whichever of the two parts was restored.
-                for ((table, value) in staged.counters) raiseSequence(db, table, value)
+            if (choice.ipLists) {
+                val tables = listOf(IP_LISTS to staged.ipLists, IP_LIST_ENTRIES to staged.ipListEntries, IP_SCANS to staged.ipScans)
+                for ((table, data) in tables.asReversed()) if (data != null) db.execSQL("DELETE FROM `$table`")
+                for ((table, data) in tables) if (data != null) insertRows(db, table, data)
             }
+            // Staged only for the parts restored (Database.cpp:364-377).
+            for ((table, value) in staged.counters) raiseSequence(db, table, value)
             if (choice.settings) applySettings(db, staged, fromAndroid)
             if (choice.profiles) writeSetting(db, Key.MOBILE_PINNED_PROFILES, staged.pinnedProfiles.ifEmpty { null })
             // Configs.cpp:32-44 initDB: an empty table gets its Default row, with a fresh id.
@@ -536,4 +588,6 @@ object BackupRestore {
         GROUPS to "group_last_id",
         ROUTE_PROFILES to "route_profile_last_id",
     )
+
+    private val IP_COUNTERS = listOf(IP_LISTS to "ip_list_last_id", IP_SCANS to "ip_scan_last_id")
 }

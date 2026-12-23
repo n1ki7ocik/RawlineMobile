@@ -88,7 +88,7 @@ class RwlBackupTest {
     @Test
     fun roundTripKeepsEntriesInQMapOrder() {
         val db = temp.newFile("snapshot.db").apply { writeBytes(sqliteHeader + ByteArray(70_000) { it.toByte() }) }
-        val parts = RwlBackup.Parts(profiles = true, settings = true)
+        val parts = RwlBackup.Parts(profiles = true, settings = true, ipLists = true)
         val meta = RwlBackup.androidMeta(parts, "1.0", "device", "Phone")
         // UTF-16 order puts the surrogate pair (0xD83D) before U+FFFD, code point order would not.
         val keys = listOf("icons/�.png", "icons/😀.png", "about.txt")
@@ -104,7 +104,7 @@ class RwlBackupTest {
         assertEquals(meta.toCompact(), contents.meta.toCompact())
         assertTrue(contents.isAndroid)
         assertEquals(setOf(RwlBackup.DATABASE) + keys, contents.keys)
-        assertEquals(RwlBackup.Parts(profiles = true, settings = true), contents.parts)
+        assertEquals(RwlBackup.Parts(profiles = true, settings = true, ipLists = true), contents.parts)
 
         val written = out.toByteArray()
         val order = listOf("about.txt", RwlBackup.DATABASE, "icons/😀.png", "icons/�.png")
