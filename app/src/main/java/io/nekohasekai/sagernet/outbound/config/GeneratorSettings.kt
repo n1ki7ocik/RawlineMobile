@@ -124,6 +124,8 @@ data class GeneratorSettings(
     val enableDnsRouting: Boolean = true,
     /** enable_tun_routing (SettingsRepo.h:222): the route profile's direct ip_cidr values bypass the tun. */
     val enableTunRouting: Boolean = false,
+    /** kill_switch: keeps the direct ip_cidr values in the tun even with [enableTunRouting]. */
+    val killSwitch: Boolean = false,
     val blockUnownedTun: Boolean = true,
     val blockUnownedTunStrict: Boolean = false,
     /** block_quic (SettingsRepo.h): QUIC (UDP 443) headed for a proxy is refused so browsers fall back to TCP. */

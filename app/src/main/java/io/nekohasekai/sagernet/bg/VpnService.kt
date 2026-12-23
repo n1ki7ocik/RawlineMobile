@@ -50,6 +50,15 @@ class VpnService : BaseVpnService(),
         conn.also { conn = null }
     }
 
+    /** The kill switch's tunnel while it stands in for the core's ([KillSwitch]). */
+    @Volatile
+    private var blockConn: ParcelFileDescriptor? = null
+    private val blockLock = Any()
+
+    /** Another VPN took over or the user disconnected this one: the kill switch must not take the VPN back. */
+    @Volatile
+    private var revoked = false
+
     private var metered = false
 
     override var upstreamInterfaceName: String? = null
@@ -60,12 +69,68 @@ class VpnService : BaseVpnService(),
         DataStore.vpnService = this
     }
 
+    override val trafficBlocked: Boolean get() = blockConn != null
+
+    override fun keepsBlock(): Boolean = !revoked && KillSwitch.enabled
+
+    override fun killSwitchBeforeStart() {
+        // The old core's tunnel, kept for a restart, holds the traffic just as well.
+        if (synchronized(tunnelLock) { pendingTun == null }) blockTraffic()
+    }
+
+    override fun killSwitchOff() {
+        super.killSwitchOff()
+        endBlock()
+    }
+
+    /** Puts the kill switch's tunnel up in place of any other; false when it is off or Android refuses it. */
+    private fun blockTraffic(): Boolean {
+        if (!keepsBlock()) return false
+        synchronized(blockLock) {
+            if (blockConn != null) return true
+            val pfd = try {
+                KillSwitch.establish(this)
+            } catch (e: Exception) {
+                Logs.w("kill switch: cannot block", e)
+                null
+            }
+            if (pfd == null) return false
+            blockConn = pfd
+        }
+        KillSwitch.holder = this
+        Logs.i("kill switch: traffic blocked")
+        return true
+    }
+
+    /** Takes the kill switch's tunnel down; a tunnel that replaced it stays. */
+    private fun releaseBlock() {
+        val pfd = synchronized(blockLock) { blockConn.also { blockConn = null } } ?: return
+        if (KillSwitch.holder === this) KillSwitch.holder = null
+        runCatching { pfd.close() }
+        Logs.i("kill switch: block released")
+    }
+
+    /** Ends the kill switch's hold; when stopped behind it, the notification and the service go too. Main thread. */
+    fun endBlock() {
+        releaseBlock()
+        if (data.state != BaseService.State.Stopped) return
+        data.notification?.destroy()
+        data.notification = null
+        if (data.closeReceiverRegistered) {
+            runCatching { unregisterReceiver(data.receiver) }
+            data.closeReceiverRegistered = false
+        }
+        stopSelf()
+    }
+
     override suspend fun startProcesses() {
         synchronized(tunnelLock) { acceptingTun = true }
         DataStore.vpnService = this
         try {
             super.startProcesses()
         } finally {
+            // Only the core's own tunnel lifts the kill switch.
+            if (synchronized(tunnelLock) { conn == null }) blockTraffic()
             // A custom config without a TUN or a failed start must not leave the old VPN active.
             releasePendingTun()
         }
@@ -73,6 +138,8 @@ class VpnService : BaseVpnService(),
 
     @Suppress("EXPERIMENTAL_API_USAGE")
     override suspend fun killProcesses(keepTun: Boolean): Throwable? {
+        // Up before the core's tunnel goes down, so nothing leaves in between.
+        if (!keepTun && !blockTraffic()) releaseBlock()
         releasePendingTun()
         val currentConnection = synchronized(tunnelLock) {
             val current = detachTun()
@@ -127,7 +194,10 @@ class VpnService : BaseVpnService(),
         // The system starts an always-on VPN whatever the service mode says; the rest of the app follows the mode.
         if (DataStore.serviceMode != Key.MODE_VPN && isAlwaysOnVpn()) DataStore.serviceMode = Key.MODE_VPN
         val vpnMode = DataStore.serviceMode == Key.MODE_VPN
-        if (vpnMode && prepare(this) == null) return super<BaseService.Interface>.onStartCommand(intent, flags, startId)
+        if (vpnMode && prepare(this) == null) {
+            revoked = false
+            return super<BaseService.Interface>.onStartCommand(intent, flags, startId)
+        }
         // Started as a foreground service: stopping before startForeground would crash the process.
         if (data.notification == null) data.notification = createNotification("")
         if (vpnMode) {
@@ -216,6 +286,8 @@ class VpnService : BaseVpnService(),
             val connection = builder.establish() ?: throw NullConnectionException()
             val old = conn
             conn = connection
+            // The core's tunnel has replaced the kill switch's: nothing went out in between.
+            releaseBlock()
             releasePendingTun()
             runCatching { old?.close() }.onFailure { Logs.w("Closing replaced TUN failed: $it") }
             connection.fd
@@ -232,9 +304,18 @@ class VpnService : BaseVpnService(),
         }
     }
 
-    override fun onRevoke() = stopRunner()
+    override fun onRevoke() {
+        revoked = true
+        if (data.state == BaseService.State.Stopped) {
+            endBlock()
+        } else {
+            releaseBlock()
+            stopRunner()
+        }
+    }
 
     override fun onDestroy() {
+        releaseBlock()
         releasePendingTun()
         runCatching { detachTun()?.close() }.onFailure { Logs.w("Closing TUN on destroy failed: $it") }
         if (DataStore.vpnService === this) DataStore.vpnService = null

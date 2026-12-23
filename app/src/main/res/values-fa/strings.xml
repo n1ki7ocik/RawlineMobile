@@ -2816,4 +2816,8 @@
     <string name="compound_test_step">آزمایش ترکیبی · %1$s</string>
     <string name="compound_test_url_passed">آزمایش ترکیبی: %1$d از %2$d پروفایل آزمایش URL را گذراندند.</string>
     <string name="service_check_services_unknown">فهرست سرویس‌ها بارگیری نشد</string>
+    <string name="kill_switch">Kill switch</string>
+    <string name="kill_switch_blocking">Kill switch در حال مسدود کردن ترافیک است</string>
+    <string name="kill_switch_disable">غیرفعال کردن Kill switch</string>
+    <string name="kill_switch_summary">در حالت VPN، همه ترافیک خارج از Rawline را مسدود می‌کند، حتی وقتی هیچ پروفایلی روشن نیست</string>
 </resources>

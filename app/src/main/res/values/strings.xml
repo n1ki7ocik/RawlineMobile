@@ -3049,4 +3049,8 @@
     <string name="compound_test_step">Compound test · %1$s</string>
     <string name="compound_test_url_passed">Compound test: %1$d of %2$d profiles passed the URL test.</string>
     <string name="service_check_services_unknown">The list of services could not be loaded</string>
+    <string name="kill_switch">Kill switch</string>
+    <string name="kill_switch_blocking">Kill switch is blocking traffic</string>
+    <string name="kill_switch_disable">Disable kill switch</string>
+    <string name="kill_switch_summary">In VPN mode, block all traffic outside Rawline, even with no profile on</string>
 </resources>

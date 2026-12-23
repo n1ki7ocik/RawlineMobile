@@ -101,5 +101,7 @@ object Action {
 
     /** The auto-selector [EXTRA_PROFILE_ID] goes back to automatic in the running core. */
     const val AUTO_SELECTOR_AUTOMATIC = "app.rawline.mobile.AUTO_SELECTOR_AUTOMATIC"
+    /** The kill switch goes off, from its notification or the settings: a VPN stopped behind it lets go. */
+    const val KILL_SWITCH_OFF = "app.rawline.mobile.KILL_SWITCH_OFF"
     const val EXTRA_PROFILE_ID = "profileId"
 }

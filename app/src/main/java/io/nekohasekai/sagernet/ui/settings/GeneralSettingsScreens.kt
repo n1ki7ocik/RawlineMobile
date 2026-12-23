@@ -21,6 +21,7 @@ import app.rawline.mobile.SagerNet
 import app.rawline.mobile.bg.ServiceNotification
 import app.rawline.mobile.database.DataStore
 import app.rawline.mobile.database.SettingsRegistry
+import app.rawline.mobile.ktx.needReload
 import app.rawline.mobile.ktx.remove
 import app.rawline.mobile.ui.MainActivity
 import app.rawline.mobile.ui.MobileAlertDialogBuilder
@@ -58,6 +59,12 @@ class GeneralSettingsFragment : SettingsScreenFragment(R.xml.settings_general) {
             true
         }
         reloadOn(Key.METERED_NETWORK)
+        pref<SwitchPreference>(SettingsRegistry.KILL_SWITCH.key).setOnPreferenceChangeListener { _, newValue ->
+            if (newValue == false) SagerNet.killSwitchOff()
+            // It keeps the direct IPs of enable_tun_routing in the tun.
+            if (DataStore.enableTunRouting) needReload()
+            true
+        }
         reloadOn("allowAppsBypassVpn")
 
         alwaysOn = pref(KEY_ALWAYS_ON_VPN)

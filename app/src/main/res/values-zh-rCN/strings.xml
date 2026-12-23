@@ -2741,4 +2741,8 @@
     <string name="compound_test_step">组合测试 · %1$s</string>
     <string name="compound_test_url_passed">组合测试：%2$d 个配置中有 %1$d 个通过了 URL 测试。</string>
     <string name="service_check_services_unknown">无法加载服务列表</string>
+    <string name="kill_switch">急停开关</string>
+    <string name="kill_switch_blocking">急停开关正在拦截流量</string>
+    <string name="kill_switch_disable">禁用急停开关</string>
+    <string name="kill_switch_summary">在 VPN 模式下阻止 Rawline 之外的所有流量，即使没有运行任何配置</string>
 </resources>

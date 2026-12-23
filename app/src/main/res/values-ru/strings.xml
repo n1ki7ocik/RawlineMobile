@@ -2950,4 +2950,8 @@
     <string name="compound_test_step">Комплексный тест · %1$s</string>
     <string name="compound_test_url_passed">Комплексный тест: URL-тест прошли %1$d из %2$d профилей.</string>
     <string name="service_check_services_unknown">Не удалось загрузить список сервисов</string>
+    <string name="kill_switch">Kill switch</string>
+    <string name="kill_switch_blocking">Kill switch блокирует трафик</string>
+    <string name="kill_switch_disable">Отключить kill switch</string>
+    <string name="kill_switch_summary">В режиме VPN блокировать весь трафик в обход Rawline, даже если ни один профиль не запущен</string>
 </resources>
