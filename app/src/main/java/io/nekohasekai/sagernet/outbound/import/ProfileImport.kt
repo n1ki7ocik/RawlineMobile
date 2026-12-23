@@ -689,7 +689,10 @@ object ProfileImport {
                 if(type.isNotEmpty() && OutboundFactory.canonicalType(type) in OutboundFactory.ALL_TYPES) {
                     val outbound=OutboundFactory.newByType(type)
                     if(!outbound.invalid && outbound.parseFromJson(doc)) {
+                        if(outbound is app.rawline.mobile.outbound.types.Http) outbound.assumeInsecureUnlessStated(doc)
                         val exported=outbound.exportToJson()
+                        // Ours, not the document's: it must not make the profile look different from its source.
+                        if(outbound is app.rawline.mobile.outbound.types.Http && outbound.insecureAssumed) exported.obj("tls").remove("insecure")
                         // The core names some of our fields and types its own way; Rawline for iOS shares that form.
                         if(doc.all { (key,value) ->
                                 val own=if(key=="workers") "worker_count" else key

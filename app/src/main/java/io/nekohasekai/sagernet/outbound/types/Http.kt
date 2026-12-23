@@ -75,6 +75,11 @@ class Http : Outbound("http") {
         insecureAssumed = true
     }
 
+    /** For an import, never for a stored profile: a profile saved without the value has the check on. */
+    fun assumeInsecureUnlessStated(source: JsonObject) {
+        if (storesInsecure() && !source.obj("tls").contains("insecure")) assumeInsecure()
+    }
+
     /** http::ParseFromLink (http.cpp). */
     override fun parseFromLink(link: String): Boolean {
         val url = LinkParser.parse(link)
@@ -150,8 +155,7 @@ class Http : Outbound("http") {
         if (obj.contains("disable_version_fallback")) disable_version_fallback = obj.bool("disable_version_fallback")
         if (obj.contains("tls")) {
             tls.parseFromJson(obj.obj("tls"))
-            // Only an import: a profile saved without the value has the check on.
-            if (ParseDiag.active() && storesInsecure() && !obj.obj("tls").contains("insecure")) assumeInsecure()
+            if (ParseDiag.active()) assumeInsecureUnlessStated(obj)
         }
         return true
     }
