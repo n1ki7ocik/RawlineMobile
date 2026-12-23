@@ -83,7 +83,7 @@ open class InboundSettingsFragment(@androidx.annotation.XmlRes preferences: Int 
 
         allowLan.isChecked = DataStore.allowLanAccess
         // This legacy switch binds the proxy-only listener; VPN sharing has its own explicit switch.
-        allowLan.isVisible = DataStore.serviceMode != Key.MODE_VPN && findPreference<Preference>(SettingsRegistry.LAN_SHARING_ENABLED.key)==null
+        allowLan.isVisible = !DataStore.captureMode && findPreference<Preference>(SettingsRegistry.LAN_SHARING_ENABLED.key)==null
         allowLan.setOnPreferenceChangeListener { _, newValue ->
             DataStore.inboundAddress = if (newValue as Boolean) SettingsRegistry.LAN_ADDRESS else SettingsRegistry.LOOPBACK_ADDRESS
             needReload()
@@ -105,7 +105,7 @@ open class InboundSettingsFragment(@androidx.annotation.XmlRes preferences: Int 
 
         fun updateMixedState(disabled: Boolean) {
             mixedDisabled = disabled
-            val sharing = DataStore.lanSharingEnabled && DataStore.serviceMode == Key.MODE_VPN
+            val sharing = DataStore.lanSharingEnabled && DataStore.captureMode
             if (sharing && !auth.isChecked) auth.isChecked = true
             for (p in listOf(port, httpPort, randomPort, allowLan, auth, user, pass)) p.isEnabled = !disabled
             randomPort.isEnabled = !disabled && !sharing

@@ -88,7 +88,7 @@ class MainActivity : ThemedActivity(),
     private fun finishModeSwitch(state: BaseService.State) {
         if (!modeSwitchForeground) return
         val mode = modeSwitch.takeAfterStop(state) ?: return
-        DataStore.serviceMode = mode
+        app.rawline.mobile.ui.settings.ServiceModes.store(this, mode)
         app.rawline.mobile.ui.test.TestSessionClient.stop()
         startFromUi()
     }

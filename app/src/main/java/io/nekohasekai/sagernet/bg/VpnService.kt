@@ -7,16 +7,22 @@ import android.net.IpPrefix
 import android.net.ProxyInfo
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.Process
 import app.rawline.mobile.*
+import app.rawline.mobile.bg.root.RootClient
+import app.rawline.mobile.bg.root.RootServiceSupport
 import app.rawline.mobile.database.DataStore
 import app.rawline.mobile.ktx.*
 import app.rawline.mobile.ui.VpnRequestActivity
+import app.rawline.mobile.utils.PackageCache
 import app.rawline.mobile.utils.PlatformNotifications
 import app.rawline.core.mobile.Mobile
 import app.rawline.core.mobile.RoutePrefix
 import app.rawline.core.mobile.RoutePrefixIterator
 import app.rawline.core.mobile.StringIterator
 import app.rawline.core.mobile.TunOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.InetAddress
 import android.net.VpnService as BaseVpnService
 
@@ -61,12 +67,23 @@ class VpnService : BaseVpnService(),
 
     private var metered = false
 
+    /** VPN + root: this start's tun runs sing-tun's auto-redirect through the root helper. */
+    private var rootRedirect = false
+    private val rootSupport = RootServiceSupport(this)
+
     override var upstreamInterfaceName: String? = null
 
     /** Set before the core is configured: Xray dials as soon as it starts, and its sockets need protect() already. */
     override suspend fun preInit() {
+        rootRedirect = DataStore.rootVpnRedirect
+        if (rootRedirect) Logs.i("root: ${rootSupport.requireRoot()}")
         super.preInit()
         DataStore.vpnService = this
+    }
+
+    override suspend fun lateInit() {
+        super.lateInit()
+        if (rootRedirect) rootSupport.lockPorts(listOf(Process.myUid() / PackageCache.PER_USER_RANGE))
     }
 
     override val trafficBlocked: Boolean get() = blockConn != null
@@ -167,6 +184,7 @@ class VpnService : BaseVpnService(),
                 cleanupError?.addSuppressed(error)
             }
         }
+        withContext(Dispatchers.IO) { rootSupport.unlockPorts() }
         Logs.i(
             "VpnLifecycleTrace stage=kill done hasCleanupError=${cleanupError != null}"
         )
@@ -192,7 +210,18 @@ class VpnService : BaseVpnService(),
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // The system starts an always-on VPN whatever the service mode says; the rest of the app follows the mode.
-        if (DataStore.serviceMode != Key.MODE_VPN && isAlwaysOnVpn()) DataStore.serviceMode = Key.MODE_VPN
+        if (DataStore.serviceMode != Key.MODE_VPN && isAlwaysOnVpn()) {
+            val fromRoot = DataStore.rootMode
+            DataStore.serviceMode = Key.MODE_VPN
+            // Rules a Root mode stop kept behind the kill switch would hold the apps this VPN is to carry.
+            if (fromRoot && RootClient.notDenied) runOnDefaultDispatcher {
+                try {
+                    RootClient.cleanup()
+                } catch (e: Exception) {
+                    Logs.w("root cleanup: ${e.readableMessage}")
+                }
+            }
+        }
         val vpnMode = DataStore.serviceMode == Key.MODE_VPN
         if (vpnMode && prepare(this) == null) {
             revoked = false

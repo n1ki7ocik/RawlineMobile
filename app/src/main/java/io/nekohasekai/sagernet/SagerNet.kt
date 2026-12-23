@@ -21,6 +21,7 @@ import app.rawline.mobile.appwidget.Widgets
 import app.rawline.mobile.bg.CoreRuntime
 import app.rawline.mobile.bg.SagerConnection
 import app.rawline.mobile.bg.autoselector.AutoSelectorRuntime
+import app.rawline.mobile.bg.root.RootExtras
 import app.rawline.mobile.database.DataStore
 import app.rawline.mobile.database.SettingsMapper
 import app.rawline.mobile.group.RemoteRouteUpdater
@@ -88,6 +89,8 @@ class SagerNet : Application(),
         }
 
         if (isMainProcess) {
+            // Before MainActivity binds the mode's service: a disabled VpnService outlives a restore or a data clear.
+            RootExtras.syncVpnServiceComponent(this)
             DataStore.migrateTunProtectionModes()
             DataStore.migrateQuicBlock()
             if (!DataStore.configurationStore.getBoolean("mobile_gray_300_color_migrated", false)) {
@@ -246,9 +249,10 @@ class SagerNet : Application(),
             }
         }
 
-        fun startService() = ContextCompat.startForegroundService(
-            application, Intent(application, SagerConnection.serviceClass)
-        )
+        fun startService() {
+            RootExtras.syncVpnServiceComponent(application)
+            ContextCompat.startForegroundService(application, Intent(application, SagerConnection.serviceClass))
+        }
 
         fun reloadService() =
             application.sendBroadcast(Intent(Action.RELOAD).setPackage(application.packageName))

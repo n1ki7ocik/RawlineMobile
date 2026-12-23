@@ -71,7 +71,7 @@ abstract class BoxInstance(
             do { DataStore.inboundHttpPort = mkPort() } while(DataStore.inboundHttpPort == DataStore.inboundSocksPort)
         }
         // TUN mode's loopback proxy only carries the app's own requests: another app holding a port must not fail the start.
-        if (DataStore.serviceMode == app.rawline.mobile.Key.MODE_VPN && !DataStore.lanSharingEnabled) {
+        if (DataStore.captureMode && !DataStore.lanSharingEnabled) {
             if (!isLoopbackPortFree(DataStore.inboundSocksPort)) DataStore.inboundSocksPort = mkPort()
             while (DataStore.inboundHttpPort == DataStore.inboundSocksPort || !isLoopbackPortFree(DataStore.inboundHttpPort)) DataStore.inboundHttpPort = mkPort()
         }
@@ -87,8 +87,8 @@ abstract class BoxInstance(
         val route = RouteManager.routeFor(profile.groupId)
         routeId = if (isCustomFullConfig()) 0L else route.id
         config = CoreConfigs.buildMain(profile, deferRuleSets, ports, route)
-        if(DataStore.serviceMode==app.rawline.mobile.Key.MODE_VPN) {
-            app.rawline.mobile.bg.carrier.VpnListenerPolicy.check(config.coreConfig, DataStore.lanSharingEnabled)
+        if(DataStore.captureMode) {
+            app.rawline.mobile.bg.carrier.VpnListenerPolicy.check(config.coreConfig, DataStore.lanSharingEnabled, config.rootTproxy != null)
         }
         // Every app on the phone shares loopback: an Xray listener without a strong password never starts, in any mode.
         app.rawline.mobile.bg.carrier.VpnListenerPolicy.checkXray(config.xrayConfig.orEmpty())

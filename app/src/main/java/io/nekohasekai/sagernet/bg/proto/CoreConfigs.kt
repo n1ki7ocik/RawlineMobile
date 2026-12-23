@@ -130,8 +130,8 @@ object CoreConfigs {
             bundledRuleSets = if (ports != null) app.rawline.mobile.bg.BundledRuleSets.install() else emptySet(),
         )
         settings = when (diagnosticInbound) {
-            "tun-in" -> settings.copy(vpnMode = true)
-            "mixed-in", "http-in" -> settings.copy(vpnMode = false, mixedInboundEnabled = true)
+            "tun-in" -> settings.copy(vpnMode = true, rootMode = false)
+            "mixed-in", "http-in" -> settings.copy(vpnMode = false, rootMode = false, mixedInboundEnabled = true)
             else -> settings
         }
         // The subscription's own apps (per-app-proxy) replace the user's app mode while its server runs.

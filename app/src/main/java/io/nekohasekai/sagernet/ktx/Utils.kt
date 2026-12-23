@@ -29,6 +29,7 @@ import app.rawline.mobile.SagerNet
 import app.rawline.mobile.aidl.ISagerNetService
 import app.rawline.mobile.bg.BaseService
 import app.rawline.mobile.bg.SagerConnection
+import app.rawline.mobile.bg.root.RootExtras
 import app.rawline.mobile.database.DataStore
 import app.rawline.mobile.ui.MainActivity
 import app.rawline.mobile.ui.MessageStore
@@ -186,6 +187,8 @@ fun triggerFullRestart(ctx: Context) {
         SagerNet.stopService()
         delay(500)
         SagerConnection.restartingApp = true
+        // A restore may have left Root mode while the VpnService was hidden: the bind below needs it.
+        RootExtras.syncVpnServiceComponent(ctx)
         val connection = SagerConnection(SagerConnection.CONNECTION_ID_RESTART_BG)
         connection.connect(ctx, RestartCallback {
             ProcessPhoenix.triggerRebirth(ctx, Intent(ctx, MainActivity::class.java))

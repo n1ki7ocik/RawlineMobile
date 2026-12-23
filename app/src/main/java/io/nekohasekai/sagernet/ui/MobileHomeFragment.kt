@@ -89,14 +89,15 @@ class MobileHomeFragment : ToolbarFragment() {
     private fun homeSwitchesOn()=DataStore.configurationStore.getString("qmobileHomeControl")=="switches"
     /** A switch starts or stops its own mode; turning on the other one moves the running connection over. */
     private fun pickMode(mode: String) {
+        val target=app.rawline.mobile.ui.settings.ServiceModes.ofSwitch(mode)
         val state=DataStore.serviceState
         if(powerCovered() || state==app.rawline.mobile.bg.BaseService.State.Stopping) return
         if(state.canStop) {
-            host().modeSwitch.request(DataStore.serviceMode, mode)
+            host().modeSwitch.request(DataStore.serviceMode, target)
             SagerNet.stopService()
         } else {
             host().modeSwitch.cancel()
-            DataStore.serviceMode=mode
+            app.rawline.mobile.ui.settings.ServiceModes.store(requireContext(),target)
             host().toggleService()
         }
     }
@@ -1624,7 +1625,8 @@ class MobileHomeFragment : ToolbarFragment() {
         val stopping = state == app.rawline.mobile.bg.BaseService.State.Stopping
         modeSwitches.forEach { (mode,switch) ->
             // Stopping still owns the old interface. Only Stopped confirms teardown.
-            switch.isChecked = (state.canStop || stopping) && DataStore.serviceMode == mode
+            switch.isChecked = (state.canStop || stopping) &&
+                DataStore.serviceMode == app.rawline.mobile.ui.settings.ServiceModes.ofSwitch(mode)
             switch.isEnabled = !stopping
         }
         val test=TestSessionClient.state.value
@@ -2075,14 +2077,12 @@ class MobileHomeFragment : ToolbarFragment() {
     }
     private fun modeMenu(anchor: View) {
         val popup=androidx.appcompat.widget.PopupMenu(requireContext(),anchor)
-        listOf(Key.MODE_VPN to R.string.service_mode_vpn, Key.MODE_PROXY to R.string.service_mode_proxy).forEach { (mode,label) ->
+        app.rawline.mobile.ui.settings.ServiceModes.offered().forEach { (mode,label) ->
             popup.menu.add(label).apply {
                 isCheckable=true;isChecked=DataStore.serviceMode==mode
                 setOnMenuItemClickListener {
-                    if (DataStore.serviceMode != mode) {
-                        if (DataStore.serviceState.started) SagerNet.stopService()
-                        DataStore.serviceMode=mode
-                    }
+                    val context=requireContext()
+                    viewLifecycleOwner.lifecycleScope.launch { app.rawline.mobile.ui.settings.ServiceModes.change(context,mode) }
                     true
                 }
             }

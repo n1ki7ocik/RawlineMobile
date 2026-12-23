@@ -471,6 +471,19 @@
         </service>
 
         <service
+            android:name="app.rawline.mobile.bg.RootTunService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted"
+            android:process=":bg"
+            tools:ignore="ForegroundServicePermission" />
+
+        <!-- The root helper's calls for the other processes: only :bg binds the libsu root service. -->
+        <service
+            android:name="app.rawline.mobile.bg.root.RootBridgeService"
+            android:exported="false"
+            android:process=":bg" />
+
+        <service
             android:name="app.rawline.mobile.bg.CoreService"
             android:exported="false"
             android:foregroundServiceType="specialUse"

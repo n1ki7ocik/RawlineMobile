@@ -58,6 +58,7 @@ object SettingsMapper {
     /** The DNS fields come from [dns], the routing profile's own DNS (RouteDns::Current), when given. */
     fun generatorSettings(dns: RouteDns? = null): GeneratorSettings {
         val mixedEnabled = !DataStore.mixedInboundDisabled
+        val rootMode = DataStore.rootMode
         val clashApi = DataStore.coreBoxClashApi
         val routeDns = dns ?: RouteDnsSettings.global()
         return GeneratorSettings(
@@ -78,7 +79,11 @@ object SettingsMapper {
             mixedUsername = DataStore.listenerUser,
             mixedPassword = DataStore.listenerPass,
             customInboundJson = DataStore.customInbound,
-            vpnMode = DataStore.serviceMode == Key.MODE_VPN,
+            vpnMode = DataStore.captureMode,
+            rootMode = rootMode,
+            rootHideInterface = DataStore.rootHideInterface,
+            rootTproxy = DataStore.rootTproxy,
+            rootVpnRedirect = DataStore.rootVpnRedirect,
             tunMtu = DataStore.vpnMtu,
             tunStack = DataStore.vpnStack,
             // strict_route is fixed on Android (decision D7).
