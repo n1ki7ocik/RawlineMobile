@@ -195,6 +195,7 @@ object SettingsRegistry {
     @JvmField val ENABLE_TUN_ROUTING = bool("enable_tun_routing", false)
     /** Android: a blocking VPN in the gaps of VPN mode (bg/KillSwitch), not the desktop's firewall guard. */
     @JvmField val KILL_SWITCH = bool("kill_switch", false)
+    @JvmField val WARP_FINDER_NODE_FILTER = string("warp_finder_node_filter", "")
     @JvmField val BLOCK_UNOWNED_TUN = bool("block_unowned_tun", true)
     @JvmField val BLOCK_UNOWNED_TUN_STRICT = bool("block_unowned_tun_strict", false)
     @JvmField val BLOCK_QUIC = bool("block_quic", false)

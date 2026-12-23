@@ -2745,4 +2745,413 @@
     <string name="kill_switch_blocking">急停开关正在拦截流量</string>
     <string name="kill_switch_disable">禁用急停开关</string>
     <string name="kill_switch_summary">在 VPN 模式下阻止 Rawline 之外的所有流量，即使没有运行任何配置</string>
+    <string name="endpoint_blocker_gateway">使用网络网关的 SOCKS 配置没有可替换的固定服务器地址</string>
+    <string name="endpoint_blocker_missing">该配置已不存在</string>
+    <string name="endpoint_blocker_no_server">%1$s 类型的配置没有可替换的单一服务器地址</string>
+    <string name="endpoint_blocker_realm">使用 realm 的 Hysteria2 配置没有可替换的固定服务器地址</string>
+    <string name="endpoint_hint_connects">连接到 %1$s（%2$s）。</string>
+    <string name="endpoint_hint_own_used">%1$s，因此使用配置自身的地址。</string>
+    <string name="endpoint_ip_list">IP 列表</string>
+    <string name="endpoint_log_own_address">%1$s 连接其自身地址：%2$s</string>
+    <string name="endpoint_mode_list">IP 列表</string>
+    <string name="endpoint_mode_own">自身地址</string>
+    <string name="endpoint_origin_list">IP 列表 \"%1$s\"</string>
+    <string name="endpoint_problem_list_empty">IP 列表 \"%1$s\" 为空</string>
+    <string name="endpoint_server_address">服务器地址</string>
+    <string name="endpoint_source">来源</string>
+    <string name="iplist_add">添加</string>
+    <string name="iplist_add_defaults">添加默认列表</string>
+    <string name="iplist_add_entries">添加条目</string>
+    <string name="iplist_auto_update">自动更新</string>
+    <string name="iplist_auto_update_every">每 %1$s 自动更新</string>
+    <string name="iplist_copy_name">%1$s 副本</string>
+    <string name="iplist_could_not_fetch">无法获取该列表：\n%1$s</string>
+    <string name="iplist_default_name">IP 列表</string>
+    <string name="iplist_defaults_present">所有默认列表都已存在。</string>
+    <string name="iplist_delete">删除</string>
+    <string name="iplist_delete_question">删除 IP 列表 \"%1$s\"？</string>
+    <string name="iplist_delete_refreshing">\"%1$s\" 正在刷新。请在刷新完成后再删除。</string>
+    <string name="iplist_delete_scan_result">它保存着扫描 \"%1$s\" 的结果，该扫描下次运行时会创建新的结果列表。</string>
+    <string name="iplist_delete_scan_running">扫描 \"%1$s\" 正在运行，并将结果存入此列表。请先暂停它。</string>
+    <string name="iplist_delete_scan_targets">以下扫描将其用作目标：%1$s</string>
+    <string name="iplist_delete_title">删除 IP 列表</string>
+    <string name="iplist_duplicate">创建副本</string>
+    <string name="iplist_duplicate_failed">创建 IP 列表副本失败。</string>
+    <string name="iplist_duplicate_name">副本名称</string>
+    <string name="iplist_duplicate_title">创建 IP 列表副本</string>
+    <string name="iplist_edit_title">编辑 IP 列表</string>
+    <string name="iplist_empty">还没有 IP 列表。</string>
+    <string name="iplist_entries_hint">每行一个条目：1.2.3.4、1.2.3.0/24、1.2.3.4:443、[2606:4700::1]:443、1.2.3.0/24 443 或 1.2.3.1-1.2.3.9</string>
+    <string name="iplist_entries_title">条目</string>
+    <string name="iplist_entry_latency">%1$d 毫秒</string>
+    <string name="iplist_entry_loss">丢包 %1$d%%</string>
+    <string name="iplist_error_gone">IP 列表已不存在</string>
+    <string name="iplist_error_no_addresses">未找到地址</string>
+    <string name="iplist_error_no_source">该列表没有可获取的来源</string>
+    <string name="iplist_error_not_http">来源必须是 http(s) URL</string>
+    <string name="iplist_error_not_remote">只有来源为 URL 的列表才能更新</string>
+    <string name="iplist_error_not_saved">无法保存条目</string>
+    <string name="iplist_error_source_changed">更新期间来源已更改</string>
+    <string name="iplist_error_update_failed_reason">IP 列表更新失败：%1$s</string>
+    <string name="iplist_error_web_page">该地址返回的是网页，而不是 IP 列表</string>
+    <string name="iplist_every">更新间隔</string>
+    <string name="iplist_export">导出</string>
+    <string name="iplist_export_failed">无法写入：%1$s</string>
+    <string name="iplist_export_title">导出 IP 列表</string>
+    <string name="iplist_fetch_failed">获取失败：%1$s</string>
+    <string name="iplist_fetch_now">立即获取</string>
+    <string name="iplist_fetched_on_save">按「立即获取」或「保存」时获取条目。</string>
+    <string name="iplist_fetching">正在获取…</string>
+    <string name="iplist_for_example">例如：%1$s</string>
+    <string name="iplist_from_file">从文件</string>
+    <string name="iplist_from_text">从文本</string>
+    <string name="iplist_from_url">从 URL</string>
+    <string name="iplist_import">导入</string>
+    <string name="iplist_import_cannot_open">%1$s：无法打开</string>
+    <string name="iplist_import_no_addresses">%1$s：未找到地址</string>
+    <string name="iplist_import_not_stored">%1$s：无法保存</string>
+    <string name="iplist_import_nothing">无法导入任何内容：</string>
+    <string name="iplist_import_title">导入 IP 列表</string>
+    <string name="iplist_import_too_large">%1$s：大于 50 MB，已跳过</string>
+    <string name="iplist_importing">正在导入…</string>
+    <string name="iplist_interval_days">%1$d 天</string>
+    <string name="iplist_interval_hours">%1$d 小时</string>
+    <string name="iplist_interval_minutes">%1$d 分钟</string>
+    <string name="iplist_interval_range">必须在 %1$d 到 %2$d 分钟之间。</string>
+    <string name="iplist_last_update_failed">上次更新失败：%1$s</string>
+    <string name="iplist_last_update_failed_lower">上次更新失败：%1$s</string>
+    <string name="iplist_log_failed">更新 IP 列表 %1$s 失败：%2$s</string>
+    <string name="iplist_log_source_changed">其来源在更新期间已更改</string>
+    <string name="iplist_log_updating">正在更新 IP 列表 %1$s</string>
+    <string name="iplist_managed_by">由扫描 %1$s 管理</string>
+    <string name="iplist_managed_by_deleted">由一个已不存在的扫描管理。</string>
+    <string name="iplist_minutes">分钟</string>
+    <string name="iplist_missing">此列表已不存在。</string>
+    <string name="iplist_missing_list">缺失的列表</string>
+    <string name="iplist_name">名称</string>
+    <string name="iplist_never_updated">从未更新</string>
+    <string name="iplist_new">新建</string>
+    <string name="iplist_new_title">新建 IP 列表</string>
+    <string name="iplist_no_entries">还没有条目。</string>
+    <string name="iplist_none">无</string>
+    <string name="iplist_read_only_large">超过 %1$s 个条目的列表为只读。</string>
+    <string name="iplist_refresh_busy">此列表正在刷新。请在刷新完成后再次保存。</string>
+    <string name="iplist_refresh_now">立即刷新</string>
+    <string name="iplist_refreshing">正在刷新…</string>
+    <string name="iplist_result_of_deleted_scan">已删除扫描的结果</string>
+    <string name="iplist_result_of_scan">扫描 %1$s 的结果</string>
+    <string name="iplist_results_name">%1$s 结果</string>
+    <string name="iplist_save_as">另存为 IP 列表</string>
+    <string name="iplist_save_as_name">新 IP 列表的名称</string>
+    <string name="iplist_source">来源</string>
+    <string name="iplist_source_manual">手动</string>
+    <string name="iplist_source_url">URL</string>
+    <string name="iplist_source_url_host">URL %1$s</string>
+    <string name="iplist_store_failed">保存 IP 列表失败。</string>
+    <string name="iplist_title">IP 列表</string>
+    <string name="iplist_updated_at">更新于 %1$s</string>
+    <string name="iplist_updated_days_ago">%1$d 天前更新</string>
+    <string name="iplist_updated_hours_ago">%1$d 小时前更新</string>
+    <string name="iplist_updated_just_now">刚刚更新</string>
+    <string name="iplist_updated_minutes_ago">%1$d 分钟前更新</string>
+    <string name="iplist_url_invalid">请输入 http(s) URL。</string>
+    <string name="iplist_view">查看</string>
+    <string name="iplist_view_title">IP 列表</string>
+    <string name="resolver_iplist_empty">解析器 IP 列表 \"%1$s\" 为空</string>
+    <string name="resolver_iplist_gone">解析器 IP 列表已不存在</string>
+    <string name="resolver_iplist_hint">此 IP 列表中的解析器，在上方各行之后使用。默认端口：53。</string>
+    <string name="resolver_iplist_missing">此 IP 列表已不存在，因此不会添加任何解析器。</string>
+    <string name="resolver_iplist_title">IP 列表</string>
+    <string name="resolver_iplist_truncated">解析器 IP 列表 \"%1$s\" 的条目超过 %2$s 个，其余已跳过</string>
+    <string name="resolver_limit_warning">仅使用前 %1$s 个解析器。</string>
+    <string name="resolver_limit_warning_masterdns">仅使用前 %1$s 个解析器：MasterDNS 最多使用 %2$s 个域名与解析器的组合。</string>
+    <string name="scan_apply_gone">该配置已在此期间被删除。</string>
+    <string name="scan_apply_not_warp">\"%1$s\" 已不再是 WARP 配置。</string>
+    <string name="scan_base_choose_tunnel">请选择要为其查找解析器的 DNS 隧道配置</string>
+    <string name="scan_base_copy_failed">无法为扫描复制配置</string>
+    <string name="scan_base_not_tunnel">只有 DNSTT、MasterDNS 和 XDNS 配置可用于查找解析器</string>
+    <string name="scan_base_not_warp">WARP 扫描需要 WARP 配置：WireGuard、AmneziaWG 或 MASQUE</string>
+    <string name="scan_base_tunnel_unusable">该 DNS 隧道配置无法用于查找解析器</string>
+    <string name="scan_base_warp_build">无法构建 WARP 配置</string>
+    <string name="scan_blocker_gateway">使用网络网关的 SOCKS 配置没有可扫描的固定服务器</string>
+    <string name="scan_blocker_no_server">%1$s 类型的配置没有可扫描的单一服务器</string>
+    <string name="scan_blocker_realm">使用 realm 的 Hysteria2 配置没有可扫描的固定服务器</string>
+    <string name="scan_column_address">地址</string>
+    <string name="scan_column_endpoint">端点</string>
+    <string name="scan_column_latency">延迟</string>
+    <string name="scan_column_loss">丢包</string>
+    <string name="scan_column_loss_tip">未获响应的探测所占比例。</string>
+    <string name="scan_column_node">节点</string>
+    <string name="scan_column_port">端口</string>
+    <string name="scan_confirm_discard_progress">此扫描中途停止。重新开始将丢弃其进度。是否继续？</string>
+    <string name="scan_confirm_targets_changed">此扫描暂停后目标已更改，因此无法继续。要从头开始吗？</string>
+    <string name="scan_error_already_running">该扫描已在运行</string>
+    <string name="scan_error_base_copy_gone">基础 IP 列表的副本已丢失；请重新开始扫描</string>
+    <string name="scan_error_base_list_copy">无法复制基础 IP 列表</string>
+    <string name="scan_error_base_list_empty">基础 IP 列表为空</string>
+    <string name="scan_error_base_list_gone">基础 IP 列表已不存在</string>
+    <string name="scan_error_base_list_no_target">基础 IP 列表中没有有效目标</string>
+    <string name="scan_error_cannot_point">无法将配置指向被扫描的地址</string>
+    <string name="scan_error_choose_list">请选择要扫描的 IP 列表</string>
+    <string name="scan_error_data_check_ended">核心提前结束了数据检查</string>
+    <string name="scan_error_data_check_no_answer">核心未响应数据检查</string>
+    <string name="scan_error_gone">该扫描已不存在</string>
+    <string name="scan_error_list_empty">要扫描的 IP 列表为空</string>
+    <string name="scan_error_network_down">网络似乎已断开</string>
+    <string name="scan_error_network_down_paused">网络似乎已断开；扫描已暂停</string>
+    <string name="scan_error_no_progress">核心的扫描毫无进展</string>
+    <string name="scan_error_pause_first">请先暂停扫描</string>
+    <string name="scan_error_profile_invalid">配置无效；详情请查看日志</string>
+    <string name="scan_error_profile_unusable">该扫描的配置无法使用</string>
+    <string name="scan_error_result_copy_gone">结果列表的副本已丢失；请重新扫描结果</string>
+    <string name="scan_error_result_list_copy">无法复制结果列表</string>
+    <string name="scan_error_result_list_create">无法创建结果列表</string>
+    <string name="scan_error_result_list_empty">结果列表为空</string>
+    <string name="scan_error_result_list_no_target">结果列表中没有有效目标</string>
+    <string name="scan_error_service_died">扫描服务已停止</string>
+    <string name="scan_error_session_ended">核心提前结束了扫描会话</string>
+    <string name="scan_error_unexpected">扫描因意外错误而停止</string>
+    <string name="scan_error_unreachable">扫描服务无响应</string>
+    <string name="scan_event_dns_ok">%1$s 可转发 DNS 隧道（%2$d 毫秒）</string>
+    <string name="scan_event_fail">%1$s 未通过 %2$s：%3$s</string>
+    <string name="scan_event_start">正在测试 %1$s（%2$s）</string>
+    <string name="scan_finder_all_filtered">找到的端点都不符合节点筛选条件</string>
+    <string name="scan_finder_filter">筛选</string>
+    <string name="scan_finder_filter_hint">节点，例如 FRA 或 !DME</string>
+    <string name="scan_finder_filter_tip">不符合筛选条件的端点显示为灰色，搜索继续进行。</string>
+    <string name="scan_finder_http2_notice">此网络封锁了 HTTP/3，但 HTTP/2 可以通过。使用端点时会开启回退到 HTTP/2。</string>
+    <string name="scan_finder_junk_notice">此网络封锁了普通 WireGuard，但加上 AmneziaWG 垃圾包即可通过。使用端点时会开启垃圾包。</string>
+    <string name="scan_finder_none_found">未找到可用的端点</string>
+    <string name="scan_finder_origin_notice">此配置连接的是 %1$s，而不是其自身地址。使用端点会将其切换回自身地址。</string>
+    <string name="scan_finder_placeholder">可用的端点会显示在这里</string>
+    <string name="scan_finder_search_again">重新搜索</string>
+    <string name="scan_finder_start_failed">无法开始搜索</string>
+    <string name="scan_finder_stopping">正在停止</string>
+    <string name="scan_finder_sum">搜索在此网络上可用的 WARP 端点。</string>
+    <string name="scan_finder_sum_not_warp">仅适用于 Cloudflare WARP 配置。</string>
+    <string name="scan_finder_title">查找 WARP 端点</string>
+    <string name="scan_finder_use">使用端点</string>
+    <string name="scan_log_checking_network">正在检查网络</string>
+    <string name="scan_log_failures">失败：%1$s</string>
+    <string name="scan_log_intercepted">此网络会应答发往任意地址的 DNS 查询；仅探测系统解析器</string>
+    <string name="scan_log_interception_check">正在检查 DNS 劫持</string>
+    <string name="scan_log_line">扫描 %1$s：%2$s</string>
+    <string name="scan_log_lower_qname">在配置中调低「最大 QNAME 长度」，即可使用只放行短名称的解析器</string>
+    <string name="scan_log_network_check_failed">扫描 %1$s：网络检查失败：%2$s</string>
+    <string name="scan_log_preflight_none">隧道经由系统解析器和配置中的解析器均无响应；请检查配置或服务器</string>
+    <string name="scan_log_preparing_targets">正在准备目标…</string>
+    <string name="scan_log_save_failed">扫描 %1$s：保存最终状态失败</string>
+    <string name="scan_log_stopped">扫描 %1$s 已停止：%2$s</string>
+    <string name="scan_log_vpn_wait">正在等待 VPN 启动或停止</string>
+    <string name="scan_notify_finder">正在查找 WARP 端点</string>
+    <string name="scan_notify_line">%1$s：%2$s</string>
+    <string name="scan_notify_resolver">正在查找解析器</string>
+    <string name="scan_notify_title">%1$s · %2$s</string>
+    <string name="scan_phase_data_check">数据检查</string>
+    <string name="scan_progress_count">%1$s / %2$s（%3$d%%）</string>
+    <string name="scan_progress_seconds">%1$d 秒 / %2$d 秒</string>
+    <string name="scan_rescan_snapshot_name">%1$s 重新扫描快照</string>
+    <string name="scan_resolver_base_list">基础 IP 列表</string>
+    <string name="scan_resolver_base_list_tip">每个地址都会作为解析器尝试；默认端口为 53。</string>
+    <string name="scan_resolver_concurrency">并发数</string>
+    <string name="scan_resolver_concurrency_invalid">并发数必须在 %1$d 到 %2$d 之间。</string>
+    <string name="scan_resolver_concurrency_tip">同时检查的目标数。</string>
+    <string name="scan_resolver_copy">复制</string>
+    <string name="scan_resolver_copy_tip">复制所选条目；未选择时复制全部。</string>
+    <string name="scan_resolver_editor_takes">已打开的 \"%1$s\" 编辑器现在从 IP 列表 \"%2$s\" 获取解析器；请在该编辑器中保存配置以保留此更改。</string>
+    <string name="scan_resolver_export">导出</string>
+    <string name="scan_resolver_export_failed">无法写入：%1$s</string>
+    <string name="scan_resolver_find_sum">扫描能转发此配置隧道的解析器（基于上次保存的配置）。</string>
+    <string name="scan_resolver_find_unsaved">请先保存配置；扫描测试的是已保存的配置。</string>
+    <string name="scan_resolver_from_beginning">从头开始扫描</string>
+    <string name="scan_resolver_gone">该扫描已不存在。</string>
+    <string name="scan_resolver_intro">每个地址都会作为此配置的唯一解析器进行尝试；能转发其隧道的地址会被保留。</string>
+    <string name="scan_resolver_list_store_failed">保存 IP 列表失败。</string>
+    <string name="scan_resolver_manage">管理</string>
+    <string name="scan_resolver_name">%1$s 的解析器</string>
+    <string name="scan_resolver_needs_saved">只有已保存的 DNSTT、MasterDNS 或 XDNS 配置可用于查找解析器；请先保存配置。</string>
+    <string name="scan_resolver_no_limit">不限制</string>
+    <string name="scan_resolver_no_results">还没有结果。</string>
+    <string name="scan_resolver_not_saved">无法保存设置：\n%1$s\n\n不保存直接关闭？</string>
+    <string name="scan_resolver_pause">暂停</string>
+    <string name="scan_resolver_pause_first">请先暂停扫描，再更改其设置。</string>
+    <string name="scan_resolver_profile_gone">该扫描的配置已被删除，或已不再是 DNS 隧道配置。</string>
+    <string name="scan_resolver_profile_store_failed">保存配置失败。</string>
+    <string name="scan_resolver_profile_takes">\"%1$s\" 现在从 IP 列表 \"%2$s\" 获取解析器。</string>
+    <string name="scan_resolver_range">必须在 %1$d 到 %2$d 之间。</string>
+    <string name="scan_resolver_remove">移除所选</string>
+    <string name="scan_resolver_rescan">重新扫描当前结果</string>
+    <string name="scan_resolver_results">结果</string>
+    <string name="scan_resolver_results_name">%1$s 结果</string>
+    <string name="scan_resolver_resume">继续</string>
+    <string name="scan_resolver_save_as">另存为 IP 列表</string>
+    <string name="scan_resolver_save_as_name">新 IP 列表的名称</string>
+    <string name="scan_resolver_select_list">选择 IP 列表…</string>
+    <string name="scan_resolver_showing_first">显示 %2$d 个结果中的前 %1$d 个</string>
+    <string name="scan_resolver_start">开始</string>
+    <string name="scan_resolver_stop_after">结果数上限</string>
+    <string name="scan_resolver_stop_after_invalid">「结果数上限」必须在 %1$d 到 %2$d 之间；留空则不限制。</string>
+    <string name="scan_resolver_stop_after_tip">找到这么多结果后即停止。留空：不限制。</string>
+    <string name="scan_resolver_title">查找解析器</string>
+    <string name="scan_resolver_use">用作解析器</string>
+    <string name="scan_resolver_use_tip">将此列表添加到配置的解析器中。</string>
+    <string name="scan_snapshot_name">%1$s 快照</string>
+    <string name="scan_stage_checking_data">正在检查数据</string>
+    <string name="scan_stage_checking_network">正在检查网络</string>
+    <string name="scan_stage_finding_ports">正在查找端口</string>
+    <string name="scan_stage_preparing">正在准备</string>
+    <string name="scan_stage_probing">正在探测</string>
+    <string name="scan_stage_searching">正在搜索范围</string>
+    <string name="scan_stage_vpn_wait">正在等待 VPN</string>
+    <string name="scan_start_failed">无法开始扫描。</string>
+    <string name="scan_status_completed">已完成</string>
+    <string name="scan_status_failed">失败</string>
+    <string name="scan_status_idle">空闲</string>
+    <string name="scan_status_paused">已暂停</string>
+    <string name="scan_status_pausing">正在暂停…</string>
+    <string name="scan_status_running">运行中</string>
+    <string name="scan_store_failed">保存扫描失败。</string>
+    <string name="scan_tally_error_reply">返回错误（%1$d）</string>
+    <string name="scan_tally_name_too_long">名称过长（%1$d）</string>
+    <string name="scan_tally_no_answer">无响应（%1$d）</string>
+    <string name="scan_tally_other">其他（%1$d）</string>
+    <string name="scan_tally_short_names">仅放行短名称（%1$d）</string>
+    <string name="scan_tally_wrong_answer">应答不正确（%1$d）</string>
+    <string name="scan_value_ms">%1$d 毫秒</string>
+    <string name="scan_value_percent">%1$d%%</string>
+    <string name="scan_warp_error_ipv6_only">基础 IP 列表中只有 IPv6 范围，而此网络没有 IPv6</string>
+    <string name="scan_warp_error_no_range">基础 IP 列表中没有有效范围</string>
+    <string name="scan_warp_log_checking_profile">正在检查 WARP 配置</string>
+    <string name="scan_warp_log_http2_mode">HTTP/3 在此无响应；改用 HTTP/2 继续</string>
+    <string name="scan_warp_log_ipv6_unreachable">从此网络无法访问 IPv6；跳过 IPv6 范围</string>
+    <string name="scan_warp_log_junk_mode">端点仅在使用 AmneziaWG 垃圾包时响应；继续使用垃圾包</string>
+    <string name="scan_warp_log_junk_no_data">端点仅在使用 AmneziaWG 垃圾包时响应，且没有数据能经由它们传输</string>
+    <string name="scan_warp_log_no_answer">没有端点响应 WARP 握手；此网络可能封锁了它</string>
+    <string name="scan_warp_log_no_data">端点响应了握手，但没有数据能经由它们传输</string>
+    <string name="scan_warp_log_no_ipv6">此网络没有 IPv6；跳过 IPv6 范围</string>
+    <string name="scan_warp_log_no_ipv6_route">本机没有 IPv6 路由；跳过 IPv6 范围</string>
+    <string name="scan_warp_log_ports">有响应的端口：%1$s</string>
+    <string name="scan_warp_log_slow_pass">尚未确认任何端点；正在以更长的超时时间重新搜索</string>
+    <string name="scan_warp_log_trying_http2">正在尝试 HTTP/2</string>
+    <string name="scan_warp_log_trying_junk">正在尝试 AmneziaWG 垃圾包</string>
+    <plurals name="autosel_footer_sites">
+        <item quantity="other">正在从真实连接中学习：%d 个网站记住了配置。</item>
+    </plurals>
+    <plurals name="autosel_plan_missing_groups">
+        <item quantity="other">%d 个跟踪的分组已不存在，已跳过。</item>
+    </plurals>
+    <plurals name="iplist_dropped">
+        <item quantity="other">%1$s 个条目无法读取，将被丢弃。</item>
+    </plurals>
+    <plurals name="iplist_duplicates">
+        <item quantity="other">%1$s 个重复</item>
+    </plurals>
+    <plurals name="iplist_entries">
+        <item quantity="other">%1$s 个条目</item>
+    </plurals>
+    <plurals name="iplist_exported">
+        <item quantity="other">已将 %1$s 个条目导出到：\n%2$s</item>
+    </plurals>
+    <plurals name="iplist_fetched">
+        <item quantity="other">已获取 %1$s 个条目</item>
+    </plurals>
+    <plurals name="iplist_import_unreadable">
+        <item quantity="other">%1$s：已跳过 %2$s 个无法读取的条目</item>
+    </plurals>
+    <plurals name="iplist_imported_entries">
+        <item quantity="other">共 %1$s 个条目。</item>
+    </plurals>
+    <plurals name="iplist_imported_lists">
+        <item quantity="other">已导入 %1$s 个列表，</item>
+    </plurals>
+    <plurals name="iplist_lines">
+        <item quantity="other">%1$s 行</item>
+    </plurals>
+    <plurals name="iplist_log_updated">
+        <item quantity="other">IP 列表 %1$s 已更新（%2$d 个条目）</item>
+    </plurals>
+    <plurals name="iplist_problems_more">
+        <item quantity="other">…还有 %1$s 项</item>
+    </plurals>
+    <plurals name="iplist_saved">
+        <item quantity="other">已将 %1$s 个条目保存到 IP 列表 \"%2$s\"。</item>
+    </plurals>
+    <plurals name="iplist_unreadable">
+        <item quantity="other">%1$s 个无法读取</item>
+    </plurals>
+    <plurals name="resolver_iplist_skipped">
+        <item quantity="other">已跳过解析器 IP 列表 \"%2$s\" 中的 %1$d 个条目：范围过大或超出解析器上限</item>
+    </plurals>
+    <plurals name="scan_confirm_keep_results">
+        <item quantity="other">重新开始会保留当前的 %d 个结果，直到第一个新结果将其替换。是否继续？</item>
+    </plurals>
+    <plurals name="scan_finder_found">
+        <item quantity="other">已找到 %d 个</item>
+    </plurals>
+    <plurals name="scan_finder_found_in">
+        <item quantity="other">%2$d 秒内找到 %1$d 个端点</item>
+    </plurals>
+    <plurals name="scan_found">
+        <item quantity="other">已找到 %d 个</item>
+    </plurals>
+    <plurals name="scan_log_heavy_loss">
+        <item quantity="other">%d 个通过但丢包严重</item>
+    </plurals>
+    <plurals name="scan_log_invalid_entries">
+        <item quantity="other">已跳过 %d 个无效条目</item>
+    </plurals>
+    <plurals name="scan_log_kept">
+        <item quantity="other">%1$s 结果均无响应，因此保留了 %2$d 个失败的 %1$s 结果</item>
+    </plurals>
+    <plurals name="scan_log_none_removed">
+        <item quantity="other">隧道经由 %d 个结果均无响应，因此未移除任何结果</item>
+    </plurals>
+    <plurals name="scan_log_preflight">
+        <item quantity="other">正在探测 %d 个系统解析器或配置中的解析器</item>
+    </plurals>
+    <plurals name="scan_log_rescued">
+        <item quantity="other">%d 个结果在重试后才通过；该网络会随机使部分尝试失败</item>
+    </plurals>
+    <plurals name="scan_log_retesting">
+        <item quantity="other">正在重新测试 %d 个失败的结果…</item>
+    </plurals>
+    <plurals name="scan_log_stop_after">
+        <item quantity="other">已找到 %d 个新结果；按设置停止</item>
+    </plurals>
+    <plurals name="scan_notify_many">
+        <item quantity="other">%d 个扫描正在运行</item>
+    </plurals>
+    <plurals name="scan_removed">
+        <item quantity="other">已移除 %d 个</item>
+    </plurals>
+    <plurals name="scan_resolver_copied">
+        <item quantity="other">已复制 %d 个条目</item>
+    </plurals>
+    <plurals name="scan_resolver_list_entries">
+        <item quantity="other">%1$s（%2$d 个条目）</item>
+    </plurals>
+    <plurals name="scan_resolver_result_count">
+        <item quantity="other">%d 个结果</item>
+    </plurals>
+    <plurals name="scan_resolver_saved">
+        <item quantity="other">已将 %1$d 个条目保存到 IP 列表 \"%2$s\"。</item>
+    </plurals>
+    <plurals name="scan_warp_log_checking_data">
+        <item quantity="other">正在通过 %d 个端点检查数据</item>
+    </plurals>
+    <plurals name="scan_warp_log_confirmed">
+        <item quantity="other">已确认 %d 个端点</item>
+    </plurals>
+    <plurals name="scan_warp_log_finding_ports">
+        <item quantity="other">正在 %d 个地址上查找开放端口</item>
+    </plurals>
+    <plurals name="scan_warp_log_found">
+        <item quantity="other">已找到 %d 个端点</item>
+    </plurals>
+    <plurals name="scan_warp_log_more_ports">
+        <item quantity="other">常用端口均无响应；再尝试 %d 个端口</item>
+    </plurals>
+    <plurals name="scan_warp_log_round">
+        <item quantity="other">第 %1$d 轮：探测 %2$d 个地址</item>
+    </plurals>
 </resources>

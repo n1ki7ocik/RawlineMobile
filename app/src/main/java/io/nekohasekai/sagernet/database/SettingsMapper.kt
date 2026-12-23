@@ -41,8 +41,11 @@ object SettingsMapper {
         profile,
         RouteManager.catalog(),
         selectorStore(),
-        if (SagerNet.application.isBgProcess) CoreMemberCheck else null,
+        memberCheck(),
     )
+
+    /** The core half of a profile's check where the core is loaded (:bg), else null. */
+    fun memberCheck(): MemberCheck? = if (SagerNet.application.isBgProcess) CoreMemberCheck else null
 
     /** GroupsRepo / ProfilesRepo for the auto-selector plan; each group is read once per store. */
     fun selectorStore(): SelectorStore = DatabaseSelectorStore()

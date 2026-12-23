@@ -17,6 +17,7 @@ import app.rawline.mobile.outbound.config.RoutingInput
 import app.rawline.mobile.outbound.config.TestCandidate
 import app.rawline.mobile.route.RouteDns
 import app.rawline.mobile.route.RouteProfile
+import app.rawline.mobile.scan.EndpointSources
 
 /**
  * The config generator wired to the app: profiles come from the profile table, the settings and the build-time
@@ -33,7 +34,11 @@ object CoreConfigs {
         private val groupCache = HashMap<Long, Pair<Long, Long>>()
         override fun get(id: Long): Outbound? = cache.getOrPut(id) {
             app.rawline.mobile.database.ProfileManager.getProfile(id)?.let {
-                if (diagnostic) it.outbound else prepareOutbound(it, geoFallback, forTest)
+                if (diagnostic) return@let it.outbound
+                // A profile that takes its address from an IP list is handed out as a copy dialing it.
+                val stored = it.outbound
+                val applied = EndpointSources.apply(it)
+                if (applied !== stored) applied else prepareOutbound(it, geoFallback, forTest)
             }
         }
         override fun groupProxies(profileId: Long): Pair<Long, Long> = groupCache.getOrPut(profileId) {
@@ -161,7 +166,9 @@ object CoreConfigs {
             context = app.rawline.mobile.outbound.config.TransportIpPolicy.context(context)
             moe.matsuri.nb4a.utils.CoreLog.write("[Info] ${profile.outbound.displayType()} uses IPv4-only tunnel and DNS; saved IPv6 preference is unchanged")
         }
-        val generated = ConfigGenerator(profiles, settings, context, routing).build(profile.id, landing, front, ports, groupName)
+        val generated = EndpointSources.scope {
+            ConfigGenerator(profiles, settings, context, routing).build(profile.id, landing, front, ports, groupName)
+        }
         if (!generated.ok) error(generated.error ?: "config generation failed")
         moe.matsuri.nb4a.utils.CoreLog.write("[Info] "+DnsDiagnostics.summary(settings,providerRouting!=null,generated.tunnelDnsLabel))
         return generated
@@ -178,7 +185,9 @@ object CoreConfigs {
         val dns = RouteManager.customDns(DataStore.currentRouteId)
         val fallback = app.rawline.mobile.route.ProviderRouting.stored(RouteManager.current())?.second
             ?: app.rawline.mobile.outbound.json.JsonObject()
-        return ConfigGenerator(DatabaseProfiles(fallback, forTest = true), SettingsMapper.generatorSettings(dns), SettingsMapper.buildContext(dns)).buildTest(candidates, ports)
+        return EndpointSources.scope {
+            ConfigGenerator(DatabaseProfiles(fallback, forTest = true), SettingsMapper.generatorSettings(dns), SettingsMapper.buildContext(dns)).buildTest(candidates, ports)
+        }
     }
 
     fun buildChainStepTest(hops: List<Long>, groupId: Long, ports: PortLease): ChainStepBuild {
@@ -186,11 +195,13 @@ object CoreConfigs {
         val dns = RouteManager.customDns(DataStore.currentRouteId)
         val fallback = app.rawline.mobile.route.ProviderRouting.stored(RouteManager.current())?.second
             ?: app.rawline.mobile.outbound.json.JsonObject()
-        return ConfigGenerator(
-            DatabaseProfiles(fallback, forTest = true),
-            SettingsMapper.generatorSettings(dns),
-            SettingsMapper.buildContext(dns),
-        ).buildChainStepTest(hops, landing, front, ports)
+        return EndpointSources.scope {
+            ConfigGenerator(
+                DatabaseProfiles(fallback, forTest = true),
+                SettingsMapper.generatorSettings(dns),
+                SettingsMapper.buildContext(dns),
+            ).buildChainStepTest(hops, landing, front, ports)
+        }
     }
 
     /** (landing_proxy_id, front_proxy_id, name) of a group, -1 when unset (any id <= 0 is "none"). */

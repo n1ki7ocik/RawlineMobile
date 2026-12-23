@@ -352,6 +352,24 @@
             android:configChanges="uiMode" />
         <activity android:name="app.rawline.mobile.ui.route.RouteTesterActivity" android:exported="false" />
         <activity
+            android:name="app.rawline.mobile.ui.iplist.IpListsActivity"
+            android:exported="false"
+            android:configChanges="uiMode" />
+        <activity
+            android:name="app.rawline.mobile.ui.iplist.IpListEditActivity"
+            android:exported="false"
+            android:configChanges="uiMode"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="app.rawline.mobile.ui.scan.WarpFinderActivity"
+            android:exported="false"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+        <activity
+            android:name="app.rawline.mobile.ui.scan.ResolverScanActivity"
+            android:exported="false"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name="app.rawline.mobile.ui.route.RouteProfileActivity"
             android:configChanges="uiMode"
             android:windowSoftInputMode="adjustResize" />

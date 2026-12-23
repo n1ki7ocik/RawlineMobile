@@ -229,6 +229,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var vpnPrivateRanges by SettingsRegistry.VPN_PRIVATE_RANGES
     var enableTunRouting by SettingsRegistry.ENABLE_TUN_ROUTING
     var killSwitch by SettingsRegistry.KILL_SWITCH
+    var warpFinderNodeFilter by SettingsRegistry.WARP_FINDER_NODE_FILTER
     var blockUnownedTun by SettingsRegistry.BLOCK_UNOWNED_TUN
     var blockUnownedTunStrict by SettingsRegistry.BLOCK_UNOWNED_TUN_STRICT
 

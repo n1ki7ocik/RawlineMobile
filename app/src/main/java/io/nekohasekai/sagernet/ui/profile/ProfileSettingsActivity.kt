@@ -45,6 +45,7 @@ import app.rawline.mobile.outbound.Outbound
 import app.rawline.mobile.outbound.json.JsonInput
 import app.rawline.mobile.ui.ThemedActivity
 import app.rawline.mobile.ui.ValidationForm
+import app.rawline.mobile.ui.iplist.EndpointSourceSection
 import app.rawline.mobile.ui.json.JsonEditorActivity
 import app.rawline.mobile.ui.json.ProfileJson
 import app.rawline.mobile.validation.Issue
@@ -116,6 +117,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
 
     /** Set when the preference screen is rebuilt from edited JSON, so the rebuilt screen starts dirty. */
     private var dirtyAfterRebuild = false
+    private var endpointSection: EndpointSourceSection? = null
     private var rawJsonSynced: String? = null
     private var initialCache: Map<String,String>? = null
     private fun cacheSnapshot() = moe.matsuri.nb4a.TempDatabase.profileCacheDao.all()
@@ -173,6 +175,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
                     editingOutbound = loaded as T
                 }
                 editingOutbound.init()
+                EndpointSourceSection.load(if (editingId == 0L) null else proxyEntity, DataStore.editingGroup, editingOutbound)
 
                 onMainDispatcher {
                     supportFragmentManager.beginTransaction()
@@ -219,6 +222,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
         }
         val draft = moe.matsuri.nb4a.TempDatabase.profileCacheDao.all()
         editingOutbound.init()
+        EndpointSourceSection.load(if (editingId == 0L) null else proxyEntity, DataStore.editingGroup, editingOutbound)
         for (entry in draft) moe.matsuri.nb4a.TempDatabase.profileCacheDao.put(entry)
         if (draft.none { it.key !in setOf(Key.PROFILE_ID, Key.PROFILE_GROUP) } && draftWasDirty)
             Toast.makeText(this, ru("Несохранённые изменения потеряны: система выгрузила приложение"), Toast.LENGTH_LONG).show()
@@ -304,8 +308,11 @@ abstract class ProfileSettingsActivity<T : Outbound>(
         outbound.serialize()
 
         val editingId = DataStore.editingId
+        val endpointJson = EndpointSourceSection.pendingJson()
         if (editingId == 0L) {
-            DataStore.editingId = ProfileManager.createProfile(DataStore.editingGroup, outbound).id
+            val created = ProfileManager.createProfile(DataStore.editingGroup, outbound).id
+            if (endpointJson != null) EndpointSourceSection.store(created, endpointJson)
+            DataStore.editingId = created
         } else {
             val entity = proxyEntity
             if (entity == null) {
@@ -313,7 +320,10 @@ abstract class ProfileSettingsActivity<T : Outbound>(
                 return
             }
             // dialog_edit_profile.cpp:947-951: saving a profile the running config uses asks for a restart.
-            if (ProfileManager.updateOutbound(entity.putOutbound(outbound)) && ProfileManager.runningUses(entity.id)) {
+            // The source first: whoever hears about the new outbound reads it then.
+            val endpointChanged = endpointJson != null && EndpointSourceSection.store(entity.id, endpointJson)
+            val changed = ProfileManager.updateOutbound(entity.putOutbound(outbound))
+            if ((changed || endpointChanged) && ProfileManager.runningUses(entity.id)) {
                 setResult(RESULT_OK, Intent().putExtra(EXTRA_RESTART_NEEDED, true))
             }
         }
@@ -426,6 +436,14 @@ abstract class ProfileSettingsActivity<T : Outbound>(
         if (key != Key.PROFILE_DIRTY) {
             updateDirtyState()
         }
+        if (key == EndpointSourceSection.KEY_MODE || key == EndpointSourceSection.KEY_LIST) {
+            runOnUiThread { endpointSection?.refresh() }
+        }
+    }
+
+    /** The address search's "use as the server's own address": the profile stops following an IP list. */
+    fun useOwnEndpoint() {
+        endpointSection?.useOwn()
     }
 
     abstract fun PreferenceFragmentCompat.createPreferences(
@@ -451,6 +469,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
                 activity = (requireActivity() as ProfileSettingsActivity<*>).apply {
                     if (savedInstanceState != null && !restoreAfterRecreation()) return
                     createPreferences(savedInstanceState, rootKey)
+                    endpointSection = EndpointSourceSection(this@MyPreferenceFragmentCompat, DataStore.editingGroup).also { it.attach() }
                     attachValidation(this@MyPreferenceFragmentCompat)
                 }
             } catch (e: Exception) {

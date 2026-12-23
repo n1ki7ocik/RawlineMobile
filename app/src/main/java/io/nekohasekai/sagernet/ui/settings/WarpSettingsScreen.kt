@@ -21,6 +21,8 @@ import app.rawline.mobile.R
 import app.rawline.mobile.SagerNet
 import app.rawline.mobile.database.DataStore
 import app.rawline.mobile.database.SettingValidators
+import app.rawline.mobile.database.ProxyEntity
+import app.rawline.mobile.database.SettingsMapper
 import app.rawline.mobile.database.SettingsRegistry
 import app.rawline.mobile.database.preference.OnPreferenceDataStoreChangeListener
 import app.rawline.mobile.ktx.needReload
@@ -28,7 +30,11 @@ import app.rawline.mobile.ktx.readableMessage
 import app.rawline.mobile.ktx.runOnMainDispatcher
 import app.rawline.mobile.database.ProfileManager
 import app.rawline.mobile.ui.MobileAlertDialogBuilder
+import app.rawline.mobile.outbound.config.WarpHop
+import app.rawline.mobile.outbound.link.Hosts
 import app.rawline.mobile.ui.ProfileSelectActivity
+import app.rawline.mobile.ui.scan.ScanClient
+import app.rawline.mobile.ui.scan.WarpFinderActivity
 import app.rawline.mobile.ui.profile.ProfileSettingsActivity
 import app.rawline.mobile.ui.profile.profileSettingsIntent
 import app.rawline.mobile.utils.ru
@@ -150,6 +156,11 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             true
         }
 
+        pref<Preference>(KEY_FIND_ADDRESS).setOnPreferenceClickListener {
+            askWarpToSearch()
+            true
+        }
+
         val fragment = pref<SwitchPreference>(SettingsRegistry.WARP_API_TLS_FRAGMENT.key)
         val fallbackDelay = pref<EditTextPreference>(SettingsRegistry.WARP_API_TLS_FRAGMENT_FALLBACK_DELAY.key)
         fallbackDelay.isEnabled = fragment.isChecked
@@ -163,6 +174,69 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             invalid = R.string.invalid_duration, valid = SettingValidators::isDurationOrEmpty,
         )
         fallbackDelay.summaryProvider = DefaultSummaryProvider("500ms")
+    }
+
+    private val warpFinder = registerForActivityResult(WarpFinderActivity.Contract()) { choice ->
+        if (choice != null) applyFoundAddress(choice)
+    }
+
+    /** The search needs a WARP to try the addresses with: the common one, or one of the separate ones. */
+    private fun askWarpToSearch() {
+        lifecycleScope.launch {
+            val (common, profiles) = withContext(Dispatchers.IO) {
+                val settings = SettingsMapper.generatorSettings()
+                val draft = if (!WarpClient.isGenerated() || WarpHop.missing(settings)) null
+                else ProxyEntity(id = 0L).putOutbound(WarpHop.outbound(settings))
+                draft to WarpProfiles.all().map { it.id to it.displayName() }
+            }
+            if (!isAdded) return@launch
+            val requests = ArrayList<Pair<String, WarpFinderActivity.Request>>()
+            if (common != null) requests.add(ru("Общий WARP") to WarpFinderActivity.Request(0L, common))
+            for ((id, name) in profiles) requests.add(name to WarpFinderActivity.Request(id))
+            when (requests.size) {
+                0 -> MobileAlertDialogBuilder(requireContext()).setTitle(R.string.scan_finder_title)
+                    .setMessage(ru("Сначала создайте WARP: адреса проверяются настоящим подключением.")).setPositiveButton(android.R.string.ok, null).show()
+                1 -> warpFinder.launch(requests[0].second)
+                else -> MobileAlertDialogBuilder(requireContext()).setTitle(ru("Для какого WARP искать адрес"))
+                    .setItems(requests.map { it.first }.toTypedArray()) { _, which -> warpFinder.launch(requests[which].second) }
+                    .setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }
+    }
+
+    private fun applyFoundAddress(choice: WarpFinderActivity.Choice) {
+        if (choice.profileId > 0) {
+            lifecycleScope.launch {
+                val error = ScanClient.applyWarpEndpoint(choice.profileId, choice.entry, choice.junk, choice.http2)
+                if (!isAdded) return@launch
+                if (error.isEmpty()) {
+                    reloadWarpProfiles()
+                    if (ProfileManager.runningUses(choice.profileId)) needReload()
+                }
+                else MobileAlertDialogBuilder(requireContext()).setTitle(R.string.scan_finder_title).setMessage(error)
+                    .setPositiveButton(android.R.string.ok, null).show()
+            }
+            return
+        }
+        val masque = DataStore.warpMode == WarpClient.TUNNEL_MASQUE
+        val host = choice.entry.cidr.substringBefore('/')
+        val port = choice.entry.port.takeIf { it > 0 } ?: if (masque) 443 else 2408
+        if (masque && DataStore.warpMasqueSni.isBlank()) {
+            // The search kept the old host name as SNI.
+            val previous = WarpHop.splitEndpoint(DataStore.warpMasqueEp, 443).first
+            if (previous.isNotEmpty() && !Hosts.isIpAddress(previous)) setText(SettingsRegistry.WARP_MASQUE_SNI, previous)
+        }
+        setText(if (masque) SettingsRegistry.WARP_MASQUE_EP else SettingsRegistry.WARP_EP, Hosts.displayAddress(host, port))
+        // The addresses were found with camouflage only, so plain WireGuard would not connect to them.
+        if (!masque && choice.junk && DataStore.warpMode == WarpClient.TUNNEL_WIREGUARD) {
+            val mode = pref<SimpleMenuPreference>(SettingsRegistry.WARP_MODE.key)
+            if (mode.callChangeListener(WarpClient.MODE_AMNEZIA)) mode.value = WarpClient.MODE_AMNEZIA
+        }
+        if (masque && choice.http2 && DataStore.warpMasqueHttpMode == 1) {
+            // Found over HTTP/2 only: "HTTP/3 only" becomes the automatic choice.
+            pref<SimpleMenuPreference>(SettingsRegistry.WARP_MASQUE_HTTP_MODE.key).value = "0"
+        }
+        reloadIfEnabled()
     }
 
     override fun onResume() {
@@ -181,7 +255,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
             val category = pref<PreferenceCategory>(KEY_PROFILES)
             for (index in category.preferenceCount - 1 downTo 0) {
                 val row = category.getPreference(index)
-                if (row.key != KEY_PROFILE_CREATE) category.removePreference(row)
+                if (row.key != KEY_PROFILE_CREATE && row.key != KEY_FIND_ADDRESS) category.removePreference(row)
             }
             for ((profile, name, details) in rows) category.addPreference(Preference(requireContext()).apply {
                 key = "warpProfile" + profile.id
@@ -397,6 +471,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
         const val KEY_GENERATE = "warpGenerate"
         const val KEY_PROFILES = "warpProfiles"
         const val KEY_PROFILE_CREATE = "warpProfileCreate"
+        const val KEY_FIND_ADDRESS = "warpFindAddress"
     }
 }
 

@@ -86,6 +86,12 @@
             app:icon="@drawable/ic_file_cloud_queue"
             app:key="warpProfileCreate"
             app:persistent="false" />
+        <Preference
+            app:icon="@drawable/ic_baseline_manage_search_24"
+            app:key="warpFindAddress"
+            app:persistent="false"
+            app:summary="@string/scan_finder_sum"
+            app:title="@string/scan_finder_title" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/warp_registration">

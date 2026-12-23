@@ -286,6 +286,10 @@ class RoutingSettingsFragment : SettingsScreenFragment(R.xml.settings_routing) {
 
 
     override fun bind() {
+        pref<Preference>("ipLists").setOnPreferenceClickListener {
+            startActivity(android.content.Intent(requireContext(), app.rawline.mobile.ui.iplist.IpListsActivity::class.java))
+            true
+        }
         pref<SwitchPreference>(Key.PROXY_APPS).setOnPreferenceChangeListener { _, newValue ->
             if (newValue as Boolean) startActivity(Intent(activity, AppManagerActivity::class.java))
             DataStore.dirty = true

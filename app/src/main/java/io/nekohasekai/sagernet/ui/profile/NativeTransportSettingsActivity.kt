@@ -776,6 +776,15 @@ class NativeTransportSettingsActivity : ProfileSettingsActivity<Outbound>() {
                 if(app.rawline.mobile.outbound.types.DnsTunnel.keyed(editingOutbound.type)) "" else ru(" Через туннель передаётся только TCP, DNS-запросы идут по TCP.")
             isSelectable=false
         })
+        if(app.rawline.mobile.scan.ScanProfiles.isDnsTunnelBase(editingOutbound)) {
+            preferenceScreen.addPreference(Preference(requireContext()).apply {
+                key=app.rawline.mobile.ui.scan.ScannerUi.KEY_FIND_RESOLVERS
+                isPersistent=false
+                setIcon(R.drawable.ic_baseline_manage_search_24)
+                title=getString(R.string.scan_resolver_title)
+            })
+            app.rawline.mobile.ui.scan.ScannerUi.bindFindResolvers(this@NativeTransportSettingsActivity,this)
+        }
         if(editingOutbound.type=="s3bypass") preferenceScreen.addPreference(Preference(requireContext()).apply {
             summary=ru("Доступ к корзине S3 и префикс выдаёт сервер S3 Bypass. Параметры опроса и записи совпадают с оригинальным клиентом.")
             isSelectable=false
@@ -786,6 +795,18 @@ class NativeTransportSettingsActivity : ProfileSettingsActivity<Outbound>() {
                 DataStore.profileCacheStore.getString(cache("transport")).orEmpty())
             isSelectable=false
         })
+    }
+
+    /** Back from the resolver search with "Use as resolvers": the best addresses go to the resolvers field. */
+    override fun onResume() {
+        super.onResume()
+        val list=app.rawline.mobile.ui.scan.ScannerUi.takeResolverList(DataStore.editingId)
+        if(list<0) return
+        lifecycleScope.launch {
+            val best=withContext(Dispatchers.IO) { app.rawline.mobile.ui.scan.ScannerUi.bestResolvers(list) }
+            val screen=supportFragmentManager.findFragmentById(R.id.settings) as? PreferenceFragmentCompat ?: return@launch
+            if(best.isNotEmpty()) screen.findPreference<EditTextPreference>(cache("resolvers"))?.text=best.joinToString("\n")
+        }
     }
 
     private val dnsTypes=app.rawline.mobile.outbound.types.DnsTunnel.TYPES

@@ -459,6 +459,13 @@ class ConfigGenerator @JvmOverloads constructor(
         }
     }
 
+    /**
+     * The scan's probe box: every candidate is the scan's base cloned onto one target, so the candidate check is
+     * skipped (the base was checked once) and one failed build fails the whole box.
+     */
+    fun buildScanTest(candidates: List<TestCandidate>): GeneratedConfig =
+        PortLease().use { lease -> buildTestLeased(candidates, lease, chainPrefix = "scan", validate = false) }
+
     @JvmOverloads
     fun buildChainStepTest(hops: List<Long>, landingProxyId: Long, frontProxyId: Long, ports: PortLease? = null): ChainStepBuild {
         if (hops.isEmpty()) return ChainStepBuild(error = vtr(R.string.chain_step_no_hops))
@@ -535,7 +542,9 @@ class ConfigGenerator @JvmOverloads constructor(
         }
     }
 
-    private fun buildTestLeased(candidates: List<TestCandidate>, ports: PortLease): GeneratedConfig {
+    private fun buildTestLeased(
+        candidates: List<TestCandidate>, ports: PortLease, chainPrefix: String = Tags.TEST_CHAIN_PREFIX, validate: Boolean = true,
+    ): GeneratedConfig {
         val ctx = buildContext.copy(buildingTestConfig = true)
         val state = BuildState(forTest = true, ports)
         val chains = ChainBuilder(profiles, ctx, state)
@@ -620,7 +629,7 @@ class ConfigGenerator @JvmOverloads constructor(
             hopIds.addAll(chains.unwrapChain(id))
             if (candidate.frontProxyId > 0) hopIds.add(candidate.frontProxyId)
             val origin = HopOrigin(outbound, listOf(ChainGroup(candidate.groupName, candidate.landingProxyId, candidate.frontProxyId)))
-            val invalid = chains.candidateError(hopIds, origin)
+            val invalid = if (validate) chains.candidateError(hopIds, origin) else ""
             if (invalid.isNotEmpty()) {
                 skipped[id] = invalid
                 continue
@@ -635,12 +644,13 @@ class ConfigGenerator @JvmOverloads constructor(
             val mark = ChainBuildMark(state)
             val tag = chains.buildOutboundChain(
                 ChainRequest(
-                    hopIds, "${Tags.TEST_CHAIN_PREFIX}-$id",
+                    hopIds, "$chainPrefix-$id",
                     singToXrayPort = singToXrayPort, xrayToSingPort = xrayToSingPort, origin = origin,
                 ),
             )
             // skipFailedBuild (generate.cpp): a profile whose chain fails halfway is reported failed; the rest still test.
             if (state.failed) {
+                if (!validate) return GeneratedConfig.failure(state.error)
                 skipped[id] = state.error
                 mark.rollback()
                 continue

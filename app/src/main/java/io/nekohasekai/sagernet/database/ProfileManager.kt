@@ -187,6 +187,11 @@ object ProfileManager {
 
     // ------------------------------------------------------------------------------------------------ update
 
+    /** A change made in the main process to what the connection runs with: the window's reload hint. */
+    internal fun noteRestartNeeded(groupId: Long) {
+        if (!SagerNet.application.isBgProcess) app.rawline.mobile.group.SubscriptionClient.reloadNeeded(groupId)
+    }
+
     suspend fun updateProfile(profile: ProxyEntity) {
         dao.updateProxy(profile)
         iterator { onUpdated(profile, false) }

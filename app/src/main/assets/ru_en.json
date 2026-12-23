@@ -1617,5 +1617,10 @@
 "вариант bbr": "bbr variant",
 "Отвязать устройство %1": "Unbind device %1",
 "УДАЛИТЬ": "DELETE",
-"\nМесто освободится. При следующем подключении устройство сможет привязаться снова, если есть свободное место.": "\nA slot will be freed. The device can bind again on the next connection if there is a free slot."
+"\nМесто освободится. При следующем подключении устройство сможет привязаться снова, если есть свободное место.": "\nA slot will be freed. The device can bind again on the next connection if there is a free slot.",
+"Общий WARP": "Shared WARP",
+"Сначала создайте WARP: адреса проверяются настоящим подключением.": "Create a WARP first: the addresses are checked with a real connection.",
+"Для какого WARP искать адрес": "Which WARP to find an address for",
+"Лучшие найденные резолверы записаны в открытый редактор – сохраните профиль": "The best resolvers found are in the open editor – save the profile",
+"Лучшие найденные резолверы записаны в профиль": "The best resolvers found are now in the profile"
 }
