@@ -303,7 +303,7 @@ class WarpSettingsFragment : SettingsScreenFragment(R.xml.settings_warp) {
         val group = RadioGroup(context)
         for (mode in modes) group.addView(RadioButton(context).apply {
             id = View.generateViewId()
-            text = WarpClient.modeName(mode)
+            text = "WARP " + WarpClient.modeName(mode)
             minHeight = (48 * density).toInt()
             tag = mode
         })
