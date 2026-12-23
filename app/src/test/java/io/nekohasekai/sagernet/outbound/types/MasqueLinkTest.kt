@@ -38,6 +38,27 @@ class MasqueLinkTest {
         assertEquals(8443,restored.serverPort)
     }
 
+    @Test fun ownServerLinkKeepsTheHttpVersionOrIsNotOffered() {
+        fun own(alpn:String)="masque://vpn.example.com:8443?type=masque&security=tls&alpn=$alpn&headers=%7B%22Authorization%22%3A%22Basic%20dXNlcjpwYXNz%22%7D#Office"
+        fun read(link:String)=OutboundFactory.parseLink(link) as MasqueClient
+        for((alpn,version) in listOf("h3" to 0,"h2" to 2,"http%2F1.1" to 1,"h2%2Chttp%2F1.1" to 2,"h3%2Ch2" to 0)) {
+            val profile=read(own(alpn))
+            assertEquals(alpn,version,profile.version)
+            assertEquals(alpn,version!=0,profile.disable_version_fallback)
+            assertFalse(profile.exportToLink().contains("http_version"))
+        }
+        val profile=read(own("h3"))
+        profile.version=3;profile.disable_version_fallback=true
+        val restored=read(profile.exportToLink())
+        assertEquals(3,restored.version)
+        assertTrue(restored.disable_version_fallback)
+        assertNull(OutboundFactory.parseLink(own("h3").replace("#","&http_version=9#")))
+        profile.mtu=1400
+        assertEquals("",profile.exportToLink())
+        profile.mtu=0;profile.username=""
+        assertEquals("",profile.exportToLink())
+    }
+
     @Test fun invalidEndpointsAddressesAndParametersAreRejected() {
         for(invalid in listOf(link.replace(":443?",":0?"),link.replace("%2F32%2C","%2F99%2C"),
             link.replace("network=h2","network=unknown"),link.replace("mtu=1280","mtu=bad"),

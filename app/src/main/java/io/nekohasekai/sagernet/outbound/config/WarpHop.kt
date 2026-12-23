@@ -33,12 +33,17 @@ object WarpHop {
     /** Whether a server of a stream protocol is set to a transport over UDP: QUIC, mKCP or Mieru's own. */
     private fun runsOverUdp(server: JsonObject): Boolean {
         if (server.bool("quic") || server.string("transport").equals("UDP", ignoreCase = true) || server.obj("transport").string("type") == "quic") return true
-        val stream = server.obj("streamSettings")
-        return when (normalizeXrayNetwork(stream.string("network"))) {
+        // MASQUE IP kept to HTTP/3; with a fallback it can go over TCP.
+        if (server.string("type") == "masque-client" && server.int("version") == 3 && server.bool("disable_version_fallback")) return true
+        fun overUdp(stream: JsonObject) = when (normalizeXrayNetwork(stream.string("network"))) {
             "kcp", "quic", "hysteria" -> true
+            // Xray takes HTTP/3 only for exactly this list, letter case included.
             "xhttp" -> stream.obj("tlsSettings").array("alpn").strings() == listOf("h3")
             else -> false
         }
+        val stream = server.obj("streamSettings")
+        val xhttp = stream.obj("xhttpSettings")
+        return overUdp(stream) || overUdp(xhttp.obj("downloadSettings")) || overUdp(xhttp.obj("extra").obj("downloadSettings"))
     }
 
     /** Whether the hop's packets are QUIC, which usually goes to UDP/443: Vision below it refuses that unless told otherwise. */

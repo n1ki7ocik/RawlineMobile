@@ -53,6 +53,9 @@ class NativeWarpChainTest {
         fun vless(transport:String)=app.rawline.mobile.outbound.types.Vless().apply {
             assertTrue(parseFromJson(JsonInput.parseObject("""{"type":"vless","server":"192.0.2.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","transport":{"type":"$transport"}}""")))
         }
+        fun own(only:Boolean)=app.rawline.mobile.outbound.types.MasqueClient().apply { version=3;disable_version_fallback=only }
+        assertTrue(WarpHop.chainIsTcpOnly(listOf(Hop(2,own(true)),tls),0) { false })
+        assertFalse(WarpHop.chainIsTcpOnly(listOf(Hop(2,own(false)),tls),0) { false })
         val dns=Hop(4,Socks())
         assertTrue(WarpHop.chainIsTcpOnly(listOf(Hop(2,vless("quic")),tls),0) { false })
         assertFalse(WarpHop.chainIsTcpOnly(listOf(Hop(2,vless("ws")),tls),0) { false })

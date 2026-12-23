@@ -1826,7 +1826,7 @@ class MobileHomeFragment : ToolbarFragment() {
         fun copyLinks(deep:Boolean) {
             viewLifecycleOwner.lifecycleScope.launch {
                 copy(withContext(Dispatchers.IO) {
-                    ProfileManager.members(group.id).map { if(deep) it.exportJsonLink() else it.exportLink() }.filter { it.isNotEmpty() }.joinToString("\n")
+                    ProfileManager.members(group.id).map { if(deep) it.exportJsonLink() else it.exportLink().ifEmpty { it.exportJsonLink() } }.filter { it.isNotEmpty() }.joinToString("\n")
                 })
             }
         }

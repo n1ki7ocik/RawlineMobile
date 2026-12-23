@@ -220,12 +220,20 @@ class MasqueClient : Outbound("masque-client") {
         }
 
         val carriers = QtStrings.trimmed(q.valueFully("alpn")).lowercase().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-        version = when (carriers) {
-            listOf("h2") -> 2
-            listOf("http/1.1") -> 1
+        version = when {
+            "h3" in carriers -> 0
+            "h2" in carriers -> 2
+            "http/1.1" in carriers -> 1
             else -> 0
         }
         disable_version_fallback = version != 0
+        // 3x-ui's alpn cannot tell "HTTP/3 only" from the automatic choice; these names are a WARP MASQUE link's.
+        if (q.has("http_version")) version = q.value("http_version").takeIf { it in MasqueClientChecks.VERSIONS }?.toInt() ?: return false
+        if (q.has("disable_version_fallback")) disable_version_fallback = when (q.value("disable_version_fallback")) {
+            "true", "1" -> true
+            "false", "0" -> false
+            else -> return false
+        }
         if (q.has("path")) path = q.valueFully("path")
 
         tls.enabled = true
@@ -297,7 +305,10 @@ class MasqueClient : Outbound("masque-client") {
         return true
     }
 
-    /** The 3x-ui form: the credentials go back into a Basic Authorization header, ahead of the extra headers. */
+    /**
+     * The 3x-ui form: the credentials go back into a Basic Authorization header, ahead of the extra headers. Empty when
+     * the link would come back as another profile (no sign-in, or settings it has no place for): JSON is shared then.
+     */
     override fun exportToLink(): String {
         val url = LinkBuilder("masque")
         url.host = server
@@ -309,6 +320,10 @@ class MasqueClient : Outbound("masque-client") {
             1 -> "http/1.1"
             else -> "h3"
         })
+        if (version == 3 || disable_version_fallback != (version == 1 || version == 2)) {
+            url.addQueryItem("http_version", version.toString())
+            url.addQueryItem("disable_version_fallback", disable_version_fallback.toString())
+        }
         if (tls.server_name.isNotEmpty()) url.addQueryItem("sni", tls.server_name)
         if (tls.utls.enabled && tls.utls.fingerPrint.isNotEmpty()) url.addQueryItem("fp", tls.utls.fingerPrint)
         if (tls.insecure) url.addQueryItem("allowInsecure", "1")
@@ -326,7 +341,9 @@ class MasqueClient : Outbound("masque-client") {
         }
         url.addQueryItems(baseLinkQuery())
         if (name.isNotEmpty()) url.fragment = name
-        return url.build()
+        val link = url.build()
+        val copy = MasqueClient()
+        return if (copy.parseFromLink(link) && copy.exportToJson().toCompact() == exportToJson().toCompact()) link else ""
     }
 
     override fun exportToJson(): JsonObject {
