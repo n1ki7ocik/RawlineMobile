@@ -143,7 +143,7 @@ object ProfileManager {
         // One identity per phone, as the original apps send ANDROID_ID: servers bind passwords to it,
         // so a profile added again must not look like another device.
         if(outbound is app.rawline.mobile.outbound.types.Qwdtt && !outbound.deviceIdProvided) {
-            outbound.deviceId = app.rawline.mobile.bg.carrier.NativeHashPolicy.defaultDeviceId(app.rawline.mobile.group.DeviceDetails.get().hwid)
+            outbound.deviceId = app.rawline.mobile.bg.carrier.NativeHashPolicy.ownDeviceId()
             outbound.deviceIdProvided = true
         }
     }

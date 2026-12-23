@@ -637,7 +637,7 @@ internal object SubscriptionRefresh {
 
         suspend fun add(outbound: Outbound) {
             if(outbound is app.rawline.mobile.outbound.types.Qwdtt && !outbound.deviceIdProvided) {
-                outbound.deviceId=NativeHashPolicy.defaultDeviceId(DeviceDetails.get().hwid)
+                outbound.deviceId=NativeHashPolicy.ownDeviceId()
                 outbound.deviceIdProvided=true
             }
             val entry = NewEntry(outbound.displayTypeAndName())

@@ -59,6 +59,8 @@ object NativeHashPolicy {
     }.toCompact()
     fun defaultDeviceId(hwid: String): String = java.util.UUID.nameUUIDFromBytes(
         ("Rawline-native:"+hwid).toByteArray(Charsets.UTF_8)).toString()
+    /** One identity per phone: servers bind passwords to it. */
+    fun ownDeviceId(): String = defaultDeviceId(app.rawline.mobile.group.DeviceDetails.get().hwid)
     fun preserve(incoming: Qwdtt, previous: List<Qwdtt>) {
         val sameType = previous.filter { it.type == incoming.type }
         val named = if(incoming.name.isNotBlank()) sameType.filter { it.name == incoming.name } else emptyList()

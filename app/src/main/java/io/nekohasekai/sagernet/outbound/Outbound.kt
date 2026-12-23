@@ -348,10 +348,13 @@ abstract class Outbound(@JvmField var type: String) {
     fun exportJsonLink(stripMetadata: Boolean = false): String {
         val json = exportToJson()
         if (stripMetadata) json.remove("tag")
-        // Two people sharing one id would be one device to the server. A qwdtt:// link carries it by its own format.
-        else if (type != "qwdtt") json.remove("device_id")
+        // Two people sharing one id would be one device to the server.
+        else if (!sharesDeviceId()) json.remove("device_id")
         return "rawline://add/" + Base64Strict.encode(json.toCompact(), urlSafe = true, padding = false)
     }
+
+    /** An older qWDTT server may be bound to another device's id, which then travels in the link. */
+    protected open fun sharesDeviceId(): Boolean = false
 
     open fun parseFromLink(link: String): Boolean = parseFromLink(LinkParser.parse(link))
 

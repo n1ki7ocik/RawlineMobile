@@ -154,13 +154,17 @@ open class Qwdtt : Outbound("qwdtt"), app.rawline.mobile.bg.carrier.NativeCarrie
             if(wdttLink) { it["legacy"]=true;it["wg_port"]=wdttWgPort;it["local_port"]=wdttLocalPort }
         }
     override fun exportIdentity()=exportToJson().also { it.remove("prefer_teams");it.remove("tag");it.remove("device_id");it.remove("hash_source");it.remove("manual_hashes_override") }
+    /** This phone's own id stays here; a profile not saved yet has a random one, which is nobody's. */
+    override fun sharesDeviceId()=type=="qwdtt" && deviceIdProvided &&
+        deviceId!=runCatching { app.rawline.mobile.bg.carrier.NativeHashPolicy.ownDeviceId() }.getOrNull()
     override fun exportToLink():String {
         if(wdttLink) return "wdtt://$server:$serverPort:$wdttWgPort:$wdttLocalPort:"+LinkCodec.percentEncodeAll(password)+":"+hashes.joinToString(",")+
             if(name.isNotBlank()) "#"+LinkCodec.percentEncodeAll(name) else ""
         val url=LinkBuilder("qwdtt");url.host="config";url.plusAsEscape=true
         url.addQueryItem("peer",Hosts.displayAddress(server,serverPort))
         url.addQueryItem("pass",password);url.addQueryItem("hashes",hashes.joinToString(","))
-        for((key,value) in exportToJson()) if(key in listOf("mode","raw_port","workers","obfs","go_dns","device_id","vk_anon_path","captcha_mode")) url.addQueryItem(key,value.toString())
+        for((key,value) in exportToJson()) if(key in listOf("mode","raw_port","workers","obfs","go_dns","vk_anon_path","captcha_mode")) url.addQueryItem(key,value.toString())
+        if(sharesDeviceId()) url.addQueryItem("device_id",deviceId)
         url.addQueryItem("turn_tcp",if(turnTcp) "1" else "0");url.addQueryItem("name",name)
         url.addQueryItem("direct",directPort.toString())
         if(diagKey.isNotEmpty()) url.addQueryItem("dk",diagKey)

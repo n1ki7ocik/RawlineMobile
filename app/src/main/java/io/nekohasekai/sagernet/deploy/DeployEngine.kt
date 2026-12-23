@@ -3,7 +3,6 @@ package app.rawline.mobile.deploy
 import app.rawline.mobile.bg.carrier.AccountLab
 import app.rawline.mobile.bg.carrier.NativeHashPolicy
 import app.rawline.mobile.database.DataStore
-import app.rawline.mobile.group.DeviceDetails
 import app.rawline.mobile.ktx.app
 import app.rawline.mobile.bg.carrier.VkRelayAccount
 import app.rawline.mobile.outbound.types.WdttPlus
@@ -601,6 +600,5 @@ object DeployEngine {
             return channel.exitStatus to output.toString()
         } finally { channel.disconnect() }
     }
-    private fun ownDeviceId(): String =
-        NativeHashPolicy.defaultDeviceId(DeviceDetails.get().hwid)
+    private fun ownDeviceId(): String = NativeHashPolicy.ownDeviceId()
 }
