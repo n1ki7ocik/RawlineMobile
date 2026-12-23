@@ -124,6 +124,27 @@ class DesktopParityImportTest {
         assertFalse(outbounds.getValue("192.0.2.6").contains("detour"))
     }
 
+    /** Rawline for iOS shares the core's own JSON. */
+    @Test fun serversSharedByTheIosAppAreImported() {
+        val key = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+        val uuid = "bf000d23-0752-40b4-affe-68f7707a9661"
+        fun shared(text: String): Outbound {
+            val result = ProfileImport.parse("rawline://add/" + app.rawline.mobile.outbound.link.Base64Strict.encode(text, urlSafe = true, padding = false))
+            assertEquals(result.messages.toString(), 1, result.outbounds.size)
+            return result.outbounds.single().also { assertEquals("iOS", it.name) }
+        }
+        assertEquals("vless", shared("""{"type":"vless","tag":"iOS","server":"192.0.2.1","server_port":443,"uuid":"$uuid","tls":{"enabled":true}}""").type)
+        assertEquals("xrayvless", shared("""{"protocol":"vless","tag":"iOS","settings":{"address":"192.0.2.1","port":443,"id":"$uuid","encryption":"none"},"streamSettings":{"network":"xhttp","security":"tls","xhttpSettings":{"path":"/a"}}}""").type)
+        val wireGuard = shared("""{"type":"wireguard","tag":"iOS","address":["10.0.0.2/32"],"private_key":"$key","workers":2,"peers":[{"address":"192.0.2.1","port":51820,"public_key":"$key","allowed_ips":["0.0.0.0/0"]}]}""") as app.rawline.mobile.outbound.types.WireGuard
+        assertEquals(2, wireGuard.worker_count)
+        assertEquals("192.0.2.1", wireGuard.peer.address)
+        val masque = shared("""{"type":"masque-client","tag":"iOS","server":"192.0.2.1","server_port":8443,"address":["10.0.0.2/32"],"mtu":1400,"version":3,"disable_version_fallback":true,"headers":{"X-A":"b"},"tls":{"enabled":true}}""") as app.rawline.mobile.outbound.types.MasqueClient
+        assertEquals(1400, masque.mtu)
+        assertEquals(3, masque.version)
+        assertTrue(masque.disable_version_fallback)
+        assertEquals(listOf("X-A", "b"), masque.headers)
+    }
+
     @Test fun singBoxConfigWithRoutingSplitsIntoServers() {
         val body = """{"inbounds":[{"type":"mixed","listen_port":2080}],"outbounds":[{"type":"selector","tag":"select","outbounds":["v","h"]},{"type":"vless","tag":"v","server":"192.0.2.1","server_port":443,"uuid":"bf000d23-0752-40b4-affe-68f7707a9661"},{"type":"hysteria2","tag":"h","server":"192.0.2.2","server_port":443,"password":"p"},{"type":"direct","tag":"direct"}],"route":{"final":"select"}}"""
         val result = ProfileImport.parse(body)
