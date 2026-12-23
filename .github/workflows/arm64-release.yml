@@ -1,6 +1,10 @@
 name: Build arm64 Release Asset
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - with-tailscale
+    paths:
+      - .github/workflows/arm64-release.yml
 permissions:
   contents: write
 jobs:
