@@ -110,7 +110,8 @@ fi
 transport=datachannel
 if [[ $provider == vkteams ]]; then transport=vp8channel; fi
 if [[ -f $unit ]]; then cp "$unit" "$stage/old.unit"; fi
-printf '{"mode":"srv","auth":{"provider":"%s"},"room":{"id":"%s"},"crypto":{"key":"%s"},"net":{"transport":"%s","dns":"%s"}}\n' "$provider" "$room" "$key" "$transport" "$dns" >"$stage/config.json"
+# Without udp.enabled olcRTC serves TCP alone: no calls and no QUIC.
+printf '{"mode":"srv","auth":{"provider":"%s"},"room":{"id":"%s"},"crypto":{"key":"%s"},"net":{"transport":"%s","dns":"%s"},"udp":{"enabled":true}}\n' "$provider" "$room" "$key" "$transport" "$dns" >"$stage/config.json"
 cat >"$stage/unit" <<UNIT
 [Unit]
 Description=Rawline olcRTC

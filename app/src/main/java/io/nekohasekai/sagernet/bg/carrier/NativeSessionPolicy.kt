@@ -110,6 +110,15 @@ internal object NativeSessionPolicy {
         "protocol" -> "Клиент и сервер несовместимы по версии протокола. Обновите сервер или клиент"
         else -> "Сервер отказал в доступе"
     }
+    /** The AIVPN client writes this and stops for good; a key switched off for a while is asked again and has no such line. */
+    private const val AIVPN_REFUSED="Handshake rejected by server: "
+    private fun aivpnRefusal(reason:String):String = when {
+        reason.startsWith("one-time key already used") -> "Одноразовый ключ AIVPN уже использован. Получите новый ключ на сервере"
+        reason.startsWith("client expired") -> "Срок действия ключа AIVPN истёк. Продлите доступ на сервере"
+        reason.startsWith("access revoked") -> "Доступ по этому ключу AIVPN отозван на сервере"
+        reason.startsWith("mTLS certificate rejected") -> "Сервер AIVPN не принял сертификат устройства"
+        else -> "Сервер AIVPN отказал в доступе"
+    }
     private const val DEVICE_BOUND="Пароль уже привязан к другому устройству. Для этого устройства или клиента создайте на сервере отдельный доступ или сбросьте привязку"
     private val rejectionCode=Regex("(?:SERVER_REJECTED_V1\\||DENIED:)([a-z_]+)")
     private fun boundElsewhere(line:String)=line.contains("привязан к другому устройству") || line.contains("уже привязан")
@@ -124,6 +133,7 @@ internal object NativeSessionPolicy {
         line.contains("[MRTT] FATAL_PROTOCOL:") -> line.substringAfter("[MRTT] FATAL_PROTOCOL:").trim()
         line.trim() == "FATAL_FREETURN: ${FreeTurnRetry.EXPIRED}" -> FreeTurnRetry.EXPIRED
         line.contains("FATAL_FREETURN:") -> "Ошибка FreeTurn: " + line.substringAfter("FATAL_FREETURN:").trim()
+        line.contains(AIVPN_REFUSED) && line.contains("not retrying") -> aivpnRefusal(line.substringAfter(AIVPN_REFUSED))
         line.contains("SSTP_AUTH_FAILED") -> "Сервер SSTP отклонил авторизацию: проверьте имя пользователя и пароль"
         line.contains("SSTP_TLS_FAILED") -> "Ошибка TLS SSTP: проверьте сертификат сервера и SNI"
         line.contains("FATAL_SSTP:") -> "Ошибка SSTP: " + line.substringAfter("FATAL_SSTP:").trim()

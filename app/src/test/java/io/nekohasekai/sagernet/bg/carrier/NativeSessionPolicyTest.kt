@@ -116,6 +116,11 @@ class NativeSessionPolicyTest {
         assertNull(NativeSessionPolicy.exitReason("[КЛИЕНТ] Все воркеры завершены"))
         assertNull(NativeSessionPolicy.exitReason("[ГРУППА #1] Ошибка кредов:   "))
     }
+    @Test fun refusedAivpnKeyNamesItsCause() {
+        assertEquals("Доступ по этому ключу AIVPN отозван на сервере", NativeSessionPolicy.startupFailure("ERROR aivpn: Handshake rejected by server: access revoked — not retrying"))
+        assertTrue(NativeSessionPolicy.startupFailure("Handshake rejected by server: client expired — not retrying")!!.contains("истёк"))
+        assertNull(NativeSessionPolicy.startupFailure("Handshake rejected by server: client disabled (reason=3)"))
+    }
     @Test fun bridgeAndServerRefusalsKeepTheirExactCause() {
         val bound = NativeSessionPolicy.rejectionMessage("device_mismatch")
         // The bundled CSQTT bridge rewrites FATAL_AUTH into its own sentence.
