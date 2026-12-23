@@ -534,7 +534,10 @@ class MasterDns : Outbound("masterdns") {
         return true
     }
 
-    /** masterdns::ExportToLink (masterdns.cpp): the readable dnst:// form. */
+    /**
+     * masterdns::ExportToLink (masterdns.cpp). Empty when dnst:// has no place for a setting (several domains, duplication,
+     * MTU): the profile is then shared in Rawline's own form. The resolver IP list belongs to this installation.
+     */
     override fun exportToLink(): String {
         val link = DnstLink()
         link.tag = name
@@ -544,7 +547,11 @@ class MasterDns : Outbound("masterdns") {
         link.params["mkey"] = encryption_key
         val method = masterDnsEncryptionMethods.indexOf(encryption_method)
         link.params["encryption"] = (if (method >= 0) method else 1).toString()
-        return DnsTunnels.encodeLink(link, false)
+        link.resolvers = resolvers.lines
+        val text = DnsTunnels.encodeLink(link, link.resolvers.isNotEmpty())
+        val own = exportToJson().also { it.remove("resolver_list") }
+        val copy = MasterDns()
+        return if (copy.parseFromLink(text) && copy.exportToJson().toCompact() == own.toCompact()) text else ""
     }
 
     /** masterdns::ExportToJson (masterdns.cpp). */

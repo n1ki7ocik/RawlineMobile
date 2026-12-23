@@ -42,6 +42,19 @@ class WdttPlusLinkTest {
         assertEquals(profile.exportToJson().also { it.remove("device_id") }.toCompact(), again.exportToJson().also { it.remove("device_id") }.toCompact())
     }
 
+    @Test fun connectionSettingsTravelInTheLink() {
+        val plain = WdttPlus().apply {
+            assertTrue(parseFromLink("wdtt://connect?v=1&host=192.0.2.5&dtls=56000&wg=56001&local=9000&password=p&hashes=$hash&max_workers=36"))
+        }
+        assertFalse(plain.exportToLink().contains("turn_sni") || plain.exportToLink().contains("&workers="))
+        plain.apply {
+            workers = 18; tcpOnly = true; turnSni = ""; fingerprint = "chrome"; clientIds = "6287487"
+            rtMasque = true; rtMasqueServerBootstrap = true; vkCallsPreflight = false
+        }
+        val again = WdttPlus().apply { assertTrue(parseFromLink(plain.exportToLink())) }
+        assertEquals(plain.exportToJson().also { it.remove("device_id") }.toCompact(), again.exportToJson().also { it.remove("device_id") }.toCompact())
+    }
+
     @Test fun plainWdttLinksRunOnQwdttByDefault() {
         val profile = ProfileImport.parse("wdtt://31.76.50.112:56000:56001:9000:secret:$hash").outbounds.single() as WdttPlus
         assertEquals("WDTT · qWDTT (WG)", profile.displayType())

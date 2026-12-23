@@ -562,7 +562,12 @@ class Dnstt : Outbound("dnstt") {
                 params["password"] = ss_password
             }
         }
-        return DnsTunnels.encodeLink(link, needsJson)
+        // Empty when dnst:// has no place for a setting (rate limits, an SSH host key): see MasterDns.exportToLink.
+        link.resolvers = resolvers.lines
+        val text = DnsTunnels.encodeLink(link, needsJson || link.resolvers.isNotEmpty())
+        val own = exportToJson().also { it.remove("resolver_list") }
+        val copy = Dnstt()
+        return if (copy.parseFromLink(text) && copy.exportToJson().toCompact() == own.toCompact()) text else ""
     }
 
     /** dnstt::ExportToJson (dnstt.cpp). */

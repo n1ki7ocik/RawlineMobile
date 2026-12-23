@@ -109,6 +109,10 @@ class WdttPlus : Qwdtt() {
             if (limit !in 9..108 || limit % 9 != 0) return false
             obj["max_workers"] = limit; obj["workers"] = limit
         }
+        // Rawline's own additions: WDTT Plus skips names it does not know.
+        if (q.has("workers")) obj["workers"] = q.valueFully("workers").toIntOrNull() ?: return false
+        for (key in listOf("turn_sni", "fingerprint", "client_ids")) if (q.has(key)) obj[key] = q.valueFully(key)
+        for (key in listOf("tcp_only", "rt_masque", "rt_masque_server_bootstrap", "vkcalls_preflight")) if (q.has(key)) obj[key] = q.valueFully(key) == "1"
         return parseFromJson(obj)
     }
 
@@ -133,6 +137,15 @@ class WdttPlus : Qwdtt() {
         url.addQueryItem("password", password); url.addQueryItem("hashes", hashes.joinToString(","))
         if (name.isNotBlank()) url.addQueryItem("name", name)
         if (maxWorkers in 9..108) url.addQueryItem("max_workers", maxWorkers.toString())
+        // Only what differs from a new profile, under names WDTT Plus skips.
+        if (workers != (if (maxWorkers >= 9) normalizeWorkers(maxWorkers, maxWorkers) else 18)) url.addQueryItem("workers", workers.toString())
+        if (turnSni != "ya.ru") url.addQueryItem("turn_sni", turnSni)
+        if (fingerprint != "firefox") url.addQueryItem("fingerprint", fingerprint)
+        if (clientIds != "6287487,8202606") url.addQueryItem("client_ids", clientIds)
+        if (tcpOnly) url.addQueryItem("tcp_only", "1")
+        if (rtMasque) url.addQueryItem("rt_masque", "1")
+        if (rtMasqueServerBootstrap) url.addQueryItem("rt_masque_server_bootstrap", "1")
+        if (!vkCallsPreflight) url.addQueryItem("vkcalls_preflight", "0")
         return url.build()
     }
 
