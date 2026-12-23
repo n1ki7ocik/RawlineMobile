@@ -1458,7 +1458,7 @@ class MobileHomeFragment : ToolbarFragment() {
                     })
                     row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
                     val pinnedServer=profile.id in pinnedProfileIds
-                    if(pinnedServer) row.addView(ImageView(requireContext()).apply { setImageResource(R.drawable.ic_mobile_pin); imageTintList=android.content.res.ColorStateList.valueOf(muted); contentDescription=getString(R.string.qmobile_pinned) },LinearLayout.LayoutParams(dp(16),dp(16)))
+                    if(pinnedServer) row.addView(ImageView(requireContext()).apply { setImageResource(R.drawable.ic_mobile_pin_small); imageTintList=android.content.res.ColorStateList.valueOf(muted); contentDescription=getString(R.string.qmobile_pinned) },LinearLayout.LayoutParams(dp(16),dp(16)))
                     if(profile.id in signature.warp) row.addView(ImageView(requireContext()).apply { setImageResource(R.drawable.ic_warp_cloud); contentDescription=ru("Трафик идёт через Cloudflare WARP") },LinearLayout.LayoutParams(dp(18),dp(18)).apply { marginStart=dp(6) })
                     val latency=FrameLayout(requireContext()).apply { tag=profile.latency }
                     nextLatencyViews[profile.id]=latency
@@ -1472,12 +1472,12 @@ class MobileHomeFragment : ToolbarFragment() {
                             openSwipe?.closeActions(); startActivity(AutoSelectorStatusActivity.intent(requireContext(),profile.id))
                         } else null,
                         iconAction(R.drawable.ic_mobile_test,getString(R.string.qmobile_tests),Color.rgb(36,171,85)) { openSwipe?.closeActions(); testMenu(longArrayOf(profile.id),profile.displayName(),group.id) },
-                        iconAction(R.drawable.ic_service_check, getString(R.string.service_check), Color.rgb(78,110,171)) {
+                        iconAction(R.drawable.ic_mobile_globe, getString(R.string.service_check), Color.rgb(78,110,171)) {
                             openSwipe?.closeActions()
                             profileServiceCheck(profile)
                         },
                         iconAction(R.drawable.ic_mobile_share,getString(R.string.qmobile_share),Color.rgb(60,132,190)) { shareProfile(profile) },
-                        iconAction(R.drawable.ic_mobile_pin,getString(if(pinnedServer) R.string.qmobile_unpin else R.string.qmobile_pin),Color.rgb(201,140,40)) { openSwipe?.closeActions(); togglePinnedProfile(profile.id) },
+                        iconAction(if(pinnedServer) R.drawable.ic_mobile_pin_off else R.drawable.ic_mobile_pin,getString(if(pinnedServer) R.string.qmobile_unpin else R.string.qmobile_pin),Color.rgb(201,140,40)) { openSwipe?.closeActions(); togglePinnedProfile(profile.id) },
                         iconAction(R.drawable.ic_mobile_delete,getString(R.string.qmobile_delete),Color.rgb(220,66,61)) {
                             viewLifecycleOwner.lifecycleScope.launch {
                                 val result=withContext(Dispatchers.IO) { ProfileManager.batchDeleteProfiles(listOf(profile.id),stopRunning=true) }
@@ -1919,7 +1919,7 @@ class MobileHomeFragment : ToolbarFragment() {
             }
         }
         val pinned=group.id in pinnedGroups()
-        entry(getString(if(pinned) R.string.qmobile_unpin else R.string.qmobile_pin),R.drawable.ic_mobile_pin) { val ids=pinnedGroups().toMutableSet();if(pinned) ids.remove(group.id) else ids.add(group.id);DataStore.mobilePinnedGroups=ids.joinToString(",");refresh() }
+        entry(getString(if(pinned) R.string.qmobile_unpin else R.string.qmobile_pin),if(pinned) R.drawable.ic_mobile_pin_off else R.drawable.ic_mobile_pin) { val ids=pinnedGroups().toMutableSet();if(pinned) ids.remove(group.id) else ids.add(group.id);DataStore.mobilePinnedGroups=ids.joinToString(",");refresh() }
         entry(getString(R.string.qmobile_delete),R.drawable.ic_mobile_delete) {
             viewLifecycleOwner.lifecycleScope.launch {
                 val previous=groupAfterRemoval(renderedGroupOrder,group.id)

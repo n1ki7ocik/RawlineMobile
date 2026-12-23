@@ -42,7 +42,7 @@ object MobileSettingsStyle {
                         preference.key=="qmobileCore" -> app.rawline.mobile.R.drawable.ic_mobile_core
                         preference.key=="settingsBackup" -> app.rawline.mobile.R.drawable.ic_mobile_backup
                         preference.fragment?.contains("UpdateSettings")==true -> app.rawline.mobile.R.drawable.ic_mobile_update
-                        preference.fragment?.contains("Appearance")==true -> app.rawline.mobile.R.drawable.ic_mobile_pumpkin
+                        preference.fragment?.contains("Appearance")==true -> app.rawline.mobile.R.drawable.ic_mobile_style
                         preference.fragment?.contains("Testing")==true -> app.rawline.mobile.R.drawable.ic_mobile_test
                         preference.key=="qmobileRouting" -> app.rawline.mobile.R.drawable.ic_mobile_route
                         preference.fragment?.contains("Dns")==true -> app.rawline.mobile.R.drawable.ic_mobile_globe
