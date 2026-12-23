@@ -124,7 +124,11 @@ object CoreConfigs {
         }
         // Provider routing below still wins over the routing profile's own DNS, which wins over Settings > DNS.
         val dns = route.activeDns()
-        var settings = SettingsMapper.generatorSettings(dns).copy(deferRuleSets = deferRuleSets)
+        var settings = SettingsMapper.generatorSettings(dns).copy(
+            deferRuleSets = deferRuleSets,
+            // Only a config that will run has bridge ports to lease.
+            bundledRuleSets = if (ports != null) app.rawline.mobile.bg.BundledRuleSets.install() else emptySet(),
+        )
         settings = when (diagnosticInbound) {
             "tun-in" -> settings.copy(vpnMode = true)
             "mixed-in", "http-in" -> settings.copy(vpnMode = false, mixedInboundEnabled = true)

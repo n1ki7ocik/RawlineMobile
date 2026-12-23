@@ -1777,6 +1777,8 @@ class ConfigGenerator @JvmOverloads constructor(
             // (rule_set_remote.go:97-140); the updater then fetches such a set right away (rule_set_updater.go:45-50).
             ruleSet["initial_path"] = EMPTY_RULE_SET_PATH
         }
+        // The presets' sets ship with the app, so their first start needs no download.
+        if (tag in settings.bundledRuleSets) ruleSet["initial_path"] = "$BUNDLED_RULE_SET_DIR/$tag.srs"
         if (settings.directPublicRuleSets && !settings.deferRuleSets) {
             val uri = runCatching { java.net.URI(url) }.getOrNull()
             if (uri != null && uri.scheme == "https" && uri.port in listOf(-1, 443) && uri.rawUserInfo == null &&
@@ -1889,6 +1891,9 @@ class ConfigGenerator @JvmOverloads constructor(
 
         /** The empty binary rule-set a deferred start begins uncached sets with, relative to the core's working dir. */
         const val EMPTY_RULE_SET_PATH = "empty-rule-set.srs"
+
+        /** The unpacked bundled rule-sets (`<tag>.srs`), relative to the core's working dir. */
+        const val BUNDLED_RULE_SET_DIR = "rule-sets"
 
         private val SELECTOR_PREFIXES = listOf("ruleset:", "domain:", "suffix:", "keyword:", "regex:", "ip:")
 
