@@ -348,7 +348,6 @@ object ProfileManager {
         val moved = ArrayList<Long>()
         SagerDatabase.instance.runInTransaction {
             var order = dao.nextOrder(groupId)
-            val moved = ArrayList<Long>()
             for (chunk in profileIds.distinct().chunked(CHUNK)) {
                 val movable = dao.idsOutsideGroup(chunk, groupId).toHashSet()
                 if (movable.isEmpty()) continue

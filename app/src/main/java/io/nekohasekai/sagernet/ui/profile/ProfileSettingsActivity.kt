@@ -397,8 +397,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
         menu.findItem(R.id.action_apply)?.apply { isVisible = DataStore.dirty; icon?.setTint(app.rawline.mobile.ui.MobilePalette.accent(this@ProfileSettingsActivity)) }
         menu.findItem(R.id.action_move)?.apply {
             if (DataStore.editingId != 0L // not new profile
-                && SagerDatabase.groupDao.getById(DataStore.editingGroup)?.isSubscription == false
-                && SagerDatabase.groupDao.allGroups().count { !it.isSubscription } > 1 // have other basic group
+                && SagerDatabase.groupDao.allGroups().any { !it.archive && it.id != DataStore.editingGroup }
             ) isVisible = true
         }
         menu.findItem(R.id.action_create_shortcut)?.apply {
@@ -545,7 +544,7 @@ abstract class ProfileSettingsActivity<T : Outbound>(
                 val activity = requireActivity() as ProfileSettingsActivity<*>
                 val ent = activity.proxyEntity!!
                 val targets = SagerDatabase.groupDao.allGroups()
-                    .filter { !it.isSubscription && it.id != ent.groupId }
+                    .filter { !it.archive && it.id != ent.groupId }
                 MobileAlertDialogBuilder(activity)
                     .setTitle(R.string.profiles_move_to_group)
                     .setItems(targets.map { it.displayName() }.toTypedArray()) { _, which ->
