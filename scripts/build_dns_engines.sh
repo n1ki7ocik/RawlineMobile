@@ -29,6 +29,7 @@ COTTENDNS=ac8e86ed83a5006ab320468daaebe759d9574da6
 fetch_source "$SOURCE/cottendns" https://github.com/TaJirax/cottenDNS.git "$COTTENDNS"
 mkdir -p "$SOURCE/cottendns/cmd/rawline-cottendns"
 cp "$ROOT/carriers/cottendns/"*.go "$SOURCE/cottendns/cmd/rawline-cottendns/"
+(cd "$SOURCE/cottendns"; python3 "$ROOT/carriers/cottendns/patch/prepare_cottendns.py"; env -u GOARM -u CC GOOS= GOARCH= CGO_ENABLED=0 go test ./internal/client -run PingLeavesReset)
 (cd "$SOURCE/cottendns"; env -u GOARM -u CC GOOS= GOARCH= CGO_ENABLED=0 go test ./cmd/rawline-cottendns)
 (cd "$SOURCE/cottendns"; go build -trimpath -buildvcs=false -buildmode=pie -ldflags="$FLAGS" -o "$OUT/libcottendns.so" ./cmd/rawline-cottendns)
 cp "$SOURCE/cottendns/LICENSE" "$OUT/CottenDNS-LICENSE"

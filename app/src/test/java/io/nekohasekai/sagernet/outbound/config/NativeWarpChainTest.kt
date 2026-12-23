@@ -64,6 +64,22 @@ class NativeWarpChainTest {
         assertEquals("xtls-rprx-vision",flow("wireguard"))
     }
 
+    /** A MASQUE profile of the user's own in a chain needs the same as the built-in one. */
+    @Test fun ownMasqueReachesUdp443ThroughVisionInAChain() {
+        fun flow(exit:Outbound):String {
+            val entry=app.rawline.mobile.outbound.types.XrayVless().apply {
+                server="192.0.2.1";serverPort=443;uuid="00000000-0000-0000-0000-000000000001";flow="xtls-rprx-vision"
+            }
+            val profiles=mapOf<Long,Outbound>(1L to entry,2L to exit,3L to app.rawline.mobile.outbound.types.Chain().apply { list=arrayListOf(1,2) })
+            val result=ConfigGenerator(ProfileProvider { profiles[it] },settings.copy(enableWarp=false)).build(3)
+            assertNull(result.error)
+            assertEquals("xtls-rprx-vision",entry.flow)
+            return result.xrayConfig.orEmpty().let { Regex("xtls-rprx-vision[-a-z0-9]*").find(it)?.value.orEmpty() }
+        }
+        assertEquals("xtls-rprx-vision-udp443",flow(WarpHop.outbound(settings.copy(warpMode="masque"))))
+        assertEquals("xtls-rprx-vision",flow(Socks().apply { server="192.0.2.2";serverPort=1080 }))
+    }
+
     @Test fun coldMasqueRuleSetsUseTheUpstreamProfile() {
         val profile = Socks().apply { server = "192.0.2.1"; serverPort = 1080 }
         fun buildRoute(config: GeneratorSettings, final: Long = OutboundIds.PROXY): JsonObject {
