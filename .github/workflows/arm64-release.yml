@@ -1,0 +1,34 @@
+name: Build arm64 Release Asset
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/android-build
+        with:
+          tasks: app:assembleOssDebug
+      - name: List built APKs
+        run: ls -lh app/build/outputs/apk/oss/debug/
+      - name: Publish arm64 APK to prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/oss/debug -name '*arm64-v8a*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            APK=$(find app/build/outputs/apk/oss/debug -name '*.apk' | head -n 1)
+          fi
+          test -s "$APK"
+          ls -lh "$APK"
+          OUT="RawlineMobile-tailscale-arm64-v8a.apk"
+          cp "$APK" "$OUT"
+          gh release delete with-tailscale-test --yes || true
+          gh release create with-tailscale-test "$OUT" \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "RawlineMobile (with_tailscale, arm64-v8a)" \
+            --notes "Debug arm64-v8a build with sing-box with_tailscale enabled."
