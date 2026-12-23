@@ -3348,8 +3348,8 @@ internal fun buildFreeWarpInstallScript(mtu: Int = 1280): String {
           exit 3
         }
         rm -f /tmp/wdtt-wgcf-register.log /tmp/wdtt-wgcf-generate.log
-        # With IPv6 turned off for new interfaces wg-quick fails on the profile's IPv6 address: WARP then goes over IPv4.
-        if [ "${'$'}(sysctl -n net.ipv6.conf.default.disable_ipv6 2>/dev/null || true)" = 1 ]; then
+        # With IPv6 turned off (in sysctl or in the kernel, which then has no such keys) wg-quick fails on the profile's IPv6 address: WARP then goes over IPv4.
+        case "${'$'}(sysctl -n net.ipv6.conf.all.disable_ipv6 net.ipv6.conf.default.disable_ipv6 2>/dev/null || echo 1)" in *1*)
           (umask 077; awk '
             /^[[:space:]]*(Address|AllowedIPs)[[:space:]]*=/ {
               key=${'$'}0; sub(/[[:space:]]*=.*/, "", key); value=${'$'}0; sub(/^[^=]*=/, "", value)
@@ -3364,7 +3364,7 @@ internal fun buildFreeWarpInstallScript(mtu: Int = 1280): String {
             { print }
           ' "${'$'}RAW_PROFILE" >"${'$'}RAW_PROFILE.ipv4") && mv -f "${'$'}RAW_PROFILE.ipv4" "${'$'}RAW_PROFILE"
           echo "IPv6 на сервере отключён: WARP настроен по IPv4."
-        fi
+        ;; esac
         grep -Eq '^[[:space:]]*\[Interface\][[:space:]]*${'$'}' "${'$'}RAW_PROFILE" || { echo WDTT_ERROR=warp_profile_invalid; exit 3; }
         grep -Eq '^[[:space:]]*PrivateKey[[:space:]]*=' "${'$'}RAW_PROFILE" || { echo WDTT_ERROR=warp_profile_invalid; exit 3; }
         grep -Eq '^[[:space:]]*Address[[:space:]]*=' "${'$'}RAW_PROFILE" || { echo WDTT_ERROR=warp_profile_invalid; exit 3; }

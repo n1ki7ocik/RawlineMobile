@@ -84,6 +84,9 @@ class DesktopParityImportTest {
         assertTrue(vless.messages.isNotEmpty())
         val group = ProfileImport.parse("""{"outbounds":[{"type":"socks","tag":"exit","server":"192.0.2.8","server_port":1080,"detour":"select"},{"type":"selector","tag":"select","outbounds":["exit"]}]}""")
         assertTrue(group.outbounds.isEmpty())
+        fun reference(options: String) = ProfileImport.parse("""{"outbounds":[{"type":"socks","tag":"exit","server":"192.0.2.8","server_port":1080,"detour":{"tag":"front"$options}},{"type":"http","tag":"front","server":"192.0.2.6","server_port":8080}]}""")
+        assertEquals(listOf("chain", "http"), reference("").outbounds.map { it.type })
+        assertEquals(listOf("http"), reference(""","peer":"a"""").outbounds.map { it.type })
     }
 
     private fun addresses(outbound: Outbound) = (outbound as Chain).list.map { EmbeddedHops.outbound(it)!!.server }

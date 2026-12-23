@@ -146,8 +146,18 @@ object ProfileImport {
     private class FrontHop(val outbound: Outbound?, val next: String)
 
     /** sing-box matches option names in any case. */
-    private fun singBoxDetour(out: JsonObject): String =
-        out.sortedKeys().firstNotNullOfOrNull { key -> if (key.equals("detour", ignoreCase = true)) out.string(key).ifEmpty { null } else null }.orEmpty()
+    private fun singBoxDetour(out: JsonObject): String {
+        for (key in out.sortedKeys()) {
+            if (!key.equals("detour", ignoreCase = true)) continue
+            // Since 1.15.0-beta.5 it may be an object: its tag and options this core does not know, which name no hop here.
+            if (out.isObject(key)) {
+                val reference = out.obj(key)
+                return reference.string("tag").takeIf { it.isNotEmpty() && reference.sortedKeys().size == 1 } ?: reference.toCompact()
+            }
+            if (out.string(key).isNotEmpty()) return out.string(key)
+        }
+        return ""
+    }
 
     /** The outbound this one dials through; panels still write proxySettings, which Xray replaced with sockopt.dialerProxy. */
     private fun xrayHopTag(out: JsonObject): String =

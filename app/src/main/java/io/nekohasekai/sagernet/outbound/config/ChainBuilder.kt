@@ -55,7 +55,7 @@ internal class HopChainOptions(
     val tailDetour: String = "",
     val tailResolvesViaDns: Boolean = false,
     /** A MASQUE hop runs above: its QUIC to UDP/443 is what Vision refuses unless told otherwise. */
-    val carriesMasque: Boolean = false,
+    val carriesQuic: Boolean = false,
 )
 
 /** memberBridges (generate.cpp:1563-1574): the loopback bridges one auto-selector member chain will create. */
@@ -465,7 +465,7 @@ internal class ChainBuilder(
         val leadingOpts = HopChainOptions(
             req.prefix, req.includeProxy, req.link, req.startSuffix, markIngress = false, warpWrap = req.warpWrap,
             tailDetour = if (xrayHops.isEmpty()) req.tailDetour else "", tailResolvesViaDns = req.tailResolvesViaDns,
-            carriesMasque = initialSingHops.any { it.outbound.type == "masque" },
+            carriesQuic = initialSingHops.any { WarpHop.carriesQuic(it.outbound) },
         )
         // The synthetic bridge socks hop counts, so the tailing numbering continues after it (D.8: proxy, config-1, config-2).
         val tailingStartSuffix = req.startSuffix + initialSingHops.size
@@ -573,7 +573,7 @@ internal class ChainBuilder(
                 state.xrayOutbounds.add(XrayBalancers.hop(Tags.XRAY_FULL_CONFIG_IN).also { it["tag"] = tag })
                 continue
             }
-            val result = hops[idx].outbound.buildXray(if (opts.carriesMasque) ctx.copy(visionUdp443 = true) else ctx)
+            val result = hops[idx].outbound.buildXray(if (opts.carriesQuic) ctx.copy(visionUdp443 = true) else ctx)
             if (!result.ok) {
                 state.error += result.error
                 return

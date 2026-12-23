@@ -92,7 +92,7 @@ if [[ -f $dir/config.json ]]; then
     if [[ ${#previous} == 64 ]]; then key=$previous; fi
     # A reinstall keeps the server's VK Teams call, so the profiles' link stays valid.
     if [[ $provider == vkteams && -z $room ]]; then
-        room=$(sed -n 's/.*"provider":"vkteams".*"id":"\(https:\/\/calls\.myteam\.mail\.ru\/join\/[a-zA-Z0-9_-]*\)".*/\1/p' "$stage/old.json")
+        room=$(sed -n 's/.*"provider":"vkteams".*"id":"\(https:\/\/calls\.myteam\.mail\.ru\/join\/[a-zA-Z0-9_-][a-zA-Z0-9_-]*\)".*/\1/p' "$stage/old.json")
     fi
 fi
 # olcRTC needs a resolver (net.dns): the VPS's own, as its other services use; 1.1.1.1 when it names none.

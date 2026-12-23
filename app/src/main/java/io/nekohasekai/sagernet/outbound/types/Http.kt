@@ -80,6 +80,13 @@ class Http : Outbound("http") {
         }
         // some providers set only the password (http://:token@host); the username must equal it
         if (username.isEmpty() && password.isNotEmpty()) username = password
+        // The same names as in a MASQUE link. A wrong value refuses the link: "HTTP/3 only" must not turn into any version.
+        if (q.has("http_version")) version = q.value("http_version").takeIf { it in HttpChecks.VERSIONS }?.toInt() ?: return false
+        if (q.has("disable_version_fallback")) disable_version_fallback = when (q.value("disable_version_fallback")) {
+            "true", "1" -> true
+            "false", "0" -> false
+            else -> return false
+        }
         if (q.has("path")) path = q.value("path")
         val rawHeaders = q.value("headers")
         if (rawHeaders.isNotEmpty()) {
@@ -140,6 +147,8 @@ class Http : Outbound("http") {
         if (headers.isNotEmpty()) {
             url.addQueryItemPercentEncoded("headers", headers.joinToString(",") { LinkCodec.encodeQueryPart(it).replace(",", "%2C") })
         }
+        if (version != 0) url.addQueryItem("http_version", version.toString())
+        if (disable_version_fallback) url.addQueryItem("disable_version_fallback", "true")
         url.addQueryItems(tls.exportToLink())
         url.addQueryItems(baseLinkQuery())
         return url.build()

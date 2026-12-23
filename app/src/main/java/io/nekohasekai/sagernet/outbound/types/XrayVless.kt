@@ -270,7 +270,7 @@ class XrayVless : Outbound("xrayvless") {
         settings["port"] = serverPort
         settings["id"] = uuid
         settings["encryption"] = encryption
-        // MASQUE WARP speaks QUIC to UDP/443, which Vision refuses unless told otherwise.
+        // The hop above speaks QUIC, usually to UDP/443, which Vision refuses unless told otherwise.
         if (flow.isNotEmpty() && flow != "none") settings["flow"] = if (ctx?.visionUdp443 == true && flow == "xtls-rprx-vision") "$flow-udp443" else flow
         return settings
     }

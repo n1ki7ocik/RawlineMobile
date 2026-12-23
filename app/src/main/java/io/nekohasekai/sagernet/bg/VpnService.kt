@@ -293,7 +293,9 @@ class VpnService : BaseVpnService(),
         // application's UID outside every TUN: a native probe may start while a
         // regular protocol is connected, after this builder has already run.
         val packages=TunApplicationPolicy.resolve(packageName,options.getIncludePackage().toList(),options.getExcludePackage().toList())
-        packages.included.forEach { try { builder.addAllowedApplication(it) } catch(_:PackageManager.NameNotFoundException) {} }
+        val allowed=packages.included.count { try { builder.addAllowedApplication(it); true } catch(_:PackageManager.NameNotFoundException) { false } }
+        // None of the chosen apps is installed: Android then takes every app in, and Rawline must stay out as in KillSwitch.
+        if(packages.included.isNotEmpty() && allowed==0) builder.addDisallowedApplication(packageName)
         packages.excluded.forEach { try { builder.addDisallowedApplication(it) } catch(_:PackageManager.NameNotFoundException) {} }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && options.isHTTPProxyEnabled()) {

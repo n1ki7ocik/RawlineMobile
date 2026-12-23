@@ -49,6 +49,16 @@ class NativeWarpChainTest {
         val tls=Hop(3,app.rawline.mobile.outbound.types.ShadowTls())
         assertTrue(WarpHop.chainIsTcpOnly(listOf(Hop(2,shadow),tls),0) { false })
         assertFalse(WarpHop.chainIsTcpOnly(listOf(Hop(2,app.rawline.mobile.outbound.types.Trojan()),tls),0) { false })
+        // VLESS over QUIC sends datagrams itself; over WebSocket it needs a stream only, from a DNS tunnel too.
+        fun vless(transport:String)=app.rawline.mobile.outbound.types.Vless().apply {
+            assertTrue(parseFromJson(JsonInput.parseObject("""{"type":"vless","server":"192.0.2.1","server_port":443,"uuid":"00000000-0000-0000-0000-000000000001","transport":{"type":"$transport"}}""")))
+        }
+        val dns=Hop(4,Socks())
+        assertTrue(WarpHop.chainIsTcpOnly(listOf(Hop(2,vless("quic")),tls),0) { false })
+        assertFalse(WarpHop.chainIsTcpOnly(listOf(Hop(2,vless("ws")),tls),0) { false })
+        assertFalse(WarpHop.chainIsTcpOnly(listOf(Hop(2,vless("ws")),dns),0) { it===dns })
+        assertTrue(WarpHop.chainIsTcpOnly(listOf(Hop(2,Socks()),dns),0) { it===dns })
+        assertTrue(WarpHop.chainIsTcpOnly(listOf(dns),0) { it===dns })
     }
 
     @Test fun masqueReachesUdp443ThroughVision() {
@@ -77,6 +87,7 @@ class NativeWarpChainTest {
             return result.xrayConfig.orEmpty().let { Regex("xtls-rprx-vision[-a-z0-9]*").find(it)?.value.orEmpty() }
         }
         assertEquals("xtls-rprx-vision-udp443",flow(WarpHop.outbound(settings.copy(warpMode="masque"))))
+        assertEquals("xtls-rprx-vision-udp443",flow(app.rawline.mobile.outbound.types.Tuic().apply { server="192.0.2.2";serverPort=443;uuid="00000000-0000-0000-0000-000000000001";password="p" }))
         assertEquals("xtls-rprx-vision",flow(Socks().apply { server="192.0.2.2";serverPort=1080 }))
     }
 

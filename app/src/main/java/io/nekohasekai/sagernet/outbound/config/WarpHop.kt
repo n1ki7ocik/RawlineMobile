@@ -2,6 +2,8 @@ package app.rawline.mobile.outbound.config
 
 import app.rawline.mobile.outbound.Outbound
 import app.rawline.mobile.outbound.QtStrings
+import app.rawline.mobile.outbound.common.normalizeXrayNetwork
+import app.rawline.mobile.outbound.json.JsonObject
 import app.rawline.mobile.outbound.types.Masque
 import app.rawline.mobile.outbound.types.WireGuard
 import app.rawline.mobile.outbound.types.WireGuardPeer
@@ -28,19 +30,35 @@ object WarpHop {
         return ""
     }
 
+    /** Whether a server of a stream protocol is set to a transport over UDP: QUIC, mKCP or Mieru's own. */
+    private fun runsOverUdp(server: JsonObject): Boolean {
+        if (server.bool("quic") || server.string("transport").equals("UDP", ignoreCase = true) || server.obj("transport").string("type") == "quic") return true
+        val stream = server.obj("streamSettings")
+        return when (normalizeXrayNetwork(stream.string("network"))) {
+            "kcp", "quic", "hysteria" -> true
+            "xhttp" -> stream.obj("tlsSettings").array("alpn").strings() == listOf("h3")
+            else -> false
+        }
+    }
+
+    /** Whether the hop's packets are QUIC, which usually goes to UDP/443: Vision below it refuses that unless told otherwise. */
+    internal fun carriesQuic(hop: Outbound): Boolean = hop.type in QUIC || runsOverUdp(hop.exportToJson())
+
     /** Whether a hop puts UDP inside its own TCP connection, so a stream-only hop below it is enough. */
     private fun wrapsUdpInStream(hop: Outbound): Boolean {
-        if (hop.isXray() || (hop.type !in DATAGRAM && hop.type != "shadowsocks")) return true
         val obj = hop.exportToJson()
+        if (runsOverUdp(obj)) return false
+        if (hop.isXray() || (hop.type !in DATAGRAM && hop.type != "shadowsocks")) return true
         return obj["udp_over_tcp"] == true || obj.obj("udp_over_tcp").bool("enabled") || obj.obj("multiplex").bool("enabled")
     }
 
     /** Whether the hops from [first] on carry no UDP for what runs above them; hops[0] is the exit, each hop dials through the next. */
     internal fun chainIsTcpOnly(hops: List<Hop>, first: Int, carrierTcpOnly: (Hop) -> Boolean): Boolean =
         (first until hops.size).any { i ->
-            carrierTcpOnly(hops[i]) || (hops[i].outbound.type in STREAMS && (i == first || !wrapsUdpInStream(hops[i - 1].outbound)))
+            (hops[i].outbound.type in STREAMS || carrierTcpOnly(hops[i])) && (i == first || !wrapsUdpInStream(hops[i - 1].outbound))
         }
 
+    private val QUIC = setOf("masque", "masque-client", "hysteria", "hysteria2", "tuic", "juicity")
     private val STREAMS = setOf("http", "ssh", "shadowtls")
     private val DATAGRAM = STREAMS + setOf("socks", "wireguard", "masque", "hysteria", "hysteria2", "tuic", "juicity")
 
