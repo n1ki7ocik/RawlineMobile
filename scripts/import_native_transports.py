@@ -229,8 +229,8 @@ if True:
 # CottenDNS, Soar, OpenFlux and OpenFlux Key are pinned apart from the other transports.
 assert 'dns_engines' in lock, 'Build and pin the DNS engines before packaging this version'
 dns = lock['dns_engines']
-engine_folders = ('carriers/cottendns', 'carriers/soar', 'carriers/openflux', 'carriers/openfluxkey')
-source_paths = {p.relative_to(root).as_posix() for folder in engine_folders for p in (root / folder).rglob('*') if p.suffix in {'.go', '.patch'}}
+engine_folders = ('carriers/cottendns', 'carriers/masterdns', 'carriers/soar', 'carriers/openflux', 'carriers/openfluxkey')
+source_paths = {p.relative_to(root).as_posix() for folder in engine_folders for p in (root / folder).rglob('*') if p.suffix in {'.go', '.patch', '.py'}}
 source_paths.add('scripts/build_dns_engines.sh')
 assert source_paths == set(dns['inputs']), 'Rebuild the DNS engines after adding or removing source files'
 for name, expected in dns['inputs'].items():
@@ -244,13 +244,13 @@ for item in dns['archives']:
             assert member.isfile() and '/' not in member.name and '\\' not in member.name
             assert member.name not in files, 'Duplicate DNS engine archive entry'
             files[member.name] = tar.extractfile(member).read()
-    assert set(files) == {'libcottendns.so', 'libsoar.so', 'libopenflux.so', 'libopenfluxkey.so', 'CottenDNS-LICENSE', 'Soar-LICENSE',
+    assert set(files) == {'libcottendns.so', 'libsoar.so', 'libopenflux.so', 'libopenfluxkey.so', 'libmasterdns.so', 'CottenDNS-LICENSE', 'Soar-LICENSE',
                           'OpenFlux-LICENSE', 'OpenFluxKey-LICENSE', 'DNS.json', 'SOURCES.txt', 'SHA256SUMS'}
     provenance = json.loads(files['DNS.json'])
     assert provenance == {'build_commit': dns['build_commit'], 'abi': item['abi'], 'inputs': dns['inputs']}, 'DNS engine build provenance mismatch'
     assert files['SOURCES.txt'].decode() == item['sources']
     sums = dict(line.split()[::-1] for line in files['SHA256SUMS'].decode().splitlines())
-    assert set(sums) == {'libcottendns.so', 'libsoar.so', 'libopenflux.so', 'libopenfluxkey.so'}
+    assert set(sums) == {'libcottendns.so', 'libsoar.so', 'libopenflux.so', 'libopenfluxkey.so', 'libmasterdns.so'}
     license_dir = root / 'app/src/main/assets/carrier-licenses' / item['abi']
     for name, expected in sums.items():
         assert hashlib.sha256(files[name]).hexdigest() == expected, 'DNS engine binary checksum mismatch'

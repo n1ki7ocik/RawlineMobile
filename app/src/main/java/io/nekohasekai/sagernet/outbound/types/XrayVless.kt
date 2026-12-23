@@ -191,6 +191,8 @@ class XrayVless : Outbound("xrayvless") {
         if (stream.isNotEmpty()) streamParsed = streamSetting.parseFromJson(stream)
         val mux = source.obj("mux")
         if (mux.isNotEmpty()) multiplex.parseFromJson(mux)
+        // Xray reads only settings.multiplex now; the old top-level mux stays our storage.
+        (settings["multiplex"] as? JsonObject)?.let { multiplex.parseFromMultiplex(it) }
         if (ParseDiag.active()) {
             flow = importFlow(flow)
             encryption = importEncryption(encryption)
@@ -242,23 +244,22 @@ class XrayVless : Outbound("xrayvless") {
     override fun buildXray(ctx: BuildContext): BuildResult {
         val obj = JsonObject()
         obj["protocol"] = "vless"
-        obj["settings"] = settingsJson(ctx)
+        val settings = settingsJson(ctx)
+        val network = normalizeXrayNetwork(streamSetting.network)
+        // Xray multiplexes XDRIVE even without settings.multiplex; Keep Default sends the preset there.
+        val xdrive = network == "xdrive"
+        // Each XDNS connection is its own mKCP session that opens a socket per resolver; Mux shares one.
+        // XHTTP pools connections itself, and most Xray servers refuse TCP muxed over it.
+        val muxObj = multiplex.buildMux(ctx, xdrive || streamSetting.isXdns() || (network != "xhttp" && ctx.xrayMuxDefaultOn))
+        if (muxObj.isNotEmpty()) {
+            // Xray refuses "skip" on XDRIVE, where no traffic may leave the mux.
+            if (xdrive && muxObj.string("xudpProxyUDP443") == "skip") muxObj.remove("xudpProxyUDP443")
+            settings["multiplex"] = muxObj
+        }
+        obj["settings"] = settings
         val stream = streamSetting.build(ctx, displayTypeAndName())
         if (!stream.ok) return BuildResult(JsonObject(), stream.error)
         if (stream.json.isNotEmpty()) obj["streamSettings"] = stream.json
-        // Xray refuses XDRIVE without Mux, so Keep Default turns it on there.
-        val muxRequired = normalizeXrayNetwork(streamSetting.network) == "xdrive"
-        // Each XDNS connection is its own mKCP session that opens a socket per resolver; Mux shares one.
-        val muxObj = multiplex.buildMux(ctx, muxRequired || streamSetting.isXdns() || ctx.xrayMuxDefaultOn)
-        if (muxObj.isNotEmpty()) {
-            // It also refuses any traffic leaving the mux there, which a preset may ask for.
-            if (muxRequired) {
-                if (muxObj.int("concurrency") < 0) muxObj.remove("concurrency")
-                if (muxObj.int("xudpConcurrency") < 0) muxObj.remove("xudpConcurrency")
-                if (muxObj.string("xudpProxyUDP443") == "skip") muxObj.remove("xudpProxyUDP443")
-            }
-            obj["mux"] = muxObj
-        }
         return BuildResult(obj)
     }
 
@@ -375,6 +376,7 @@ class XrayVless : Outbound("xrayvless") {
             if (user.contains("id")) simple["id"] = user["id"]
             simple["encryption"] = if (user.contains("encryption")) user["encryption"] else "none"
             if (user.contains("flow")) simple["flow"] = user["flow"]
+            if (settings.contains("multiplex")) simple["multiplex"] = settings["multiplex"]
             val normalized = obj.copy()
             normalized["settings"] = simple
             return normalized

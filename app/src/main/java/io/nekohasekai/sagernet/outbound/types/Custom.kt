@@ -78,6 +78,17 @@ class Custom : Outbound("custom") {
             if (protocol == "vless" && !flat.contains("encryption")) flat["encryption"]="none"
             out["settings"]=flat
         }
+        // Xray ignores the top-level mux now and reads the same counts from settings.multiplex of VLESS and VMess.
+        fun mux(out: JsonObject) {
+            val protocol = out.string("protocol").lowercase()
+            if ((protocol != "vless" && protocol != "vmess") || !out.contains("mux")) return
+            val multiplex = app.rawline.mobile.outbound.common.XrayMuxSettings.fromLegacyMux(out.obj("mux"))
+            out.remove("mux")
+            val settings = out.obj("settings").copy()
+            if (multiplex.isEmpty() || settings.contains("multiplex")) return
+            settings["multiplex"] = multiplex
+            out["settings"] = settings
+        }
         // Xray removed the outbound's proxySettings; sockopt.dialerProxy is its replacement. Dropping it would skip the hop.
         fun dial(out: JsonObject) {
             if (!out.contains("proxySettings")) return
@@ -90,9 +101,9 @@ class Custom : Outbound("custom") {
             stream["sockopt"] = sockopt
             out["streamSettings"] = stream
         }
-        if (subtype == CUSTOM_XRAY_OUTBOUND) flatten(root)
+        if (subtype == CUSTOM_XRAY_OUTBOUND) { flatten(root); mux(root) }
         else {
-            for (item in root.array("outbounds")) if (item is JsonObject) { dial(item); flatten(item) }
+            for (item in root.array("outbounds")) if (item is JsonObject) { dial(item); flatten(item); mux(item) }
             app.rawline.mobile.outbound.config.XrayBalancers.prepare(root, app.rawline.mobile.outbound.config.Tags.XRAY_FULL_CONFIG_IN)
         }
     }
