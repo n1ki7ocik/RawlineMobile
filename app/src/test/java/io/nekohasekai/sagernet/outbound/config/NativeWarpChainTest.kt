@@ -36,6 +36,21 @@ class NativeWarpChainTest {
         assertEquals(before,profile.exportToJson().toCompact())
     }
 
+    /** SSH, HTTP and ShadowTLS carry no UDP, so WireGuard WARP is refused there and MASQUE goes over HTTP/2. */
+    @Test fun warpOverStreamOnlyServers() {
+        val ssh=app.rawline.mobile.outbound.types.Ssh().apply { server="192.0.2.1";serverPort=22;user="u";password="p" }
+        fun build(hop:Outbound,mode:String)=ConfigGenerator(ProfileProvider { if(it==1L) hop else null },settings.copy(warpMode=mode)).build(1)
+        assertEquals(WarpHop.TCP_ONLY_ERROR,build(ssh,"wireguard").error)
+        val masque=build(ssh,"masque")
+        assertNull(masque.error)
+        assertEquals(2,JsonInput.parseObject(masque.coreConfig).array("endpoints").filterIsInstance<JsonObject>().single().int("http_version"))
+        assertNull(build(Socks().apply { server="192.0.2.1";serverPort=1080 },"wireguard").error)
+        val shadow=app.rawline.mobile.outbound.types.Shadowsocks()
+        val tls=Hop(3,app.rawline.mobile.outbound.types.ShadowTls())
+        assertTrue(WarpHop.chainIsTcpOnly(listOf(Hop(2,shadow),tls),0) { false })
+        assertFalse(WarpHop.chainIsTcpOnly(listOf(Hop(2,app.rawline.mobile.outbound.types.Trojan()),tls),0) { false })
+    }
+
     @Test fun masqueReachesUdp443ThroughVision() {
         fun flow(mode:String):String {
             val profile=app.rawline.mobile.outbound.types.XrayVless().apply {

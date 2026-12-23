@@ -337,10 +337,19 @@ internal class ChainBuilder(
         val carrierIds = if (req.selectorMember) state.selectorCarriers else state.requiredCarriers
         hops.mapTo(carrierIds) { it.id }
 
-        val tcpOnly = hops.any { (profiles.get(it.id) as? app.rawline.mobile.bg.carrier.NativeCarrier)?.isTcpOnlyBridge == true }
+        fun carrierTcpOnly(hop: Hop) = (profiles.get(hop.id) as? app.rawline.mobile.bg.carrier.NativeCarrier)?.isTcpOnlyBridge == true
+        val tcpOnly = WarpHop.chainIsTcpOnly(hops, 0, ::carrierTcpOnly)
         if (tcpOnly) state.tcpOnlyTags.add(ingressTag)
         val warpError = WarpHop.adaptToTransport(hops.firstOrNull { it.id == WarpHop.PROFILE_ID }?.outbound, tcpOnly)
         if (warpError.isNotEmpty()) { state.error = warpError; return ingressTag }
+        // A WARP of the user's own keeps its settings: MASQUE falls back to HTTP/2 by itself, WireGuard cannot work there.
+        for (i in 0 until hops.size - 1) {
+            val own = hops[i].outbound
+            if (hops[i].id == WarpHop.PROFILE_ID || own !is app.rawline.mobile.outbound.types.WireGuard || !app.rawline.mobile.ui.warp.WarpProfiles.isWarp(own)) continue
+            if (!WarpHop.chainIsTcpOnly(hops, i + 1, ::carrierTcpOnly)) continue
+            state.error = "${own.name} работает по UDP, а следующий сервер цепочки передаёт только TCP. Создайте для этой цепочки WARP вида MASQUE."
+            return ingressTag
+        }
 
         if (embed) {
             val userXrayConfig = hops.firstNotNullOfOrNull { hop -> TypeAccess.asCustom(hop.outbound)?.takeIf { it.isXrayFullConfig() } }?.xrayRuntimeConfig()

@@ -28,6 +28,22 @@ object WarpHop {
         return ""
     }
 
+    /** Whether a hop puts UDP inside its own TCP connection, so a stream-only hop below it is enough. */
+    private fun wrapsUdpInStream(hop: Outbound): Boolean {
+        if (hop.isXray() || (hop.type !in DATAGRAM && hop.type != "shadowsocks")) return true
+        val obj = hop.exportToJson()
+        return obj["udp_over_tcp"] == true || obj.obj("udp_over_tcp").bool("enabled") || obj.obj("multiplex").bool("enabled")
+    }
+
+    /** Whether the hops from [first] on carry no UDP for what runs above them; hops[0] is the exit, each hop dials through the next. */
+    internal fun chainIsTcpOnly(hops: List<Hop>, first: Int, carrierTcpOnly: (Hop) -> Boolean): Boolean =
+        (first until hops.size).any { i ->
+            carrierTcpOnly(hops[i]) || (hops[i].outbound.type in STREAMS && (i == first || !wrapsUdpInStream(hops[i - 1].outbound)))
+        }
+
+    private val STREAMS = setOf("http", "ssh", "shadowtls")
+    private val DATAGRAM = STREAMS + setOf("socks", "wireguard", "masque", "hysteria", "hysteria2", "tuic", "juicity")
+
     /** Whether the identity of the active warp_mode is incomplete (:559-567); amnezia also needs its packets. */
     @JvmStatic
     fun missing(settings: GeneratorSettings): Boolean =
