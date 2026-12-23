@@ -19,6 +19,7 @@ import app.rawline.mobile.outbound.link.LinkParser
 import app.rawline.mobile.outbound.link.ParsedLink
 import app.rawline.mobile.outbound.types.Juicity
 import app.rawline.mobile.outbound.types.Masque
+import app.rawline.mobile.outbound.types.MasqueClient
 import app.rawline.mobile.outbound.types.Naive
 import app.rawline.mobile.outbound.types.TrustTunnel
 import app.rawline.mobile.validation.Issue
@@ -114,6 +115,7 @@ object OutboundChecks {
     private fun dialsTcp(out: Outbound): Boolean {
         // warpmasque falls back to HTTP/2 over TCP unless that is turned off.
         if (out is Masque) return out.http_version == 2 || !out.disable_version_fallback
+        if (out is MasqueClient) return out.dialsTcp()
         if (out.hasQuic() || out is Juicity) return false
         if (out is TrustTunnel) return !out.quic
         if (out is Naive) return !out.quic
@@ -325,8 +327,8 @@ abstract class Outbound(@JvmField var type: String) {
         if (OutboundChecks.customFragmentApplies(this, ctx)) {
             OutboundChecks.fragmentSettingsError(ctx).let { if (it.isNotEmpty()) return it }
         }
-        // Masque drops the Reality block and naive builds its own TLS object, so neither returns its error.
-        if (hasTls() && this !is Masque && !limitedTls()) {
+        // The MASQUE types drop the Reality block and naive builds its own TLS object, so none returns its error.
+        if (hasTls() && this !is Masque && this !is MasqueClient && !limitedTls()) {
             val tls = getTls()
             if (tls.enabled || mustTls()) return tls.reality.buildError()
         }

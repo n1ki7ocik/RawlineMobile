@@ -16,6 +16,7 @@ import app.rawline.mobile.outbound.types.OpenFluxKey
 import app.rawline.mobile.outbound.types.S3Bypass
 import app.rawline.mobile.outbound.types.Aivpn
 import app.rawline.mobile.outbound.types.Freeturn
+import app.rawline.mobile.outbound.types.MasqueClient
 import app.rawline.mobile.outbound.types.Mrtt
 import app.rawline.mobile.outbound.types.Sstp
 import app.rawline.mobile.outbound.types.Ipsec
@@ -48,7 +49,7 @@ object OutboundFactory {
     @JvmField
     val ALL_TYPES: List<String> = listOf(
         "qwdtt", "csqtt", "mrtt", "wdttplus", "freeturn", "openflux", "openfluxkey", "olcrtc", "dnstt", "vaydns", "slipstream", "masterdns", "cottendns", "soar", "s3bypass", "aivpn", "sstp", "l2tp", "ikev2", "socks", "http", "shadowsocks", "chain", "autoselector", "vmess", "trojan", "vless", "xrayvless", "hysteria",
-        "shadowsocksr", "tuic", "juicity", "trusttunnel", "anytls", "mieru", "snell", "shadowtls", "wireguard", "masque", "openvpn",
+        "shadowsocksr", "tuic", "juicity", "trusttunnel", "anytls", "mieru", "snell", "shadowtls", "wireguard", "masque", "masque-client", "openvpn",
         "openconnect", "tailscale", "ssh", "custom", "extracore", "naive", "direct",
     )
 
@@ -91,6 +92,7 @@ object OutboundFactory {
         "ikev2" to { Ipsec(false) },
         "freeturn" to { Freeturn() },
         "mrtt" to { Mrtt() },
+        "masque-client" to { MasqueClient() },
         "wdttplus" to { WdttPlus() },
     )
 
@@ -179,7 +181,9 @@ object OutboundFactory {
         Protocol("trusttunnel", listOf("tt://"), listOf("trusttunnel"), emptyList()),
         Protocol("shadowtls", listOf("shadowtls://"), listOf("shadowtls"), emptyList()),
         Protocol("wireguard", listOf("awg://", "amneziawg://", "wg://", "wireguard://"), listOf("wireguard"), listOf("wireguard")),
+        // masque:// links with Basic sign-in go to masque-client, see parseLink.
         Protocol("masque", listOf("masque://"), listOf("masque"), listOf("masque")),
+        Protocol("masque-client", emptyList(), listOf("masque-client"), emptyList()),
         Protocol("ssh", listOf("ssh://"), listOf("ssh"), listOf("ssh")),
         Protocol("naive", listOf("naive+https://", "naive+quic://"), listOf("naive"), emptyList()),
         // dnst:// links of the masterdns transport go to masterdns, see parseLink.
@@ -305,6 +309,7 @@ object OutboundFactory {
         val profileType = typeForScheme(line) ?: return null
         val outbound = if (line.startsWith("vless://") && useXrayVless(line, preference)) newByType("xrayvless")
         else if (line.startsWith("dnst://") && DnsTunnels.linkTransport(line) == "masterdns") newByType("masterdns")
+        else if (profileType == "masque" && MasqueClient.isGenericLink(line)) newByType("masque-client")
         else newByType(profileType)
         // QWDTT:// or Csqtt:// reach the model with the scheme it parses.
         val scheme = PROTOCOLS.first { it.type == profileType }.schemes.firstOrNull { line.startsWith(it, ignoreCase = true) }

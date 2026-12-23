@@ -32,6 +32,7 @@ fun settingsActivityFor(type: String): Class<out ProfileSettingsActivity<*>> =
         "masterdns" -> MasterDnsSettingsActivity::class.java
         "direct" -> DirectSettingsActivity::class.java
         "masque" -> MasqueSettingsActivity::class.java
+        "masque-client" -> MasqueClientSettingsActivity::class.java
         "openvpn" -> OpenVpnSettingsActivity::class.java
         "openconnect" -> OpenConnectSettingsActivity::class.java
         "chain" -> ChainSettingsActivity::class.java

@@ -176,7 +176,7 @@ class Custom : Outbound("custom") {
         }
         if (type !in setOf("socks", "http", "shadowsocks", "vmess", "trojan", "vless", "xrayvless",
                 "hysteria", "tuic", "juicity", "trusttunnel", "anytls", "mieru", "snell", "shadowtls",
-                "wireguard", "masque", "openvpn", "openconnect", "ssh", "naive")) return null
+                "wireguard", "masque", "masque-client", "openvpn", "openconnect", "ssh", "naive")) return null
         val outbound = OutboundFactory.newByType(type)
         // Xray's hysteria is always version 2; sing-box spells it hysteria2.
         if (outbound is Hysteria && (xray || protocol.lowercase() != "hysteria")) outbound.protocol_version = "2"
@@ -266,7 +266,7 @@ class Custom : Outbound("custom") {
     override fun isEndpoint(): Boolean {
         if (subtype != CUSTOM_OUTBOUND) return false
         val t = configObject().string("type")
-        return t == "wireguard" || t == "tailscale" || t == "masque"
+        return t == "wireguard" || t == "tailscale" || t == "masque" || t == "masque-client"
     }
 
     /** custom.h:100. */

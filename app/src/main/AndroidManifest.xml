@@ -294,6 +294,9 @@
             android:name="app.rawline.mobile.ui.profile.MasqueSettingsActivity"
             android:configChanges="uiMode" />
         <activity
+            android:name="app.rawline.mobile.ui.profile.MasqueClientSettingsActivity"
+            android:configChanges="uiMode" />
+        <activity
             android:name="app.rawline.mobile.ui.profile.OpenVpnSettingsActivity"
             android:configChanges="uiMode" />
         <activity

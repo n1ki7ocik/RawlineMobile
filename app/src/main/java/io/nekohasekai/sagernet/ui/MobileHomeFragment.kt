@@ -2184,6 +2184,7 @@ class MobileHomeFragment : ToolbarFragment() {
             "ssh" to R.string.action_ssh,
             "wireguard" to R.string.action_wireguard,
             "masque" to R.string.action_masque,
+            "masque-client" to R.string.action_masque_client,
             "openvpn" to R.string.action_openvpn,
             "openconnect" to R.string.action_openconnect,
             "direct" to R.string.action_direct,

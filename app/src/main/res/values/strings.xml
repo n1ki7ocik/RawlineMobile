@@ -381,6 +381,9 @@
 
     <!-- profile editors -->
     <string name="udp_over_tcp">UDP over TCP</string>
+    <string name="use_network_gateway">Use network gateway</string>
+    <string name="use_network_gateway_sum">Connect to the current network\'s gateway instead of the server address</string>
+    <string name="network_gateway">Network gateway</string>
     <string name="enable_tls">Enable TLS</string>
     <string name="one_per_line">One per line</string>
     <string name="certificate_pem_hint">PEM text; one certificate per block</string>
@@ -500,6 +503,15 @@
     <string name="dial_reuse_addr">Reuse address</string>
     <string name="masque_http_version">HTTP version</string>
     <string name="masque_disable_version_fallback">Disable version fallback</string>
+    <string name="masque_client_http2_connect_mode">HTTP/2 CONNECT mode</string>
+    <string name="masque_client_connect_extended">Extended</string>
+    <string name="masque_client_connect_plain">Plain</string>
+    <string name="masque_client_capsule_context_id">Include context ID in capsules</string>
+    <string name="masque_client_capsule_context_id_sum">Turn off for servers that send raw IP packets in capsules</string>
+    <string name="masque_client_protocol">Protocol token</string>
+    <string name="masque_client_address">Static addresses</string>
+    <string name="masque_client_address_auto">Assigned by the server</string>
+    <string name="masque_client_headers">Extra headers</string>
     <string name="raw_json_summary">Edit every field of this profile as JSON</string>
     <string name="raw_json">Raw JSON</string>
     <string name="openvpn_static_challenge">Static challenge</string>
@@ -3010,4 +3022,17 @@
     <string name="service_status_filter_pattern">Signs of traffic filtering (DPI)</string>
     <string name="service_note_repeated_transfer">1 KiB control passed. Two larger replies stopped after %1$s and %2$s bytes.</string>
     <string name="service_note_short_transfer">Received %1$s of %2$s bytes.</string>
+    <string name="action_masque_client" translatable="false">MASQUE IP</string>
+    <string name="dial_quic_opener">QUIC Opener</string>
+    <string name="dial_quic_opener_sum">Sends one decoy packet before each new UDP flow, so networks that block QUIC by its first packet let the real handshake through. It helps HTTP/3 carriers (MASQUE, Hysteria2, TUIC). It does nothing when the profile dials through another profile.</string>
+    <string name="validation_http2_version_tls">HTTP/2 without fallback needs TLS.</string>
+    <string name="validation_http_version_path">Only HTTP/1.1 sends a path or a Host header; choose Auto or HTTP/1.1.</string>
+    <string name="validation_http_version_tls">HTTP/3 needs TLS.</string>
+    <string name="validation_ikev2_file_paths">File paths are not imported; paste the certificate or key into the profile instead.</string>
+    <string name="validation_masque_client_auth_header">The user name and password replace this Authorization header.</string>
+    <string name="validation_masque_client_dropped">Not imported; Rawline runs the tunnel on its own stack and advertises no routes.</string>
+    <string name="validation_masque_client_path_chars">Use printable ASCII characters without spaces.</string>
+    <string name="validation_masque_client_path_expression">Close each {expression}, name a variable in it and use no + # . / or ; operator.</string>
+    <string name="validation_masque_client_path_slash">Must start with /.</string>
+    <string name="validation_masque_client_utls_quic">HTTP/3 cannot use a uTLS fingerprint, so it is ignored; choose HTTP/2 or HTTP/1.1 to use it.</string>
 </resources>
