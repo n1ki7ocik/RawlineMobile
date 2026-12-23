@@ -124,6 +124,12 @@ class DesktopParityImportTest {
         assertFalse(outbounds.getValue("192.0.2.6").contains("detour"))
     }
 
+    @Test fun customJsonOfAnEndpointTypeGoesToTheEndpoints() {
+        for (type in listOf("wireguard", "masque", "masque-client", "openvpn-client", "openconnect"))
+            assertTrue(type, Custom.fromSingBoxOutboundText("""{"type":"$type","tag":"x"}""")!!.isEndpoint())
+        assertFalse(Custom.fromSingBoxOutboundText("""{"type":"vless","tag":"x"}""")!!.isEndpoint())
+    }
+
     /** Rawline for iOS shares the core's own JSON. */
     @Test fun serversSharedByTheIosAppAreImported() {
         val key = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
@@ -143,6 +149,8 @@ class DesktopParityImportTest {
         assertEquals(3, masque.version)
         assertTrue(masque.disable_version_fallback)
         assertEquals(listOf("X-A", "b"), masque.headers)
+        // A field the profile has no place for still keeps the JSON as it is.
+        assertEquals("custom", shared("""{"type":"wireguard","tag":"iOS","address":["10.0.0.2/32"],"private_key":"$key","listen_port":5000,"peers":[{"address":"192.0.2.1","port":51820,"public_key":"$key"}]}""").type)
     }
 
     @Test fun singBoxConfigWithRoutingSplitsIntoServers() {

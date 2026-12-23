@@ -277,7 +277,7 @@ class Custom : Outbound("custom") {
     override fun isEndpoint(): Boolean {
         if (subtype != CUSTOM_OUTBOUND) return false
         val t = configObject().string("type")
-        return t == "wireguard" || t == "tailscale" || t == "masque" || t == "masque-client"
+        return t == "wireguard" || t == "tailscale" || t == "masque" || t == "masque-client" || t == "openvpn-client" || t == "openconnect"
     }
 
     /** custom.h:100. */

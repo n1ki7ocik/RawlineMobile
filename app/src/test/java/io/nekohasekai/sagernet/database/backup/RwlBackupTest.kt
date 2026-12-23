@@ -126,7 +126,7 @@ class RwlBackupTest {
         val meta = RwlBackup.androidMeta(RwlBackup.Parts(routes = true), "2.0", "device", "Phone", created = created)
         assertEquals(
             "{\"android\":{\"app_version\":\"2.0\",\"icons\":false},\"app_version\":\"2.0\",\"backup_version\":2," +
-                "\"created_at\":\"Fri Sep 4 03:43:00 2026\",\"device\":{\"id\":\"device\",\"name\":\"Phone\"},\"parts\":{\"icons\":false,\"otp\":false," +
+                "\"created_at\":\"Fri Sep 4 03:43:00 2026\",\"device\":{\"id\":\"device\",\"name\":\"Phone\"},\"parts\":{\"icons\":false,\"ipLists\":false,\"otp\":false," +
                 "\"profiles\":false,\"routes\":true,\"settings\":false},\"platform\":\"android\"}",
             meta.toCompact()
         )
@@ -134,12 +134,12 @@ class RwlBackupTest {
 
     @Test
     fun partsFromMeta() {
-        val all = "{\"parts\":{\"icons\":true,\"otp\":true,\"profiles\":true,\"routes\":true,\"settings\":true}}"
+        val all = "{\"parts\":{\"icons\":true,\"ipLists\":true,\"otp\":true,\"profiles\":true,\"routes\":true,\"settings\":true}}"
         val db = RwlBackup.DATABASE to sqliteHeader
         val icon = "icons/Tun.png" to byteArrayOf(1)
-        assertEquals(RwlBackup.Parts(true, true, true, true, true), read(container(2, all, db, icon)).first.parts)
-        // v1, or v2 without "parts": the three DB parts when there is a database, never OTP
-        assertEquals(RwlBackup.Parts(true, true, true, false, true), read(container(1, all, db, icon)).first.parts)
+        assertEquals(RwlBackup.Parts(true, true, true, true, true, true), read(container(2, all, db, icon)).first.parts)
+        // v1, or v2 without "parts": the three DB parts when there is a database, never OTP or IP lists
+        assertEquals(RwlBackup.Parts(true, true, true, icons = true), read(container(1, all, db, icon)).first.parts)
         assertEquals(RwlBackup.Parts(true, true, true, false, false), read(container(2, "{}", db)).first.parts)
         assertEquals(RwlBackup.Parts(true, true, true, false, false), read(container(2, "not json", db)).first.parts)
         assertEquals(RwlBackup.Parts(true, true, true, false, false), read(container(2, null, db)).first.parts)

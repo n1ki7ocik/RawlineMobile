@@ -690,8 +690,12 @@ object ProfileImport {
                     val outbound=OutboundFactory.newByType(type)
                     if(!outbound.invalid && outbound.parseFromJson(doc)) {
                         val exported=outbound.exportToJson()
-                        if(doc.all { (key,value) -> exported.contains(key) &&
-                                app.rawline.mobile.outbound.json.JsonWriter.write(value)==app.rawline.mobile.outbound.json.JsonWriter.write(exported[key]) }) {
+                        // The core names some of our fields and types its own way; Rawline for iOS shares that form.
+                        if(doc.all { (key,value) ->
+                                val own=if(key=="workers") "worker_count" else key
+                                if(key=="type") return@all true
+                                exported.contains(own) &&
+                                app.rawline.mobile.outbound.json.JsonWriter.write(value)==app.rawline.mobile.outbound.json.JsonWriter.write(exported[own]) }) {
                             produce(outbound);return
                         }
                     }
