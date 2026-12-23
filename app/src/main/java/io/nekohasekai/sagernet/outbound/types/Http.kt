@@ -10,6 +10,7 @@ import app.rawline.mobile.outbound.common.Tls
 import app.rawline.mobile.outbound.json.JsonObject
 import app.rawline.mobile.outbound.json.JsonValues
 import app.rawline.mobile.outbound.link.Base64Strict
+import app.rawline.mobile.outbound.link.Hosts
 import app.rawline.mobile.outbound.link.LinkBuilder
 import app.rawline.mobile.outbound.link.LinkCodec
 import app.rawline.mobile.outbound.link.LinkParser
@@ -58,6 +59,22 @@ class Http : Outbound("http") {
     override fun hasTls(): Boolean = true
     override fun getTls(): Tls = tls
 
+    /** The import said nothing about the certificate, so "Allow insecure" was turned on for it. Not stored. */
+    @JvmField var insecureAssumed: Boolean = false
+
+    /**
+     * http::StoresInsecure (http.cpp): TLS to a bare IP with no SNI, certificate or pin. An import turns "Allow insecure"
+     * on there unless its source decides, and the value is always stored, so turning it off is remembered.
+     */
+    fun storesInsecure(): Boolean = tls.enabled && Hosts.isIpAddress(server) && tls.server_name.isEmpty() && tls.exportToJson().let {
+        !it.contains("certificate") && !it.contains("certificate_path") && !it.contains("certificate_sha256") && !it.contains("certificate_public_key_sha256")
+    }
+
+    private fun assumeInsecure() {
+        tls.insecure = true
+        insecureAssumed = true
+    }
+
     /** http::ParseFromLink (http.cpp). */
     override fun parseFromLink(link: String): Boolean {
         val url = LinkParser.parse(link)
@@ -100,6 +117,7 @@ class Http : Outbound("http") {
         if (url.scheme == "https" || q.value("security") == "tls") {
             tls.parseFromLink(url)
             tls.enabled = true
+            if (storesInsecure() && !q.has("allowInsecure") && !q.has("allow_insecure") && !q.has("insecure")) assumeInsecure()
         }
         if (serverPort == 0) serverPort = if (tls.enabled) 443 else 80
         return true
@@ -130,7 +148,11 @@ class Http : Outbound("http") {
             if (!ParseDiag.active() || acceptOptional("version", Validation.oneOf(text, HttpChecks.VERSIONS), text)) version = value
         }
         if (obj.contains("disable_version_fallback")) disable_version_fallback = obj.bool("disable_version_fallback")
-        if (obj.contains("tls")) tls.parseFromJson(obj.obj("tls"))
+        if (obj.contains("tls")) {
+            tls.parseFromJson(obj.obj("tls"))
+            // Only an import: a profile saved without the value has the check on.
+            if (ParseDiag.active() && storesInsecure() && !obj.obj("tls").contains("insecure")) assumeInsecure()
+        }
         return true
     }
 
@@ -150,6 +172,7 @@ class Http : Outbound("http") {
         if (version != 0) url.addQueryItem("http_version", version.toString())
         if (disable_version_fallback) url.addQueryItem("disable_version_fallback", "true")
         url.addQueryItems(tls.exportToLink())
+        if (storesInsecure() && !tls.insecure) url.addQueryItem("allowInsecure", "false")
         url.addQueryItems(baseLinkQuery())
         return url.build()
     }
@@ -167,7 +190,10 @@ class Http : Outbound("http") {
         if (version != 0) obj["version"] = version
         if (disable_version_fallback) obj["disable_version_fallback"] = true
         val tlsObj = tls.exportToJson()
-        if (tlsObj.isNotEmpty()) obj["tls"] = tlsObj
+        if (tlsObj.isNotEmpty()) {
+            if (storesInsecure()) tlsObj["insecure"] = tls.insecure
+            obj["tls"] = tlsObj
+        }
         return obj
     }
 
@@ -203,5 +229,18 @@ class Http : Outbound("http") {
         val versionText = version.toString()
         issues.addIssue(Severity.Error, "version", Validation.oneOf(versionText, HttpChecks.VERSIONS), versionText)
         issues.addIssue(Severity.Error, "version", HttpChecks.httpVersion(version, !disable_version_fallback, tls.enabled, path, headers))
+    }
+
+    companion object {
+        /** Subscription::CertificateCheckKey (GroupUpdater.cpp): the proxies by IP whose certificate is checked. */
+        @JvmStatic
+        fun checkedProxies(previous: Collection<Outbound>): Set<String> = previous.filterIsInstance<Http>()
+            .filter { it.storesInsecure() && !it.tls.insecure }.mapTo(HashSet()) { it.exportIdentity().toCompact() }
+
+        /** Subscription::PreserveCertificateCheck: an update leaves the check on unless the subscription itself decides. */
+        @JvmStatic
+        fun preserveCertificateCheck(incoming: Outbound, checked: Set<String>) {
+            if (incoming is Http && incoming.insecureAssumed && incoming.exportIdentity().toCompact() in checked) incoming.tls.insecure = false
+        }
     }
 }

@@ -1,5 +1,6 @@
 package app.rawline.mobile.outbound.types
 
+import app.rawline.mobile.outbound.OutboundFactory
 import app.rawline.mobile.deploy.DeployServer
 import app.rawline.mobile.deploy.QwdttAdmin
 import app.rawline.mobile.outbound.`import`.ProfileImport
@@ -40,6 +41,13 @@ class WdttPlusLinkTest {
         val again = WdttPlus().apply { assertTrue(parseFromLink(profile.exportToLink())) }
         // The device id is per install and never travels in a link.
         assertEquals(profile.exportToJson().also { it.remove("device_id") }.toCompact(), again.exportToJson().also { it.remove("device_id") }.toCompact())
+    }
+
+    @Test fun theDeviceIdStaysOnThisDevice() {
+        val own = WdttPlus().apply { server = "192.0.2.5"; password = "p"; deviceId = "this-phone" }
+        val shared = OutboundFactory.decodeJsonLink(own.exportJsonLink(), true)!!
+        assertFalse(shared.contains("device_id") || shared.contains("this-phone"))
+        assertEquals("this-phone", own.exportToJson().string("device_id"))
     }
 
     @Test fun connectionSettingsTravelInTheLink() {

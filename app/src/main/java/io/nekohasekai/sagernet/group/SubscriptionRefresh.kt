@@ -13,6 +13,7 @@ import app.rawline.mobile.database.GroupSortMethod
 import app.rawline.mobile.database.ServerSortRule
 import app.rawline.mobile.ktx.readableMessage
 import app.rawline.mobile.outbound.types.Custom
+import app.rawline.mobile.outbound.types.Http
 import app.rawline.mobile.outbound.types.OlcRtc
 import app.rawline.mobile.outbound.types.Qwdtt
 import app.rawline.mobile.route.ProviderGeoAssets
@@ -140,6 +141,7 @@ internal object SubscriptionRefresh {
         // Taken before anything is deleted: qWDTT nodes keep their hashes, qWDTT and olcRTC their device across the update.
         val previousOutbounds = ProfileManager.members(gid).associate { it.id to it.outbound }
         val previousNative = previousOutbounds.values.filterIsInstance<Qwdtt>()
+        val checkedProxies = Http.checkedProxies(previousOutbounds.values)
 
         // Deleted for good, for the route rules that named them.
         val removed = ArrayList<Long>()
@@ -160,6 +162,7 @@ internal object SubscriptionRefresh {
         for (outbound in servers) {
             if (outbound is Qwdtt) NativeHashPolicy.preserve(outbound, previousNative)
             else NativeHashPolicy.preserveOther(outbound, previousOutbounds.values)
+            Http.preserveCertificateCheck(outbound, checkedProxies)
             sink.add(outbound)
         }
         sink.finish(old)
