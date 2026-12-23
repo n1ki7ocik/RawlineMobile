@@ -56,6 +56,7 @@ import app.rawline.mobile.scan.ScanConfig
 import app.rawline.mobile.ui.SaveDocument
 import app.rawline.mobile.ui.MobilePalette
 import app.rawline.mobile.outbound.types.DnsTunnel
+import app.rawline.mobile.ui.MobileViewStyle
 import app.rawline.mobile.ui.ThemedActivity
 import app.rawline.mobile.utils.ru
 import app.rawline.mobile.ui.iplist.IpListsActivity
@@ -561,7 +562,7 @@ class ResolverScanActivity : ThemedActivity() {
         ScannerUi.launchDone()
         binding = LayoutResolverScanBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        app.rawline.mobile.ui.MobileViewStyle.apply(binding.root)
+        MobileViewStyle.apply(binding.root)
         setSupportActionBar(binding.root.findViewById(R.id.toolbar))
         supportActionBar?.apply {
             setTitle(R.string.scan_resolver_title)

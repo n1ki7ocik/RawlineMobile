@@ -50,6 +50,7 @@ import app.rawline.mobile.scan.IpListParseResult
 import app.rawline.mobile.scan.IpListUpdater
 import app.rawline.mobile.scan.IpListsRepo
 import app.rawline.mobile.scan.IpScansRepo
+import app.rawline.mobile.ui.MobileViewStyle
 import app.rawline.mobile.ui.ThemedActivity
 import app.rawline.mobile.widget.applyListInsets
 import kotlinx.coroutines.Dispatchers
@@ -621,7 +622,7 @@ class IpListEditActivity : ThemedActivity(R.layout.layout_ip_list_edit) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        app.rawline.mobile.ui.MobileViewStyle.apply(findViewById(R.id.coordinator))
+        MobileViewStyle.apply(findViewById(R.id.coordinator))
         pendingSaveAs = savedInstanceState?.getString(STATE_SAVE_AS)
         setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.apply {

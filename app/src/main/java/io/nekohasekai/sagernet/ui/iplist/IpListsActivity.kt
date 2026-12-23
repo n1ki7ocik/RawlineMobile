@@ -41,6 +41,7 @@ import app.rawline.mobile.scan.IpListUpdater
 import app.rawline.mobile.scan.IpListsRepo
 import app.rawline.mobile.scan.IpScansRepo
 import app.rawline.mobile.ui.SaveDocument
+import app.rawline.mobile.ui.MobileViewStyle
 import app.rawline.mobile.ui.ThemedActivity
 import app.rawline.mobile.ui.scan.ScanClient
 import app.rawline.mobile.widget.applyListInsets
@@ -243,7 +244,7 @@ class IpListsActivity : ThemedActivity(R.layout.layout_ip_lists) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        app.rawline.mobile.ui.MobileViewStyle.apply(findViewById(R.id.coordinator))
+        MobileViewStyle.apply(findViewById(R.id.coordinator))
         setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.apply {
             setTitle(R.string.iplist_title)

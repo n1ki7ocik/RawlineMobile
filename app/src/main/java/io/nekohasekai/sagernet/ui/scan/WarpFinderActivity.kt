@@ -39,6 +39,7 @@ import app.rawline.mobile.scan.EndpointSource
 import app.rawline.mobile.scan.EndpointSources
 import app.rawline.mobile.scan.IpListEntry
 import app.rawline.mobile.ui.MobilePalette
+import app.rawline.mobile.ui.MobileViewStyle
 import app.rawline.mobile.ui.ThemedActivity
 import app.rawline.mobile.widget.applyInsetPadding
 import kotlinx.coroutines.Dispatchers
@@ -274,7 +275,7 @@ class WarpFinderActivity : ThemedActivity() {
         ScannerUi.launchDone()
         binding = LayoutWarpFinderBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        app.rawline.mobile.ui.MobileViewStyle.apply(binding.root)
+        MobileViewStyle.apply(binding.root)
         binding.hits.setBackgroundColor(0)
         setSupportActionBar(binding.root.findViewById(R.id.toolbar))
         supportActionBar?.apply {

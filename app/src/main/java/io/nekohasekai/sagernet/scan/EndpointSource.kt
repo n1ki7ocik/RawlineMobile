@@ -247,7 +247,6 @@ object EndpointSources {
             }
             if (clone is Mieru) {
                 clone.server_ports = ""
-                clone.port_bindings = ""
             }
         }
 
