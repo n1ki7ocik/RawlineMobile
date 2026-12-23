@@ -19,6 +19,10 @@ runs:
         git -C "$CORE_DIR" remote add origin https://github.com/ttrroyy/Rawline
         git -C "$CORE_DIR" fetch -q --depth 1 origin "$REF"
         git -C "$CORE_DIR" checkout -q --detach FETCH_HEAD
+        if ! grep -q 'with_tailscale' "$CORE_DIR/script/build_android.sh"; then
+          sed -i 's/^TAGS="\(.*\)"$/TAGS="\1,with_tailscale"/' "$CORE_DIR/script/build_android.sh"
+        fi
+        grep '^TAGS=' "$CORE_DIR/script/build_android.sh"
         {
           echo "THRONE_CORE_REF=$REF"
           echo "CORE_DIR=$CORE_DIR"
