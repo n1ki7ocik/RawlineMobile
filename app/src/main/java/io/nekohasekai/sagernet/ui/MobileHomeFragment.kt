@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import app.rawline.mobile.ui.MobileAlertDialogBuilder as MobileAlertDialogBuilder
 import app.rawline.mobile.bg.test.TestSpec
 import app.rawline.mobile.ui.profiles.ProfileTests
+import app.rawline.mobile.ui.test.CompoundTestDialog
 import app.rawline.mobile.ui.test.ServiceCheckDialog
 import app.rawline.mobile.ui.test.TestSessionClient
 import androidx.room.InvalidationTracker
@@ -1878,6 +1879,14 @@ class MobileHomeFragment : ToolbarFragment() {
                 val ids = withContext(Dispatchers.IO) { ProfileManager.memberIds(group.id) }
                 if (ids.isEmpty()) return@launch
                 ProfileTests.confirmService(requireContext(), ids.size) { startServiceCheck(ids, group.id) }
+            }
+        }
+        entry(getString(R.string.compound_test), R.drawable.ic_baseline_layers_24) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val ids = withContext(Dispatchers.IO) { ProfileManager.memberIds(group.id) }
+                CompoundTestDialog.start(requireContext(), ids, group.id) {
+                    Toast.makeText(context ?: return@start, R.string.profiles_test_busy, Toast.LENGTH_SHORT).show()
+                }
             }
         }
         entry(getString(R.string.qmobile_search),R.drawable.ic_baseline_manage_search_24) { searchGroup(group) }

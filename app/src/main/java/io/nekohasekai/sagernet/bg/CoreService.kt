@@ -8,6 +8,7 @@ import app.rawline.mobile.aidl.IChainStepCallback
 import app.rawline.mobile.bg.test.ChainStepRunner
 import app.rawline.mobile.aidl.ISubscriptionCallback
 import app.rawline.mobile.aidl.ITestSessionCallback
+import app.rawline.mobile.bg.test.ServiceTestRunner
 import app.rawline.mobile.bg.test.TestEngine
 import app.rawline.mobile.bg.test.TestSpec
 import app.rawline.mobile.group.SubscriptionQueue
@@ -22,6 +23,8 @@ class CoreService : Service() {
         override fun stopTests() = TestEngine.stop()
 
         override fun runningTestSession(): Int = TestEngine.runningSession()
+
+        override fun describeServiceChecks(): String = ServiceTestRunner.describe()
 
         override fun startChainStepTest(hops: LongArray?, gid: Long, cb: IChainStepCallback?): Boolean =
             hops != null && cb != null && ChainStepRunner.start(hops.toList(), gid, cb)

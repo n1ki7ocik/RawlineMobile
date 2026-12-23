@@ -131,6 +131,10 @@ class SelectionMode(private val host: ConfigurationFragment) {
                 ProfileTests.startServiceProfiles(host, ids, groupId)
                 finish()
             }
+            R.id.action_selection_test_compound -> {
+                ProfileTests.startCompoundProfiles(host, ids, groupId)
+                finish()
+            }
             R.id.action_selection_all -> selectAll()
             R.id.action_selection_delete -> delete(ids)
             R.id.action_selection_clear_results -> clearResults(ids)

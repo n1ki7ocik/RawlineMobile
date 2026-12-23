@@ -2936,4 +2936,18 @@
     <string name="validation_masque_client_path_expression">Закройте каждое {выражение}, укажите в нём имя переменной и не используйте операторы + # . / и ;.</string>
     <string name="validation_masque_client_path_slash">Должен начинаться с /.</string>
     <string name="validation_masque_client_utls_quic">HTTP/3 не может использовать отпечаток uTLS, поэтому он игнорируется; чтобы использовать его, выберите HTTP/2 или HTTP/1.1.</string>
+    <string name="compound_test">Комплексный тест</string>
+    <string name="compound_test_choose_services">Выберите сервисы</string>
+    <string name="compound_test_fastest">Комплексный тест: к проверке сервисов переходят только %1$d самых быстрых из %2$d профилей.</string>
+    <string name="compound_test_finished">Комплексный тест завершён!</string>
+    <string name="compound_test_intro">Каждый шаг проверяет только профили, прошедшие предыдущий.</string>
+    <string name="compound_test_no_services">Выберите хотя бы один сервис для проверки сервисов в комплексном тесте.</string>
+    <string name="compound_test_remove_unavailable">Удалить недоступные</string>
+    <string name="compound_test_remove_unavailable_tip">Удаляет профили, не прошедшие URL-тест.</string>
+    <string name="compound_test_services_passed">Комплексный тест: выбранные сервисы доступны для %1$d из %2$d профилей.</string>
+    <string name="compound_test_services_tip">Профиль проходит, только если ему доступны все выбранные сервисы.</string>
+    <string name="compound_test_services_unlisted">Ни одного из сервисов комплексного теста нет в текущем списке сервисов.</string>
+    <string name="compound_test_step">Комплексный тест · %1$s</string>
+    <string name="compound_test_url_passed">Комплексный тест: URL-тест прошли %1$d из %2$d профилей.</string>
+    <string name="service_check_services_unknown">Не удалось загрузить список сервисов</string>
 </resources>

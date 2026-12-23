@@ -3035,4 +3035,18 @@
     <string name="validation_masque_client_path_expression">Close each {expression}, name a variable in it and use no + # . / or ; operator.</string>
     <string name="validation_masque_client_path_slash">Must start with /.</string>
     <string name="validation_masque_client_utls_quic">HTTP/3 cannot use a uTLS fingerprint, so it is ignored; choose HTTP/2 or HTTP/1.1 to use it.</string>
+    <string name="compound_test">Compound test</string>
+    <string name="compound_test_choose_services">Choose services</string>
+    <string name="compound_test_fastest">Compound test: only the %1$d fastest of %2$d profiles go on to the service check.</string>
+    <string name="compound_test_finished">Compound test finished!</string>
+    <string name="compound_test_intro">Each step tests only the profiles that passed the one before.</string>
+    <string name="compound_test_no_services">Choose at least one service for the compound test\'s service check.</string>
+    <string name="compound_test_remove_unavailable">Remove unavailable</string>
+    <string name="compound_test_remove_unavailable_tip">Deletes the profiles that fail the URL test.</string>
+    <string name="compound_test_services_passed">Compound test: %1$d of %2$d profiles reach the chosen services.</string>
+    <string name="compound_test_services_tip">A profile passes only if it reaches every chosen service.</string>
+    <string name="compound_test_services_unlisted">None of the compound test\'s services are in the current service list.</string>
+    <string name="compound_test_step">Compound test · %1$s</string>
+    <string name="compound_test_url_passed">Compound test: %1$d of %2$d profiles passed the URL test.</string>
+    <string name="service_check_services_unknown">The list of services could not be loaded</string>
 </resources>

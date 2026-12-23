@@ -10,6 +10,8 @@ interface ICoreService {
   int startTest(in TestSpec spec, ITestSessionCallback cb);
   void stopTests();
   int runningTestSession();
+  // The services the check knows, as JSON {categories, checks}; "" when they cannot be read.
+  String describeServiceChecks();
   boolean startChainStepTest(in long[] hops, long gid, IChainStepCallback cb);
   void stopChainStepTest();
 
